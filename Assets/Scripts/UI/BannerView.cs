@@ -1,0 +1,72 @@
+using UnityEngine;
+
+/// <summary>Big center-screen messages driven by RunManager events (floor start, descending, death).</summary>
+public class BannerView : MonoBehaviour
+{
+    [SerializeField] RunManager run;
+    [SerializeField, Min(0.1f)] float floorBannerSeconds = 1.4f;
+    [SerializeField, Min(0.1f)] float longBannerSeconds = 2.4f;
+
+    string title;
+    string subtitle;
+    float until;
+
+    void OnEnable()
+    {
+        if (run == null) return;
+        run.FloorStarted += OnFloorStarted;
+        run.Descending += OnDescending;
+        run.Downed += OnDowned;
+    }
+
+    void OnDisable()
+    {
+        if (run == null) return;
+        run.FloorStarted -= OnFloorStarted;
+        run.Descending -= OnDescending;
+        run.Downed -= OnDowned;
+    }
+
+    void OnFloorStarted(GeneratedFloor floor, FloorStartReason reason)
+    {
+        switch (reason)
+        {
+            case FloorStartReason.RunStart:
+                Show("ROOF", "Helicopter drop. Get to the stairwell.", longBannerSeconds);
+                break;
+            case FloorStartReason.Regenerate:
+                Show($"FLOOR {floor.Number}", "Regenerated", 1f);
+                break;
+            default:
+                if (floor.IsSafe) Show($"FLOOR {floor.Number}  -  SAFE", "Survivors resupply you: HP and ammo restored.", longBannerSeconds);
+                else Show($"FLOOR {floor.Number}", $"Budget {floor.Director?.Budget ?? 0}", floorBannerSeconds);
+                break;
+        }
+    }
+
+    void OnDescending(int _) => Show("DESCENDING...", "", run.Settings.descendDelay);
+
+    void OnDowned(int floor) =>
+        Show("YOU WENT DOWN", $"Reached floor {floor}. The helicopter takes you back to the roof.", run.Settings.deathDelay);
+
+    public void Show(string bannerTitle, string bannerSubtitle, float seconds)
+    {
+        title = bannerTitle;
+        subtitle = bannerSubtitle;
+        until = Time.unscaledTime + seconds;
+    }
+
+    void OnGUI()
+    {
+        if (string.IsNullOrEmpty(title) || Time.unscaledTime >= until) return;
+        float width = GuiStyles.Begin();
+        float y = GuiStyles.ReferenceHeight * 0.36f;
+
+        var old = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((until - Time.unscaledTime) * 2f));
+        GUI.Label(new Rect(0, y, width, 90), title, GuiStyles.Big);
+        if (!string.IsNullOrEmpty(subtitle))
+            GUI.Label(new Rect(0, y + 90, width, 40), subtitle, GuiStyles.Sub);
+        GUI.color = old;
+    }
+}

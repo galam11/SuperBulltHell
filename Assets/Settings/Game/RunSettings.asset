@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23565ae9475e3467ca7486aa48fdc922, type: 3}
+  m_Name: RunSettings
+  m_EditorClassIdentifier: Assembly-CSharp::RunSettings
+  safeEvery: 5
+  baseBudget: 8
+  budgetPerFloor: 3
+  maxBudget: 60
+  lingerGrace: 6
+  lingerRamp: 20
+  lingerMax: 2.5
+  speedPerFloor: 0.015
+  maxSpeedMultiplier: 1.4
+  dangerRadius: 1.6
+  maxAttempts: 25
+  descendDelay: 0.9
+  deathDelay: 1.8

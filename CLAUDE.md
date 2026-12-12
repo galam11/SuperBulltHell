@@ -9,7 +9,7 @@ SuperBulltHell — a 2D bullet-hell game built with Unity.
 - Unity Editor: `6000.3.10f1` (Unity 6.3)
 - Render pipeline: URP 2D (`Assets/Settings/UniversalRP.asset`, `Assets/Settings/Renderer2D.asset`)
 - Input: new Input System only (`activeInputHandler: 1`); actions live in `Assets/InputSystem_Actions.inputactions`. Do not use legacy `UnityEngine.Input`.
-- Main scene: `Assets/Scenes/SampleScene.unity`
+- Main scene: `Assets/Scenes/Game.unity` (built by menu SuperBulltHell > Build Game Scene). `SampleScene.unity` is the old sandbox.
 - Key packages: 2D Animation, Aseprite importer, PSD importer, Tilemap (+extras), Timeline, uGUI, Test Framework.
 
 ## Architecture
@@ -19,6 +19,20 @@ SuperBulltHell — a 2D bullet-hell game built with Unity.
 - **Speed source:** `PlayerMovement` implements `ISpeedSource` (`Speed`, `NormalizedSpeed`, `IsMoving`, `SpeedChanged` event). Access via `PlayerMovement.Instance`.
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
 - **Patterns:** `BulletEmitter` combines shape (Fan/Ring), count, spread, aim-at-player, spin and per-bullet curve/acceleration.
+
+## Game architecture (endless descent)
+
+One job per component; systems talk through events, not direct calls into each other's internals.
+
+- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `ArtSettings` (sprites + palette). Tune here, not in code.
+- **Prefabs (`Assets/Prefabs/Game/`)**: `Player`, `Zombie` (pooled Bullet + Zombie), `PlayerShot`. Menu SuperBulltHell > Rebuild Prefabs regenerates them from settings.
+- **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (layout) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
+- **LevelGenerator**: runs the pipeline, sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
+- **HordeManager**: spawns/clears `HordeEmitter`s for a generated floor; depth speed + linger fire-rate multipliers.
+- **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
+- **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
+- **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
+- **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.RateMultiplier/SpeedMultiplier`, `DecalLayer.Instance`.
 
 ## Unity CLI
 
