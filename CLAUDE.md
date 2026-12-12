@@ -1,10 +1,162 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code when working in this repository.
+Guidance for Claude Code (and for teammates) working in this repository. It is also the team's
+**handoff document**: read "Where we are" and "Next steps" to continue exactly where the last session stopped.
+
+> **Rule: update this file at the end of every work session** (see "Working together").
+
+## The game
+
+A cop descends a zombie-infested skyscraper floor by floor, from the roof to the basement lab where the
+outbreak started. Each floor must be crossed to the stairwell on the opposite side.
+
+- **Zombies are bullets.** They don't act as individual enemies: they stream out of doors, elevators, vents
+  and windows in bullet-hell patterns (lines, fans, walls with a gap, spirals, bursts, crossfire).
+- **SUPERHOT time.** Time moves when the player moves; standing still nearly freezes the world.
+  Other things can push time too (a gunshot makes the world lurch forward).
+- **The goal is to reach the stairwell, not to kill.** Limited ammo punches holes in streams.
+- **PCG (the course focus).** A "director" uses a knapsack algorithm to pick which horde patterns each floor
+  gets under a budget that grows with depth, rewarding variety and capping density per zone. A BFS check
+  guarantees a safe path from entrance to exit; otherwise the floor is regenerated.
+- **Roguelike loop.** Death sends the cop back to the roof (helicopter extraction). Every 5th floor is a
+  safe survivors floor. The final floor holds the boss (the source of the infection).
+
+## Where we are (status)
+
+_Last updated: 2026-12-12 (Gal + Claude)._
+
+Branch `main` has a playable **endless-descent demo** of the core loop.
+
+Done:
+- Player movement on real time; time system with effectors (see Architecture).
+- Floor generation: 28x16 grid, 3 zones, entrance/stairwell, interior walls, glass, desks, spawn points
+  (door / elevator / window in top+bottom walls, optional vent per zone).
+- 6 horde patterns: Line, Fan, Wall with gap, Spiral, Burst, Crossfire. Zombies are pooled `Bullet`s,
+  **same size as the player**, spaced so they never overlap (plus a separation pass).
+- Knapsack director (budget + density, variety via decaying value of repeated copies) and BFS validator
+  with danger cells in front of active spawns.
+- Obstacles: walls kill zombies, zombies pass through glass, desks get shoved/damaged and break into debris.
+- Run loop: 3 HP, death -> roof, safe floor every 5th (heals), budget grows per floor, emitters speed up
+  the longer you linger, zombie speed scales with depth.
+- Shooting: mouse aim + click (gamepad right stick + trigger), 6 shots per floor, each pierces 3 zombies.
+- HUD, banners, debug panel; Tab debug overlay; Scene-view gizmos; edit-mode floor preview.
+- Code split into single-purpose components with settings as ScriptableObjects (see Architecture).
+
+Not verified yet:
+- The shot time-pulse (`TimePulseEffector`) compiles and is wired but was not play-tested with a real click.
+  Test: Play, stand still, click -> HUD shows `TIME xN (Shot)` and time jumps then fades.
+
+## Next steps (backlog)
+
+Claim an item by writing your name next to it (and your branch) before you start, so two people don't take
+the same thing.
+
+Agreed / likely next:
+1. **Data-driven horde patterns.** Today all 6 patterns are a `switch` in `HordeEmitter.FireStep`.
+   Plan: a `PatternDefinition` ScriptableObject made of steps (shape: line / fan / ring / row-with-gap,
+   count, spread, speed, aim at player, spin, interval, repeats). `HordePattern` in the director catalog
+   points to a definition (cost/interest/density stay with the director). Keep a code hook for special
+   patterns (e.g. Crossfire uses two spawn points). Goal: design new patterns in the Inspector.
+2. **Push to GitHub** (`main`, `demo`, all `feat/*`). Cloud sessions cannot push from the connected Mac
+   folder; push from a terminal or link GitHub to Claude.
+
+Later (from the design doc):
+- More realistic office layouts (e.g. desks only in proper blocks/rows, rooms).
+- Floor themes: offices (dense walls), cafeteria (fans, bursts), server room (fast streams, narrow aisles),
+  gym (spirals, open), parking garage (crossfire). `FloorSettings`/pattern weights per theme.
+- Safe-floor survivors offering a choice of upgrades (e.g. slower time when still, more ammo, more HP).
+- Permanent meta-progression from rescued survivors / intel between runs.
+- Boss floor: the super zombie with shifting bullet-hell patterns.
+- Story beats (helicopter drop, extraction), balancing, polish for the presentation.
+
+## Design decisions (and why)
+
+- **Strongest time effector wins** (no stacking): time must have a defined maximum, never grow without bound.
+- **No graze / focus meter**: the slow-when-still mechanic already covers it; upgrades can make time
+  slower/stop more instead.
+- **Desks**: shoved a little by each zombie hit, break after `deskHp` hits, debris is visual only.
+  Glass blocks the player but not zombies. Walls block both and destroy zombies.
+- **Health**: 3 HP per run; safe floors restore HP; death restarts from the roof.
+- **Ammo**: 6 per floor, pierce 3 -- likely to change, keep it in `PlayerSettings`.
+- **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
+- **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`), swappable through `ArtSettings`.
+- **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
+
+## Working together (parallel work)
+
+**At the end of every work session, update this file** (humans and Claude alike), in the same commit or PR
+as the work:
+1. **Where we are**: add what now works, remove what changed, update the date and names.
+2. **Next steps**: tick off / remove finished items, add new ones you discovered, keep claims current.
+3. **Design decisions**: record any decision and the reason, so nobody re-argues it.
+4. **Architecture**: add new systems / changed responsibilities in one line each.
+Keep it short and factual; it is read at the start of every session.
+
+To work in parallel without stepping on each other:
+- **Pull `main` before starting**; branch from it as `feat/<short-name>` (one feature per branch).
+- **Claim** the backlog item (name + branch) in this file first, in a tiny commit to `main` or in your PR.
+- **Small, focused merges** back to `main` with `--no-ff`; merge `main` into your branch often.
+- **Avoid editing the same scene/prefab in parallel**: Unity YAML merges badly. Prefer changing code and
+  `Settings/` assets; if the scene must change, change it through `GameSceneBuilder` or tell the team.
+- **Never commit a broken build**: compile (`unity recompile`) and press Play in `Game.unity` before merging.
+- **Each new system comes with its line in Architecture** and, if it has tunables, a settings asset.
+
+## Code standards
+
+Keep the code as organized as it is now. Before adding something, find where it belongs; if nothing fits,
+create a new small component rather than growing an existing one.
+
+Structure:
+- **One job per component.** If a class does two things ("generates AND draws"), split it.
+  Orchestrators (e.g. `RunManager`) only coordinate; they don't do the work themselves.
+- **Abstractions at extension points.** When a second variant of something appears, introduce a base
+  class / interface and subclass (e.g. `TimeEffector` -> `PlayerSpeedEffector`, `TimePulseEffector`).
+  Systems depend on the abstraction, not on concrete classes.
+- **Measure vs. act are separate.** Sensors report values (e.g. `ISpeedSource`, effectors); a manager
+  decides what to do with them (e.g. `TimeManager`).
+- **Events over reaching into others.** Publish `event Action<...>` (e.g. `LevelGenerator.Generated`,
+  `RunManager.FloorStarted`); listeners subscribe in `OnEnable` and unsubscribe in `OnDisable`.
+- **Algorithms are plain C#** with no scene side effects (generator, director, validator), so they can be
+  previewed in the Editor and tested.
+- **Data in ScriptableObjects, not in code.** No magic numbers in gameplay code: tunables go in a
+  `Settings` asset (or a `[SerializeField]` with `[Tooltip]` for component-local tuning).
+- **References are wired in the scene/prefab** (`[SerializeField] private` fields), not found at runtime
+  (`Find`, `FindObjectOfType` only as a last-resort fallback). Keep statics to the documented few.
+
+Style:
+- Code comments in English only. Every public class gets a `/// <summary>` saying its one job.
+- `PascalCase` types/methods/properties, `camelCase` fields and locals; private fields with
+  `[SerializeField]` instead of public fields; expose read-only properties.
+- One class per file, file name = class name, in the feature folder (see Folders).
+- Scaled vs unscaled time is a deliberate choice: world things use `Time.deltaTime`, player/UI/time logic
+  uses `Time.unscaledDeltaTime`.
+- No per-frame allocations in `Update` (no LINQ, no `new List` per frame); pool anything spawned often.
+- Reset statics with `[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]` (domain reload may be off).
+- Commit messages: a short title line, then what changed and why.
+
+## How to run
+
+1. Open `Assets/Scenes/Game.unity` (or menu **SuperBulltHell > Open Game Scene**) and press Play.
+2. Controls: **WASD** move, **mouse** aim, **click** shoot.
+   Dev keys: **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
+3. Edit-mode preview: select `Level > Floor Preview (edit mode)`; its component menu has next/previous seed
+   and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
+4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
+   (Player, Zombie, PlayerShot from the settings). Settings assets are created only if missing.
+
+## Workflow notes
+
+- Git: one branch per feature (`feat/<name>`), merged with `--no-ff`. History so far:
+  `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`, `shooting`,
+  `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`.
+  (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
+- The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
+  the Input System; use the autopilot (P) for unattended play tests.
+- `Assets/Scenes/SampleScene.unity` is the old sandbox (random emitters on E). Its time controller has no
+  effectors, so time stays slow there; use `Game.unity`.
+- The Game scene's `Systems > TimeManager` has Slow Time Scale 0.2 (code default 0.1).
 
 ## Project
-
-SuperBulltHell — a 2D bullet-hell game built with Unity.
 
 - Unity Editor: `6000.3.10f1` (Unity 6.3)
 - Render pipeline: URP 2D (`Assets/Settings/UniversalRP.asset`, `Assets/Settings/Renderer2D.asset`)
@@ -14,25 +166,26 @@ SuperBulltHell — a 2D bullet-hell game built with Unity.
 
 ## Architecture
 
+### Core
 - **Time (core mechanic):** `TimeManager` owns `Time.timeScale`. Each frame it reads every enabled `TimeEffector` (influence 0..1) and runs time at the **strongest** one, blending between slow (no push) and full (push = 1); effects never stack. It also scales `Time.fixedDeltaTime`. Effectors only measure: `PlayerSpeedEffector` (reads the player's `ISpeedSource`), `TimePulseEffector` (fading burst, pulsed by `PlayerShooter` on each shot), `ZombieProximityEffector` (optional, off by default). Add a new time source by subclassing `TimeEffector`.
 - **Scaled vs unscaled time:** the player (`PlayerMovement`, `PlayerHitbox` invulnerability) runs on unscaled time. Everything that should slow down (bullets, emitters, enemies) must use `Time.deltaTime`. Systems treat `timeScale == 0` as paused.
 - **Speed source:** `PlayerMovement` implements `ISpeedSource` (`Speed`, `NormalizedSpeed`, `IsMoving`, `SpeedChanged` event). Access via `PlayerMovement.Instance`.
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
-- **Patterns:** `BulletEmitter` combines shape (Fan/Ring), count, spread, aim-at-player, spin and per-bullet curve/acceleration.
+- **Legacy patterns:** `BulletEmitter` (Fan/Ring, spin, curve) is the original prototype emitter used by `SampleScene`; the game uses `HordeEmitter`.
 
-## Game architecture (endless descent)
-
-One job per component; systems talk through events, not direct calls into each other's internals.
-
+### Game systems (one job per component; systems talk through events)
 - **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `ArtSettings` (sprites + palette). Tune here, not in code.
-- **Prefabs (`Assets/Prefabs/Game/`)**: `Player`, `Zombie` (pooled Bullet + Zombie), `PlayerShot`. Menu SuperBulltHell > Rebuild Prefabs regenerates them from settings.
+- **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors), `Zombie` (pooled Bullet + Zombie), `PlayerShot`. Menu SuperBulltHell > Rebuild Prefabs regenerates them from settings.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (layout) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
 - **LevelGenerator**: runs the pipeline, sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **HordeManager**: spawns/clears `HordeEmitter`s for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
-- **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.RateMultiplier/SpeedMultiplier`, `DecalLayer.Instance`.
+- **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.RateMultiplier/SpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
+
+### Folders
+`Assets/Scripts/`: `Core/` (time, sprite helpers), `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`, `Enemies/` (legacy sandbox spawner).
 
 ## Unity CLI
 
@@ -50,11 +203,8 @@ unity docs <Class>               # docs matched to this Editor version
 
 After editing C# scripts, run `unity recompile` and fix any errors before reporting work done.
 
-## Conventions
+## Unity asset rules
 
-- Game scripts go under `Assets/Scripts/` (create subfolders by feature, e.g. `Player/`, `Enemies/`, `Bullets/`, `UI/`).
-- Editor-only scripts go under an `Editor/` folder.
 - Never hand-delete or hand-write `.meta` files for existing assets; moving/renaming an asset must move its `.meta` too, or GUID references break. New files get `.meta` files generated by Unity on import.
-- Avoid hand-editing `.unity` / `.prefab` / `.asset` YAML unless necessary; prefer making changes through Editor commands or scripts.
-- Bullet-hell performance: pool bullets (e.g. `UnityEngine.Pool.ObjectPool<T>`) instead of `Instantiate`/`Destroy` per shot; avoid per-frame allocations in `Update`.
+- Avoid hand-editing `.unity` / `.prefab` / `.asset` YAML unless necessary; prefer making changes through Editor commands or scripts (see `GameSceneBuilder`).
 - `Library/`, `Temp/`, `Logs/`, `UserSettings/`, and generated `*.csproj` / `*.slnx` are build output — don't edit them.
