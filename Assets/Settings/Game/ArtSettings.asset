@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7aac3fa109bf7462aae9226ff702d389, type: 3}
+  m_Name: ArtSettings
+  m_EditorClassIdentifier: Assembly-CSharp::ArtSettings
+  square: {fileID: 21300000, guid: eb22f2295c1b64e8a98d982f05949356, type: 3}
+  circle: {fileID: 21300000, guid: dfd2f7b5f63144da4a7bac455869be1f, type: 3}
+  capsule: {fileID: 21300000, guid: ba098d14bc55f4f50a51d2f1bc74ccfe, type: 3}
+  triangle: {fileID: 21300000, guid: 5481c37ad935148afa2f5b175f909c0f, type: 3}
+  player: {r: 0.35, g: 0.62, b: 1, a: 1}
+  zombie: {r: 0.47, g: 0.78, b: 0.32, a: 1}
+  survivor: {r: 1, g: 0.85, b: 0.35, a: 1}
+  shot: {r: 1, g: 0.95, b: 0.55, a: 1}
+  splat: {r: 0.2, g: 0.35, b: 0.12, a: 0.8}
+  outside: {r: 0.045, g: 0.05, b: 0.07, a: 1}
+  tileA: {r: 0.16, g: 0.17, b: 0.2, a: 1}
+  tileB: {r: 0.18, g: 0.19, b: 0.225, a: 1}
+  wall: {r: 0.38, g: 0.4, b: 0.47, a: 1}
+  glass: {r: 0.55, g: 0.82, b: 1, a: 0.42}
+  desk: {r: 0.58, g: 0.4, b: 0.23, a: 1}
+  entrance: {r: 0.22, g: 0.36, b: 0.55, a: 1}
+  exit: {r: 0.95, g: 0.78, b: 0.2, a: 1}
+  door: {r: 0.55, g: 0.33, b: 0.16, a: 1}
+  elevator: {r: 0.66, g: 0.67, b: 0.72, a: 1}
+  window: {r: 0.5, g: 0.75, b: 0.92, a: 1}
+  vent: {r: 0.09, g: 0.09, b: 0.1, a: 1}
+  activeSpawnTint: {r: 1, g: 0.25, b: 0.2, a: 1}

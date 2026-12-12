@@ -35,6 +35,13 @@ public class BulletPool : MonoBehaviour
         }
     }
 
+    /// <summary>World units outside the camera view before bullets despawn.</summary>
+    public float BoundsMargin
+    {
+        get => boundsMargin;
+        set => boundsMargin = Mathf.Max(0f, value);
+    }
+
     /// <summary>Bullets currently alive.</summary>
     public int ActiveCount => active.Count;
 
