@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Keeps the player's body circle out of walls, glass and desks by pushing it out after it moves.
-/// Runs after PlayerMovement and before TimeSlowController, so pushing into a wall does not count as moving.
+/// Runs after PlayerMovement and before TimeManager, so pushing into a wall does not count as moving.
 /// </summary>
 [DefaultExecutionOrder(50)]
 public class PlayerGridCollider : MonoBehaviour

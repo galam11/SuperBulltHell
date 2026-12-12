@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 /// <summary>
 /// Editor setup for the game. Creates (only if missing) the settings assets and prefabs, then builds
 /// Assets/Scenes/Game.unity with every system as a visible, wired-up scene object:
-///   Main Camera (CameraRig), Global Light 2D, Player (prefab), Systems (time, pool, separation),
+///   Main Camera (CameraRig), Global Light 2D, Player (prefab), Systems (TimeManager, pool, separation),
 ///   Level (LevelGenerator + floor views), Horde (HordeManager), Run (RunManager, PlayerSpawner, dev tools), UI.
 /// </summary>
 public static class GameSceneBuilder
@@ -52,7 +52,7 @@ public static class GameSceneBuilder
 
         // Systems shared by everything.
         var systems = new GameObject("Systems");
-        systems.AddComponent<TimeSlowController>();
+        systems.AddComponent<TimeManager>();
         Set(systems.AddComponent<BulletPool>(), "boundsMargin", 6f);
         Set(systems.AddComponent<ZombieSeparation>(), "horde", s.horde);
 
@@ -248,6 +248,12 @@ public static class GameSceneBuilder
         Set(go.AddComponent<PlayerHealth>(), "settings", s.player);
         Set(go.AddComponent<PlayerGridCollider>(), "settings", s.player);
 
+        // Time effectors: the TimeManager runs time at the strongest of these.
+        go.AddComponent<PlayerSpeedEffector>();
+        var shotPulse = go.AddComponent<TimePulseEffector>();
+        SetString(shotPulse, "label", "Shot");
+        go.AddComponent<ZombieProximityEffector>().enabled = false; // optional, try it in the Inspector
+
         // Visuals live on children so the root keeps scale 1 (children are sized independently).
         var body = AddSprite(Child(go, "Body"), s.art.capsule, s.horde.bodySize, s.art.player, SortingOrders.Player); // same size as a zombie
         Set(hitbox, "blinkRenderer", body);
@@ -261,6 +267,7 @@ public static class GameSceneBuilder
         Set(shooter, "shotPrefab", shotPrefab);
         Set(shooter, "gun", gun.transform);
         Set(shooter, "reticle", reticle.transform);
+        Set(shooter, "shotPulse", shotPulse);
         return go;
     }
 
@@ -313,6 +320,19 @@ public static class GameSceneBuilder
             return;
         }
         p.floatValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static void SetString(Object target, string property, string value)
+    {
+        var so = new SerializedObject(target);
+        var p = so.FindProperty(property);
+        if (p == null)
+        {
+            Debug.LogError($"GameSceneBuilder: {target.GetType().Name} has no serialized field '{property}'.", target);
+            return;
+        }
+        p.stringValue = value;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

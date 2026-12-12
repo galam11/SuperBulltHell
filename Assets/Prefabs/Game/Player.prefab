@@ -196,6 +196,9 @@ GameObject:
   - component: {fileID: 2931957912427278659}
   - component: {fileID: 5986512979640541954}
   - component: {fileID: 7054760632824179644}
+  - component: {fileID: 2725380317857667406}
+  - component: {fileID: 6790349998553402204}
+  - component: {fileID: 8811963324110349018}
   - component: {fileID: 571431979760415959}
   m_Layer: 0
   m_Name: Player
@@ -312,6 +315,99 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: 1807476a9a5c8475a96e379e743bd1ed, type: 2}
   radius: 0.22
   iterations: 2
+--- !u!114 &2725380317857667406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7492303650739215881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c16f62dbd0694fa39497c43565a5f92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSpeedEffector
+  weight: 1
+  speedSource: {fileID: 0}
+  response:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &6790349998553402204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7492303650739215881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 090a7d1aeae8f448cbda991212944cb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TimePulseEffector
+  weight: 1
+  defaultStrength: 0.6
+  defaultDuration: 0.5
+  falloff:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  label: Shot
+--- !u!114 &8811963324110349018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7492303650739215881}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9533e4b90c25341daa6d07eecba9c822, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieProximityEffector
+  weight: 1
+  innerRadius: 0.6
+  outerRadius: 2
 --- !u!114 &571431979760415959
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -329,6 +425,7 @@ MonoBehaviour:
   gun: {fileID: 730172909720115842}
   reticle: {fileID: 1641681951955335829}
   gunDistance: 0.42
+  shotPulse: {fileID: 6790349998553402204}
 --- !u!1 &8902358328423545789
 GameObject:
   m_ObjectHideFlags: 0
