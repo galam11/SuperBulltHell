@@ -14,7 +14,7 @@ SuperBulltHell — a 2D bullet-hell game built with Unity.
 
 ## Architecture
 
-- **Time slow (core mechanic):** `TimeSlowController` sets `Time.timeScale` from an `ISpeedSource` (the player). Default: standing still slows the world, moving runs it at full speed. It also scales `Time.fixedDeltaTime`.
+- **Time (core mechanic):** `TimeManager` owns `Time.timeScale`. Each frame it reads every enabled `TimeEffector` (influence 0..1) and runs time at the **strongest** one, blending between slow (no push) and full (push = 1); effects never stack. It also scales `Time.fixedDeltaTime`. Effectors only measure: `PlayerSpeedEffector` (reads the player's `ISpeedSource`), `TimePulseEffector` (fading burst, pulsed by `PlayerShooter` on each shot), `ZombieProximityEffector` (optional, off by default). Add a new time source by subclassing `TimeEffector`.
 - **Scaled vs unscaled time:** the player (`PlayerMovement`, `PlayerHitbox` invulnerability) runs on unscaled time. Everything that should slow down (bullets, emitters, enemies) must use `Time.deltaTime`. Systems treat `timeScale == 0` as paused.
 - **Speed source:** `PlayerMovement` implements `ISpeedSource` (`Speed`, `NormalizedSpeed`, `IsMoving`, `SpeedChanged` event). Access via `PlayerMovement.Instance`.
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.

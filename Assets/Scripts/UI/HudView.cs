@@ -31,6 +31,8 @@ public class HudView : MonoBehaviour
 
         sb.Clear();
         sb.Append($"TIME x{Time.timeScale:0.00}");
+        var time = TimeManager.Instance;
+        if (time != null && time.Strongest != null) sb.Append($" ({time.Strongest.Label})");
         if (horde != null && horde.LingerMultiplier > 1.01f) sb.Append($"     HORDE x{horde.LingerMultiplier:0.0}");
         sb.Append($"     BEST {run.BestFloor}");
         GUI.Label(new Rect(width - 624, 14, 600, 40), sb.ToString(), GuiStyles.LabelRight);

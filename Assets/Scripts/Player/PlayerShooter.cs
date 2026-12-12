@@ -14,6 +14,8 @@ public class PlayerShooter : MonoBehaviour
     [Tooltip("Optional marker placed at the aim point.")]
     [SerializeField] Transform reticle;
     [SerializeField, Min(0f)] float gunDistance = 0.42f;
+    [Tooltip("Optional. Pulsed on every shot so the world lurches forward a little.")]
+    [SerializeField] TimePulseEffector shotPulse;
 
     public int Ammo { get; private set; }
     public int MaxAmmo => settings != null ? settings.maxAmmo : 0;
@@ -79,5 +81,6 @@ public class PlayerShooter : MonoBehaviour
         nextShot = Time.unscaledTime + settings.shotCooldown;
         var shot = Instantiate(shotPrefab, (Vector2)transform.position + AimDirection * gunDistance, Quaternion.identity);
         shot.Launch(AimDirection * settings.shotSpeed, settings.pierce, settings.deskDamage);
+        if (shotPulse != null) shotPulse.Pulse();
     }
 }
