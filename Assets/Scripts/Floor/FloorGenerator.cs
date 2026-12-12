@@ -1,0 +1,189 @@
+using UnityEngine;
+
+/// <summary>
+/// Builds the static layout of one floor from a seeded random generator:
+/// outer walls, entrance/stairwell, zones, spawn points and obstacles (interior walls, glass, desks).
+/// Pure function of (config, rng), so a seed always reproduces the same floor.
+/// </summary>
+public static class FloorGenerator
+{
+    public static FloorGrid Generate(FloorSettings cfg, System.Random rng, bool obstacles = true)
+    {
+        int w = cfg.width, h = cfg.height;
+        var grid = new FloorGrid(w, h);
+        var reserved = new bool[w * h]; // cells obstacles may not use
+        var occupied = new bool[w * h]; // cells already holding an obstacle
+
+        // Outer walls.
+        for (int x = 0; x < w; x++) { grid.Set(x, 0, CellType.Wall); grid.Set(x, h - 1, CellType.Wall); }
+        for (int y = 0; y < h; y++) { grid.Set(0, y, CellType.Wall); grid.Set(w - 1, y, CellType.Wall); }
+
+        // Entrance (left) and stairwell (right).
+        grid.Entrance = new Vector2Int(1, Range(rng, 3, h - 4));
+        grid.Exit = new Vector2Int(w - 2, Range(rng, 3, h - 4));
+
+        // Pads next to entrance and exit stay clear.
+        int pad = Mathf.Clamp(cfg.padColumns, 2, w / 3);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (x < pad || x > w - 1 - pad) reserved[y * w + x] = true;
+
+        // Zones split the middle columns.
+        int first = pad, last = w - 1 - pad;
+        int zoneCount = Mathf.Clamp(cfg.zoneCount, 1, Mathf.Max(1, (last - first + 1) / 3));
+        float zoneWidth = (last - first + 1) / (float)zoneCount;
+        for (int i = 0; i < zoneCount; i++)
+        {
+            grid.Zones.Add(new Zone
+            {
+                Index = i,
+                MinX = first + Mathf.RoundToInt(i * zoneWidth),
+                MaxX = first + Mathf.RoundToInt((i + 1) * zoneWidth) - 1,
+            });
+        }
+
+        foreach (var zone in grid.Zones)
+            PlaceZoneSpawns(grid, zone, cfg, rng, reserved);
+
+        if (obstacles)
+        {
+            PlaceInteriorWalls(grid, cfg, rng, reserved, occupied);
+            PlaceGlass(grid, cfg, rng, reserved, occupied);
+            foreach (var zone in grid.Zones)
+                PlaceDesks(grid, zone, cfg, rng, reserved, occupied);
+        }
+
+        return grid;
+    }
+
+    static void PlaceZoneSpawns(FloorGrid grid, Zone zone, FloorSettings cfg, System.Random rng, bool[] reserved)
+    {
+        int w = grid.Width, h = grid.Height;
+
+        // One spawn in the top wall and one in the bottom wall.
+        for (int side = 0; side < 2; side++)
+        {
+            bool top = side == 0;
+            var kind = PickWallKind(rng);
+            int width = kind == SpawnKind.Elevator ? 2 : 1;
+            int x = Range(rng, zone.MinX + 1, Mathf.Max(zone.MinX + 1, zone.MaxX - width));
+            int wallY = top ? h - 1 : 0;
+
+            var point = new SpawnPoint
+            {
+                Kind = kind,
+                Cell = new Vector2Int(x, wallY),
+                Width = width,
+                Inward = top ? Vector2.down : Vector2.up,
+                Mouth = new Vector2(x + width * 0.5f, top ? h - 1 : 1),
+                Zone = zone.Index,
+            };
+            grid.SpawnPoints.Add(point);
+
+            // Keep the mouth clear so zombies can pour in.
+            for (int dy = 1; dy <= 2; dy++)
+                for (int dx = -1; dx <= width; dx++)
+                    Reserve(grid, reserved, x + dx, top ? wallY - dy : wallY + dy);
+        }
+
+        // Optional vent inside the zone.
+        if (rng.NextDouble() < cfg.ventChance)
+        {
+            int vx = Range(rng, zone.MinX + 1, Mathf.Max(zone.MinX + 1, zone.MaxX - 1));
+            int vy = Range(rng, 4, h - 5);
+            grid.SpawnPoints.Add(new SpawnPoint
+            {
+                Kind = SpawnKind.Vent,
+                Cell = new Vector2Int(vx, vy),
+                Mouth = FloorGrid.Center(new Vector2Int(vx, vy)),
+                Inward = Vector2.zero,
+                Zone = zone.Index,
+            });
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    Reserve(grid, reserved, vx + dx, vy + dy);
+        }
+    }
+
+    static SpawnKind PickWallKind(System.Random rng)
+    {
+        double r = rng.NextDouble();
+        if (r < 0.5) return SpawnKind.Door;
+        if (r < 0.8) return SpawnKind.Window;
+        return SpawnKind.Elevator;
+    }
+
+    // Vertical partial walls hanging from the top or bottom wall (office dividers).
+    static void PlaceInteriorWalls(FloorGrid grid, FloorSettings cfg, System.Random rng, bool[] reserved, bool[] occupied)
+    {
+        int count = Range(rng, 0, cfg.interiorWallsMax);
+        for (int i = 0; i < count; i++)
+        {
+            var zone = grid.Zones[rng.Next(grid.Zones.Count)];
+            int x = Range(rng, zone.MinX + 1, Mathf.Max(zone.MinX + 1, zone.MaxX - 1));
+            int length = Range(rng, 3, Mathf.Max(3, grid.Height / 2 - 2));
+            bool fromTop = rng.NextDouble() < 0.5;
+            for (int k = 0; k < length; k++)
+            {
+                int y = fromTop ? grid.Height - 2 - k : 1 + k;
+                if (!TryOccupy(grid, reserved, occupied, x, y)) break;
+                grid.Set(x, y, CellType.Wall);
+            }
+        }
+    }
+
+    static void PlaceGlass(FloorGrid grid, FloorSettings cfg, System.Random rng, bool[] reserved, bool[] occupied)
+    {
+        int count = Range(rng, cfg.glassMin, Mathf.Max(cfg.glassMin, cfg.glassMax));
+        for (int i = 0; i < count; i++)
+        {
+            bool horizontal = rng.NextDouble() < 0.5;
+            int length = Range(rng, 2, 4);
+            int x = Range(rng, 1, grid.Width - 2);
+            int y = Range(rng, 2, grid.Height - 3);
+            for (int k = 0; k < length; k++)
+            {
+                int cx = horizontal ? x + k : x;
+                int cy = horizontal ? y : y + k;
+                if (!TryOccupy(grid, reserved, occupied, cx, cy)) break;
+                grid.Set(cx, cy, CellType.Glass);
+            }
+        }
+    }
+
+    // Small blocks of desks (1-3 wide, 1-2 tall).
+    static void PlaceDesks(FloorGrid grid, Zone zone, FloorSettings cfg, System.Random rng, bool[] reserved, bool[] occupied)
+    {
+        int clusters = Range(rng, cfg.deskClustersMin, Mathf.Max(cfg.deskClustersMin, cfg.deskClustersMax));
+        for (int i = 0; i < clusters; i++)
+        {
+            int cw = Range(rng, 1, 3), ch = Range(rng, 1, 2);
+            int x0 = Range(rng, zone.MinX, Mathf.Max(zone.MinX, zone.MaxX - cw + 1));
+            int y0 = Range(rng, 2, Mathf.Max(2, grid.Height - 3 - ch));
+            for (int dy = 0; dy < ch; dy++)
+                for (int dx = 0; dx < cw; dx++)
+                {
+                    int x = x0 + dx, y = y0 + dy;
+                    if (TryOccupy(grid, reserved, occupied, x, y))
+                        grid.DeskCells.Add(new Vector2Int(x, y));
+                }
+        }
+    }
+
+    static bool TryOccupy(FloorGrid grid, bool[] reserved, bool[] occupied, int x, int y)
+    {
+        if (!grid.IsInterior(x, y)) return false;
+        int i = y * grid.Width + x;
+        if (reserved[i] || occupied[i]) return false;
+        occupied[i] = true;
+        return true;
+    }
+
+    static void Reserve(FloorGrid grid, bool[] reserved, int x, int y)
+    {
+        if (grid.InGrid(x, y)) reserved[y * grid.Width + x] = true;
+    }
+
+    /// <summary>Inclusive random int in [min, max].</summary>
+    static int Range(System.Random rng, int min, int max) => max <= min ? min : rng.Next(min, max + 1);
+}
