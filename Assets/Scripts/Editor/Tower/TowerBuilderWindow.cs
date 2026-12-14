@@ -115,6 +115,13 @@ public class TowerBuilderWindow : EditorWindow
 
         painter.EndEvent();
         if (Event.current.type == EventType.MouseMove && painter.Brush == LayoutBrush.Room) Repaint();
+        if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R && painter.Brush == LayoutBrush.Room
+            && GUIUtility.keyboardControl == 0)
+        {
+            painter.RoomQuarterTurns = (painter.RoomQuarterTurns + 1) & 3;
+            Event.current.Use();
+            Repaint();
+        }
     }
 
     void DrawHeader()
@@ -554,6 +561,15 @@ public class TowerBuilderWindow : EditorWindow
             painter.RoomStamp = (RoomStamp)EditorGUILayout.ObjectField("Stamp", painter.RoomStamp, typeof(RoomStamp), false);
             painter.RoomMirrored = EditorGUILayout.Toggle("Flip left-right", painter.RoomMirrored);
             painter.RoomUpsideDown = EditorGUILayout.Toggle("Flip top-bottom", painter.RoomUpsideDown);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                painter.RoomQuarterTurns = EditorGUILayout.IntPopup("Rotation", painter.RoomQuarterTurns,
+                    new[] { "0°", "90°", "180°", "270°" }, new[] { 0, 1, 2, 3 });
+                if (GUILayout.Button(new GUIContent("⟲", "Turn 90 degrees (R)"), GUILayout.Width(26)))
+                    painter.RoomQuarterTurns = (painter.RoomQuarterTurns + 1) & 3;
+            }
+            if (painter.RoomStamp != null && painter.RoomStamp.HasWallSpawns && painter.RoomQuarterTurns != 0)
+                EditorGUILayout.HelpBox("Turned, this room's doors / elevators / windows are not placed (its wall row must face the top or bottom wall).", MessageType.Info);
             if (painter.RoomStamp == null)
                 EditorGUILayout.HelpBox("Pick a Room Stamp, then click the grid (click = bottom-left corner).", MessageType.None);
         }

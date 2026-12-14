@@ -61,7 +61,8 @@ Done:
   (Offices x4, Survivors x1 safe, Deep offices x6, floor 11 locked as a test room) is wired into Game.unity.
 - **Room stamps** (`feat/room-stamps`): floors are built **only** from hand-painted pieces; the random
   interior walls / glass / desk clusters are gone (Gal: "only what I create"). `RoomStamp` asset = cells, desks,
-  vents, size, weight, anchor (Anywhere / AgainstWall), mirror, `editorColor`. Paint it in its Inspector (same
+  vents, size, weight, anchor (Anywhere / AgainstWall), mirror, rotate (`canRotate`: Anywhere stamps may turn
+  90/180/270 degrees, e.g. a 4x2 desk block becomes 2x4), `editorColor`. Paint it in its Inspector (same
   painter as the Tower Builder). A template lists stamps in `FloorSettings.rooms` (+ `roomsMin/Max`);
   `RoomPlacer` places them. **Spawn points also come only from stamps**: vents inside a stamp, and doors /
   elevators / windows in `RoomStamp.wallSpawns` (AgainstWall stamps; painted in the grey wall row under the stamp
@@ -69,7 +70,7 @@ Done:
   floors have zombies. The random wall/side/zone spawns and their template fields are gone. Empty list = an
   open floor with no zombies (warnings in the template Inspector and the Tower Builder).
   Every room shows as a colored box with its name in the Tower Builder and the Scene-view gizmos.
-  **Room brush** (locked floors): pick a stamp + flips in the side panel, click to place; the side panel lists
+  **Room brush** (locked floors): pick a stamp + flips + rotation (R turns 90 degrees) in the side panel, click to place; the side panel lists
   the floor's rooms with Remove. Examples: `Assets/Settings/Rooms/Offices` (spawn rooms: Elevator Lobby, Office Door,
   Window Bay), `Rooms/Server Room` (Freight Elevator, Service Door), used by `OfficeFloorSettings`,
   `ServerRoomFloorSettings` (Server Room look) and the tower's `FloorSettings` (4-9 spawns per floor over 100 seeds).
@@ -284,6 +285,8 @@ Style:
   `FloorSettingsEditor` (allowed-pattern toggles), `RoomStampEditor` (size + paint grid; painter `StampMode`).
   `FloorLayout.AddRoom/RemoveRoom/RoomAt` back the Room brush (a hand-placed AgainstWall room adds its wall
   spawns only when it touches the top/bottom wall). `PlacedRoom.TryWallSpawn` maps a stamp wall spawn to the floor.
+  `PlacedRoom.ToFloor`: flips, then `quarterTurns` (counter-clockwise), then origin; a turned room never places
+  wall spawns (its wall row must face the top/bottom wall), so AgainstWall stamps are never turned by `RoomPlacer`.
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 

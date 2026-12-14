@@ -4,7 +4,7 @@ using UnityEngine;
 /// Puts copies of a template's hand-painted <see cref="RoomStamp"/>s on a floor.
 /// For each room: pick a stamp by weight (another one if it does not fit; the first
 /// <see cref="FloorSettings.spawnRoomsMin"/> rooms only from stamps with spawns), try random spots (against the
-/// top/bottom wall or anywhere, optionally mirrored) and keep the first spot where
+/// top/bottom wall or anywhere, optionally mirrored, Anywhere stamps also turned 90/180/270 degrees) and keep the first spot where
 ///   - every wall, glass, desk and vent cell lands inside the floor on a free, non-reserved cell
 ///     (reserved = entrance/exit columns and the space around vents),
 ///   - its doors / elevators / windows land in the outer wall on cells no other spawn uses, and
@@ -48,8 +48,7 @@ public static class RoomPlacer
         bool[] reserved, bool[] occupied, bool[] roomCells)
     {
         int h = grid.Height;
-        int maxX = lastColumn - stamp.Width + 1, maxY = h - 1 - stamp.Height;
-        if (maxX < firstColumn || maxY < 1) return false; // stamp is bigger than the floor
+        bool turns = stamp.canRotate && stamp.anchor == RoomAnchor.Anywhere;
 
         for (int attempt = 0; attempt < TriesPerStamp; attempt++)
         {
@@ -57,7 +56,10 @@ public static class RoomPlacer
             {
                 stamp = stamp,
                 mirrored = stamp.canMirror && rng.NextDouble() < 0.5,
+                quarterTurns = turns ? rng.Next(4) : 0,
             };
+            int maxX = lastColumn - placement.Width + 1, maxY = h - 1 - placement.Height;
+            if (maxX < firstColumn || maxY < 1) continue; // too big this way round
             int x = FloorGenerator.Range(rng, firstColumn, maxX), y;
             if (stamp.anchor == RoomAnchor.AgainstWall)
             {
@@ -80,8 +82,8 @@ public static class RoomPlacer
         int w = grid.Width;
 
         // Corridor: the room plus a 1-cell ring around it must not touch another room.
-        for (int y = placement.origin.y - 1; y <= placement.origin.y + shape.height; y++)
-            for (int x = placement.origin.x - 1; x <= placement.origin.x + shape.width; x++)
+        for (int y = placement.origin.y - 1; y <= placement.origin.y + placement.Height; y++)
+            for (int x = placement.origin.x - 1; x <= placement.origin.x + placement.Width; x++)
                 if (grid.InGrid(x, y) && roomCells[y * w + x]) return false;
 
         // Solid cells (wall, glass, desk, vent) need a free interior cell.

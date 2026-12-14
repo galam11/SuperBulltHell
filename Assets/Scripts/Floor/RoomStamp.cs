@@ -28,6 +28,9 @@ public class RoomStamp : ScriptableObject
     public RoomAnchor anchor = RoomAnchor.Anywhere;
     [Tooltip("May be flipped left-right when placed.")]
     public bool canMirror = true;
+    [Tooltip("Anywhere stamps may be turned 90 / 180 / 270 degrees when placed (a 4x2 desk block can become 2x4). " +
+             "AgainstWall stamps never turn: their wall row must face the wall.")]
+    public bool canRotate = true;
     [Tooltip("Box color and label of this room in the editors (Tower Builder, Scene view).")]
     public Color editorColor = new(0.35f, 0.75f, 1f);
     [Tooltip("Painted cells. Floor cells are left as floor (corridor space inside the room).")]

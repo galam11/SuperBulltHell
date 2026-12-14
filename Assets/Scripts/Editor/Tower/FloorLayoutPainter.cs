@@ -33,6 +33,8 @@ public class FloorLayoutPainter
     /// <summary>Stamp the Room brush places (click = its bottom-left corner), and how it is flipped.</summary>
     public RoomStamp RoomStamp;
     public bool RoomMirrored, RoomUpsideDown;
+    /// <summary>Room brush turns of 90 degrees counter-clockwise (0-3).</summary>
+    public int RoomQuarterTurns;
 
     static readonly Color FloorA = new(0.20f, 0.21f, 0.24f), FloorB = new(0.23f, 0.24f, 0.27f);
     static readonly Color WallColor = new(0.55f, 0.57f, 0.63f);
@@ -104,7 +106,8 @@ public class FloorLayoutPainter
         {
             var hover = MouseCell(layout, origin, size);
             if (layout.InGrid(hover.x, hover.y))
-                DrawRoom(new PlacedRoom { stamp = RoomStamp, origin = hover, mirrored = RoomMirrored, upsideDown = RoomUpsideDown },
+                DrawRoom(new PlacedRoom { stamp = RoomStamp, origin = hover, mirrored = RoomMirrored, upsideDown = RoomUpsideDown,
+                    quarterTurns = RoomQuarterTurns },
                     CellRect, true);
         }
 
@@ -314,7 +317,8 @@ public class FloorLayoutPainter
             case LayoutBrush.Room:
             {
                 if (StampMode || RoomStamp == null || !RoomStamp.IsValid) return false;
-                var room = new PlacedRoom { stamp = RoomStamp, origin = cell, mirrored = RoomMirrored, upsideDown = RoomUpsideDown };
+                var room = new PlacedRoom { stamp = RoomStamp, origin = cell, mirrored = RoomMirrored, upsideDown = RoomUpsideDown,
+                    quarterTurns = RoomQuarterTurns };
                 var rect = room.Rect;
                 if (rect.xMin < 1 || rect.yMin < 1 || rect.xMax > layout.width - 1 || rect.yMax > layout.height - 1) return false;
                 Begin();
