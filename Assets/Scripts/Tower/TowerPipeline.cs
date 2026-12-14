@@ -2,25 +2,25 @@
 /// Picks how one floor number is built (plain C#, no scene side effects, used by the game, the
 /// Scene-view preview and the Tower Builder):
 ///   tower + locked floor -> the fixed layout; tower -> the section's template; no tower -> the fallback
-///   template with RunSettings.safeEvery (the endless demo).
+///   template with RunSettings.safeFloorEvery (the endless demo).
 /// </summary>
 public static class TowerPipeline
 {
-    public static GeneratedFloor Generate(TowerAsset tower, int floor, int seed, FloorSettings fallback,
+    public static GeneratedFloor Generate(TowerAsset tower, int floor, int seed, FloorSettings fallbackTemplate,
         RunSettings run, DirectorSettings director)
     {
         if (tower == null || tower.TotalFloors == 0)
-            return FloorPipeline.Generate(floor, seed, fallback, run, director, run.IsSafeFloor(floor));
+            return FloorPipeline.Generate(floor, seed, fallbackTemplate, run, director, run.IsSafeFloor(floor));
 
         var section = tower.SectionFor(floor);
-        var template = section?.template != null ? section.template : fallback;
+        var template = section?.template != null ? section.template : fallbackTemplate;
         bool safe = template != null && template.safeFloor;
 
         var result = tower.TryGetLocked(floor, out var layout)
             ? FloorPipeline.FromLayout(floor, layout, template, run, director, safe)
             : FloorPipeline.Generate(floor, seed, template, run, director, safe);
         result.SectionName = section?.name ?? "";
-        result.TowerFloors = tower.TotalFloors;
+        result.TowerFloorCount = tower.TotalFloors;
         return result;
     }
 }

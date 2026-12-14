@@ -163,7 +163,7 @@ public class TowerBuilderWindow : EditorWindow
         if (string.IsNullOrEmpty(path)) return;
         var asset = CreateInstance<TowerAsset>();
         var template = FindFirst<FloorSettings>();
-        asset.sections.Add(new TowerSection { name = "Offices", template = template, count = 5 });
+        asset.sections.Add(new TowerSection { name = "Offices", template = template, floorCount = 5 });
         AssetDatabase.CreateAsset(asset, path);
         AssetDatabase.SaveAssets();
         SetTower(asset);
@@ -204,7 +204,7 @@ public class TowerBuilderWindow : EditorWindow
             property.InsertArrayElementAtIndex(i);
             var element = property.GetArrayElementAtIndex(i);
             element.FindPropertyRelative("name").stringValue = $"Section {i + 1}";
-            element.FindPropertyRelative("count").intValue = 5;
+            element.FindPropertyRelative("floorCount").intValue = 5;
             if (i == 0) element.FindPropertyRelative("template").objectReferenceValue = FindFirst<FloorSettings>();
         };
         list.drawElementCallback = (rect, index, active, focused) =>
@@ -215,7 +215,7 @@ public class TowerBuilderWindow : EditorWindow
             var row2 = new Rect(rect.x, rect.y + 6 + line, rect.width, line);
 
             int first = tower.FirstFloorOf(index);
-            int count = Mathf.Max(1, element.FindPropertyRelative("count").intValue);
+            int count = Mathf.Max(1, element.FindPropertyRelative("floorCount").intValue);
             var template = element.FindPropertyRelative("template").objectReferenceValue as FloorSettings;
             string range = count == 1 ? $"Floor {first}" : $"Floors {first}-{first + count - 1}";
             if (template != null && template.safeFloor) range += "  SAFE";
@@ -226,7 +226,7 @@ public class TowerBuilderWindow : EditorWindow
                 element.FindPropertyRelative("template"), GUIContent.none);
 
             EditorGUI.LabelField(new Rect(row2.x, row2.y, 50, line), "Floors");
-            var countProp = element.FindPropertyRelative("count");
+            var countProp = element.FindPropertyRelative("floorCount");
             if (GUI.Button(new Rect(row2.x + 50, row2.y, 22, line), "-")) countProp.intValue = Mathf.Max(1, countProp.intValue - 1);
             countProp.intValue = Mathf.Max(1, EditorGUI.IntField(new Rect(row2.x + 74, row2.y, 40, line), countProp.intValue));
             if (GUI.Button(new Rect(row2.x + 116, row2.y, 22, line), "+")) countProp.intValue++;
@@ -440,11 +440,11 @@ public class TowerBuilderWindow : EditorWindow
         if (floor == null) return;
         int patterns = floor.Director?.Picks.Count ?? 0;
         string budget = floor.Director != null ? $"   cost {floor.Director.Spent}   density {floor.Director.DensityUsed}/{floor.Director.DensityCap}" : "";
-        if (floor.Path == null)
+        if (floor.SafePath == null)
             EditorGUILayout.HelpBox("No safe path from IN to OUT (walls, glass, desks or danger zones block it). " +
                                     "The floor still plays.", MessageType.Warning);
         else
-            EditorGUILayout.LabelField($"Safe path: {floor.Path.Count} cells   patterns {patterns}{budget}", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField($"Safe path: {floor.SafePath.Count} cells   patterns {patterns}{budget}", EditorStyles.miniLabel);
     }
 
     void DrawSidePanel(FloorLayout layout)
@@ -452,12 +452,12 @@ public class TowerBuilderWindow : EditorWindow
         EditorGUILayout.LabelField("Floor", EditorStyles.boldLabel);
         EditorGUI.BeginChangeCheck();
         int zones = EditorGUILayout.IntSlider("Zones", layout.zoneCount, 1, 6);
-        int pads = EditorGUILayout.IntSlider("Pad columns", layout.padColumns, 2, Mathf.Max(2, layout.width / 3));
+        int pads = EditorGUILayout.IntSlider("Pad columns", layout.clearColumns, 2, Mathf.Max(2, layout.width / 3));
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(tower, "Edit floor zones");
             layout.zoneCount = zones;
-            layout.padColumns = pads;
+            layout.clearColumns = pads;
             EditorUtility.SetDirty(tower);
         }
         EditorGUILayout.LabelField($"Size {layout.width} x {layout.height}", EditorStyles.miniLabel);
@@ -484,13 +484,13 @@ public class TowerBuilderWindow : EditorWindow
         float delay = random ? -1f : EditorGUILayout.FloatField("Start delay (s)", Mathf.Max(0f, spec.startDelay));
 
         var pattern = picked > 0 ? directorSettings.patterns[picked - 1] : null;
-        int partner = spec.partner;
+        int partner = spec.partnerIndex;
         if (pattern != null && pattern.placement == PatternPlacement.Pair)
         {
             var candidates = FloorLayoutPainter.PartnerCandidates(layout, index);
             var labels = new List<string> { "(none)" };
             foreach (var c in candidates) labels.Add($"{c}: {layout.spawns[c].kind} ({layout.spawns[c].side})");
-            int at = Mathf.Max(0, candidates.IndexOf(spec.partner) + 1);
+            int at = Mathf.Max(0, candidates.IndexOf(spec.partnerIndex) + 1);
             at = EditorGUILayout.Popup("Partner", at, labels.ToArray());
             partner = at > 0 ? candidates[at - 1] : -1;
         }
@@ -501,7 +501,7 @@ public class TowerBuilderWindow : EditorWindow
             Undo.RecordObject(tower, "Edit spawn");
             spec.pattern = picked > 0 ? names[picked] : "";
             spec.startDelay = delay;
-            spec.partner = partner;
+            spec.partnerIndex = partner;
             EditorUtility.SetDirty(tower);
         }
 

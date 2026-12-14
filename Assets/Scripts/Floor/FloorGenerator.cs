@@ -7,9 +7,9 @@ using UnityEngine;
 /// </summary>
 public static class FloorGenerator
 {
-    public static FloorGrid Generate(FloorSettings cfg, System.Random rng, bool obstacles = true)
+    public static FloorGrid Generate(FloorSettings template, System.Random rng, bool obstacles = true)
     {
-        int w = cfg.width, h = cfg.height;
+        int w = template.width, h = template.height;
         var grid = new FloorGrid(w, h);
         var reserved = new bool[w * h]; // cells obstacles may not use
         var occupied = new bool[w * h]; // cells already holding an obstacle
@@ -23,23 +23,23 @@ public static class FloorGenerator
         grid.Exit = new Vector2Int(w - 2, Range(rng, 3, h - 4));
 
         // Pads next to entrance and exit stay clear.
-        int pad = Mathf.Clamp(cfg.padColumns, 2, w / 3);
+        int pad = Mathf.Clamp(template.clearColumns, 2, w / 3);
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
                 if (x < pad || x > w - 1 - pad) reserved[y * w + x] = true;
 
-        AddZones(grid, pad, cfg.zoneCount);
+        AddZones(grid, pad, template.zoneCount);
 
         foreach (var zone in grid.Zones)
-            PlaceZoneSpawns(grid, zone, cfg, rng, reserved);
-        PlaceSideSpawns(grid, cfg, rng, reserved);
+            PlaceZoneSpawns(grid, zone, template, rng, reserved);
+        PlaceSideSpawns(grid, template, rng, reserved);
 
         if (obstacles)
         {
-            PlaceInteriorWalls(grid, cfg, rng, reserved, occupied);
-            PlaceGlass(grid, cfg, rng, reserved, occupied);
+            PlaceInteriorWalls(grid, template, rng, reserved, occupied);
+            PlaceGlass(grid, template, rng, reserved, occupied);
             foreach (var zone in grid.Zones)
-                PlaceDesks(grid, zone, cfg, rng, reserved, occupied);
+                PlaceDesks(grid, zone, template, rng, reserved, occupied);
         }
 
         return grid;
@@ -65,7 +65,7 @@ public static class FloorGenerator
         }
     }
 
-    static void PlaceZoneSpawns(FloorGrid grid, Zone zone, FloorSettings cfg, System.Random rng, bool[] reserved)
+    static void PlaceZoneSpawns(FloorGrid grid, Zone zone, FloorSettings template, System.Random rng, bool[] reserved)
     {
         int w = grid.Width, h = grid.Height;
 
@@ -73,7 +73,7 @@ public static class FloorGenerator
         for (int side = 0; side < 2; side++)
         {
             bool top = side == 0;
-            var kind = cfg.PickWallKind(rng.NextDouble());
+            var kind = template.PickWallKind(rng.NextDouble());
             int width = kind == SpawnKind.Elevator ? 2 : 1;
             int x = Range(rng, zone.MinX + 1, Mathf.Max(zone.MinX + 1, zone.MaxX - width));
             int wallY = top ? h - 1 : 0;
@@ -89,7 +89,7 @@ public static class FloorGenerator
         }
 
         // Optional vent inside the zone.
-        if (rng.NextDouble() < cfg.ventChance)
+        if (rng.NextDouble() < template.ventChance)
         {
             int vx = Range(rng, zone.MinX + 1, Mathf.Max(zone.MinX + 1, zone.MaxX - 1));
             int vy = Range(rng, 4, h - 5);
@@ -103,17 +103,17 @@ public static class FloorGenerator
     }
 
     // Optional spawn in the left and right walls, kept a few rows away from the entrance / stairwell.
-    static void PlaceSideSpawns(FloorGrid grid, FloorSettings cfg, System.Random rng, bool[] reserved)
+    static void PlaceSideSpawns(FloorGrid grid, FloorSettings template, System.Random rng, bool[] reserved)
     {
-        if (cfg.sideSpawnChance <= 0f) return;
+        if (template.sideSpawnChance <= 0f) return;
         int h = grid.Height;
         for (int side = 0; side < 2; side++)
         {
-            if (rng.NextDouble() >= cfg.sideSpawnChance) continue;
+            if (rng.NextDouble() >= template.sideSpawnChance) continue;
             bool left = side == 0;
             int wallX = left ? 0 : grid.Width - 1;
             int avoid = left ? grid.Entrance.y : grid.Exit.y;
-            var kind = cfg.PickWallKind(rng.NextDouble());
+            var kind = template.PickWallKind(rng.NextDouble());
             int width = kind == SpawnKind.Elevator ? 2 : 1;
 
             // Rows 2..h-3 that keep the spawn at least 3 rows from the entrance/exit.
@@ -135,9 +135,9 @@ public static class FloorGenerator
     }
 
     // Vertical partial walls hanging from the top or bottom wall (office dividers).
-    static void PlaceInteriorWalls(FloorGrid grid, FloorSettings cfg, System.Random rng, bool[] reserved, bool[] occupied)
+    static void PlaceInteriorWalls(FloorGrid grid, FloorSettings template, System.Random rng, bool[] reserved, bool[] occupied)
     {
-        int count = Range(rng, 0, cfg.interiorWallsMax);
+        int count = Range(rng, 0, template.interiorWallsMax);
         for (int i = 0; i < count; i++)
         {
             var zone = grid.Zones[rng.Next(grid.Zones.Count)];
@@ -153,9 +153,9 @@ public static class FloorGenerator
         }
     }
 
-    static void PlaceGlass(FloorGrid grid, FloorSettings cfg, System.Random rng, bool[] reserved, bool[] occupied)
+    static void PlaceGlass(FloorGrid grid, FloorSettings template, System.Random rng, bool[] reserved, bool[] occupied)
     {
-        int count = Range(rng, cfg.glassMin, Mathf.Max(cfg.glassMin, cfg.glassMax));
+        int count = Range(rng, template.glassPanelsMin, Mathf.Max(template.glassPanelsMin, template.glassPanelsMax));
         for (int i = 0; i < count; i++)
         {
             bool horizontal = rng.NextDouble() < 0.5;
@@ -173,9 +173,9 @@ public static class FloorGenerator
     }
 
     // Small blocks of desks (1-3 wide, 1-2 tall).
-    static void PlaceDesks(FloorGrid grid, Zone zone, FloorSettings cfg, System.Random rng, bool[] reserved, bool[] occupied)
+    static void PlaceDesks(FloorGrid grid, Zone zone, FloorSettings template, System.Random rng, bool[] reserved, bool[] occupied)
     {
-        int clusters = Range(rng, cfg.deskClustersMin, Mathf.Max(cfg.deskClustersMin, cfg.deskClustersMax));
+        int clusters = Range(rng, template.deskClustersMin, Mathf.Max(template.deskClustersMin, template.deskClustersMax));
         for (int i = 0; i < clusters; i++)
         {
             int cw = Range(rng, 1, 3), ch = Range(rng, 1, 2);

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Edit-mode floor preview in the Scene view (no Play needed): runs the same PCG pipeline as the game
@@ -9,7 +10,8 @@ public class FloorPreview : MonoBehaviour
 {
     [Tooltip("Optional: preview the tower's floors (templates and locked layouts). Empty = Floor Settings only.")]
     [SerializeField] TowerAsset tower;
-    [SerializeField] FloorSettings floorSettings;
+    [FormerlySerializedAs("floorSettings")]
+    [SerializeField] FloorSettings fallbackFloorSettings;
     [SerializeField] RunSettings runSettings;
     [SerializeField] DirectorSettings directorSettings;
 
@@ -32,9 +34,9 @@ public class FloorPreview : MonoBehaviour
     void OnDrawGizmos()
     {
         if (Application.isPlaying || !showPreview) return;
-        if (floorSettings == null || runSettings == null || directorSettings == null) return;
+        if (fallbackFloorSettings == null || runSettings == null || directorSettings == null) return;
         // Regenerated on every repaint (cheap), so edits to the settings assets show up immediately.
-        var preview = TowerPipeline.Generate(tower, previewFloor, previewSeed, floorSettings, runSettings, directorSettings);
-        FloorDebugGizmos.Draw(preview.Grid, preview.Danger, preview.Path, preview.Director);
+        var preview = TowerPipeline.Generate(tower, previewFloor, previewSeed, fallbackFloorSettings, runSettings, directorSettings);
+        FloorDebugGizmos.Draw(preview.Grid, preview.DangerCells, preview.SafePath, preview.Director);
     }
 }

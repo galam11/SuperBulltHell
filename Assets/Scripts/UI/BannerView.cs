@@ -37,7 +37,7 @@ public class BannerView : MonoBehaviour
                 Show("ROOF", "Helicopter drop. Get to the stairwell.", longBannerSeconds);
                 break;
             case FloorStartReason.Regenerate:
-                Show($"FLOOR {floor.Number}", "Regenerated", 1f);
+                Show($"FLOOR {floor.FloorNumber}", "Regenerated", 1f);
                 break;
             default:
                 if (floor.IsSafe) Show($"FLOOR {FloorLabel(floor)}  -  SAFE", "Survivors resupply you: HP and ammo restored.", longBannerSeconds);
@@ -47,7 +47,7 @@ public class BannerView : MonoBehaviour
     }
 
     static string FloorLabel(GeneratedFloor floor) =>
-        floor.TowerFloors > 0 ? $"{floor.Number}/{floor.TowerFloors}" : floor.Number.ToString();
+        floor.TowerFloorCount > 0 ? $"{floor.FloorNumber}/{floor.TowerFloorCount}" : floor.FloorNumber.ToString();
 
     static string Subtitle(GeneratedFloor floor)
     {
@@ -78,9 +78,9 @@ public class BannerView : MonoBehaviour
 
         var old = GUI.color;
         GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((until - Time.unscaledTime) * 2f));
-        GUI.Label(new Rect(0, y, width, 90), title, GuiStyles.Big);
+        GUI.Label(new Rect(0, y, width, 90), title, GuiStyles.Title);
         if (!string.IsNullOrEmpty(subtitle))
-            GUI.Label(new Rect(0, y + 90, width, 40), subtitle, GuiStyles.Sub);
+            GUI.Label(new Rect(0, y + 90, width, 40), subtitle, GuiStyles.Subtitle);
         GUI.color = old;
     }
 }

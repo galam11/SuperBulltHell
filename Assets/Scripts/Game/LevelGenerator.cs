@@ -17,7 +17,7 @@ public class LevelGenerator : MonoBehaviour
 
     [Header("Fallback (no tower / empty section)")]
     [Tooltip("Only a safety net: used for every floor when Tower is empty (endless demo, safe floors from " +
-             "RunSettings.safeEvery) and for a tower section whose template is empty. With a full tower it is unused.")]
+             "RunSettings.safeFloorEvery) and for a tower section whose template is empty. With a full tower it is unused.")]
     [FormerlySerializedAs("floorSettings")]
     [SerializeField] FloorSettings fallbackFloorSettings;
 
@@ -35,7 +35,7 @@ public class LevelGenerator : MonoBehaviour
     public GeneratedFloor Generate(int floorNumber, int seed)
     {
         Current = TowerPipeline.Generate(tower, floorNumber, seed, fallbackFloorSettings, runSettings, directorSettings);
-        if (Current.Locked && Current.Path == null)
+        if (Current.IsLocked && Current.SafePath == null)
             Debug.LogWarning($"Floor {floorNumber} (locked): no safe path from entrance to stairwell. Fix it in the Tower Builder.");
         CurrentFloor.Set(Current.Grid);
         Generated?.Invoke(Current);
@@ -45,6 +45,6 @@ public class LevelGenerator : MonoBehaviour
     void OnDrawGizmos()
     {
         if (Current != null)
-            FloorDebugGizmos.Draw(Current.Grid, Current.Danger, Current.Path, Current.Director);
+            FloorDebugGizmos.Draw(Current.Grid, Current.DangerCells, Current.SafePath, Current.Director);
     }
 }

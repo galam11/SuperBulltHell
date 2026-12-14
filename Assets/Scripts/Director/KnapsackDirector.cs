@@ -42,13 +42,13 @@ public class DirectorResult
 public static class KnapsackDirector
 {
     /// <param name="template">Optional: only patterns it allows are considered.</param>
-    public static DirectorResult Choose(FloorGrid grid, int budget, DirectorSettings cfg, System.Random rng,
+    public static DirectorResult Choose(FloorGrid grid, int budget, DirectorSettings settings, System.Random rng,
         FloorSettings template = null)
     {
         var result = new DirectorResult
         {
             Budget = budget,
-            DensityCap = grid.Zones.Count * cfg.zoneDensityCap,
+            DensityCap = grid.Zones.Count * settings.zoneDensityCap,
         };
 
         // Count what this floor can host so we never pick something impossible to place.
@@ -61,7 +61,7 @@ public static class KnapsackDirector
 
         // Build the item list: each copy of a pattern is a separate 0/1 item.
         var items = new List<DirectorPick>();
-        foreach (var pattern in cfg.patterns)
+        foreach (var pattern in settings.patterns)
         {
             if (template != null && !template.Allows(pattern.name)) continue;
             int available = pattern.placement switch
@@ -71,17 +71,17 @@ public static class KnapsackDirector
                 PatternPlacement.Pair => wallPoints / 2,
                 _ => wallPoints + ventPoints,
             };
-            int copies = Mathf.Min(cfg.maxCopies, available);
-            if (copies <= 0 || pattern.cost > budget || pattern.density > cfg.zoneDensityCap) continue;
+            int copies = Mathf.Min(settings.maxCopies, available);
+            if (copies <= 0 || pattern.cost > budget || pattern.density > settings.zoneDensityCap) continue;
 
-            float jitter = 1f + (float)(rng.NextDouble() * 2.0 - 1.0) * cfg.interestJitter;
+            float jitter = 1f + (float)(rng.NextDouble() * 2.0 - 1.0) * settings.interestJitter;
             float value = pattern.interest * jitter;
             result.Candidates.Add((pattern, value));
 
             for (int k = 0; k < copies; k++)
             {
                 items.Add(new DirectorPick { Pattern = pattern, Copy = k, Value = value });
-                value *= cfg.repeatDecay;
+                value *= settings.repeatDecay;
             }
         }
 
@@ -132,7 +132,7 @@ public static class KnapsackDirector
     /// Assign picks to spawn points. Hardest placements first (pairs, vents), then by density.
     /// Each pick goes to the least crowded zone that still has room under the cap and a free point.
     /// </summary>
-    public static void Place(DirectorResult result, FloorGrid grid, DirectorSettings cfg, System.Random rng)
+    public static void Place(DirectorResult result, FloorGrid grid, DirectorSettings settings, System.Random rng)
     {
         foreach (var zone in grid.Zones) zone.Density = 0;
         foreach (var point in grid.SpawnPoints) point.InUse = false;
@@ -153,7 +153,7 @@ public static class KnapsackDirector
 
             foreach (var zone in zones)
             {
-                if (zone.Density + pick.Pattern.density > cfg.zoneDensityCap) continue;
+                if (zone.Density + pick.Pattern.density > settings.zoneDensityCap) continue;
                 if (!TryAssign(pick, grid, zone, rng)) continue;
 
                 zone.Density += pick.Pattern.density;

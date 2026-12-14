@@ -18,7 +18,7 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField] TimePulseEffector shotPulse;
 
     public int Ammo { get; private set; }
-    public int MaxAmmo => settings != null ? settings.maxAmmo : 0;
+    public int MaxAmmo => settings != null ? settings.ammoPerFloor : 0;
     public Vector2 AimDirection { get; private set; } = Vector2.right;
     /// <summary>Turned off during floor transitions.</summary>
     public bool CanShoot { get; set; } = true;
@@ -80,7 +80,7 @@ public class PlayerShooter : MonoBehaviour
         Ammo--;
         nextShot = Time.unscaledTime + settings.shotCooldown;
         var shot = Instantiate(shotPrefab, (Vector2)transform.position + AimDirection * gunDistance, Quaternion.identity);
-        shot.Launch(AimDirection * settings.shotSpeed, settings.pierce, settings.deskDamage);
+        shot.Launch(AimDirection * settings.shotSpeed, settings.shotPierce, settings.shotDeskDamage);
         if (shotPulse != null) shotPulse.Pulse();
     }
 }

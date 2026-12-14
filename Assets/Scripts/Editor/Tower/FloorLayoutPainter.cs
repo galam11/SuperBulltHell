@@ -70,8 +70,8 @@ public class FloorLayoutPainter
                 EditorGUI.DrawRect(r, ((x + y) & 1) == 0 ? FloorA : FloorB);
                 if (type == CellType.Wall) EditorGUI.DrawRect(r, WallColor);
                 else if (type == CellType.Glass) EditorGUI.DrawRect(Shrink(r, 0.12f), GlassColor);
-                if (overlay?.Danger != null && grid != null && overlay.Danger.Length == layout.width * layout.height
-                    && overlay.Danger[y * layout.width + x])
+                if (overlay?.DangerCells != null && grid != null && overlay.DangerCells.Length == layout.width * layout.height
+                    && overlay.DangerCells[y * layout.width + x])
                     EditorGUI.DrawRect(r, DangerColor);
             }
 
@@ -91,8 +91,8 @@ public class FloorLayoutPainter
         GUI.Label(CellRect(layout.exit.x, layout.exit.y), "OUT", labelStyle);
 
         // Path.
-        if (overlay?.Path != null)
-            foreach (var cell in overlay.Path)
+        if (overlay?.SafePath != null)
+            foreach (var cell in overlay.SafePath)
                 EditorGUI.DrawRect(Shrink(CellRect(cell.x, cell.y), 0.38f), PathColor);
 
         // Spawns: colored by kind, pattern initials on top, partner links.
@@ -107,9 +107,9 @@ public class FloorLayoutPainter
                 GUI.Label(r, Initials(s.pattern), labelStyle);
             }
             if (i == SelectedSpawn) Outline(r, Color.white, 2f);
-            if (s.partner >= 0 && s.partner < layout.spawns.Count)
+            if (s.partnerIndex >= 0 && s.partnerIndex < layout.spawns.Count)
             {
-                var other = SpawnRect(layout.spawns[s.partner], CellRect);
+                var other = SpawnRect(layout.spawns[s.partnerIndex], CellRect);
                 Handles.color = new Color(1f, 0.3f, 0.3f, 0.8f);
                 Handles.DrawDottedLine(r.center, other.center, 3f);
             }

@@ -10,8 +10,8 @@ public static class GuiStyles
 
     public static GUIStyle Label { get; private set; }
     public static GUIStyle LabelRight { get; private set; }
-    public static GUIStyle Big { get; private set; }
-    public static GUIStyle Sub { get; private set; }
+    public static GUIStyle Title { get; private set; }
+    public static GUIStyle Subtitle { get; private set; }
     public static GUIStyle Small { get; private set; }
     public static GUIStyle Panel { get; private set; }
 
@@ -32,9 +32,9 @@ public static class GuiStyles
         Label = new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, richText = true };
         Label.normal.textColor = Color.white;
         LabelRight = new GUIStyle(Label) { alignment = TextAnchor.UpperRight };
-        Big = new GUIStyle(Label) { fontSize = 72, alignment = TextAnchor.MiddleCenter };
-        Big.normal.textColor = new Color(1f, 0.85f, 0.3f);
-        Sub = new GUIStyle(Label) { fontSize = 22, fontStyle = FontStyle.Normal, alignment = TextAnchor.MiddleCenter };
+        Title = new GUIStyle(Label) { fontSize = 72, alignment = TextAnchor.MiddleCenter };
+        Title.normal.textColor = new Color(1f, 0.85f, 0.3f);
+        Subtitle = new GUIStyle(Label) { fontSize = 22, fontStyle = FontStyle.Normal, alignment = TextAnchor.MiddleCenter };
         Small = new GUIStyle(Label) { fontSize = 17, fontStyle = FontStyle.Normal };
         Small.normal.textColor = new Color(0.85f, 0.88f, 0.95f);
 

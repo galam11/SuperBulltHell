@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>One part of the tower: <see cref="count"/> floors generated from one procedural template.</summary>
 [Serializable]
@@ -10,7 +11,8 @@ public class TowerSection
     public string name = "Section";
     [Tooltip("Procedural template for this section's random floors.")]
     public FloorSettings template;
-    [Min(1)] public int count = 5;
+    [FormerlySerializedAs("count")]
+    [Min(1)] public int floorCount = 5;
 }
 
 /// <summary>A floor number whose layout and hordes are fixed (baked from a preview, then hand-edited).</summary>
@@ -23,7 +25,7 @@ public class LockedFloor
 
 /// <summary>
 /// The tower, designed in the Editor (SuperBulltHell > Tower Builder): an ordered list of sections
-/// (template + floor count) and the floors locked by number. Pure data, no generation here.
+/// (template + floor floorCount) and the floors locked by number. Pure data, no generation here.
 /// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Tower", fileName = "Tower")]
 public class TowerAsset : ScriptableObject
@@ -37,7 +39,7 @@ public class TowerAsset : ScriptableObject
         get
         {
             int total = 0;
-            foreach (var section in sections) total += Mathf.Max(1, section.count);
+            foreach (var section in sections) total += Mathf.Max(1, section.floorCount);
             return total;
         }
     }
@@ -48,7 +50,7 @@ public class TowerAsset : ScriptableObject
     public int FirstFloorOf(int index)
     {
         int floor = 1;
-        for (int i = 0; i < index && i < sections.Count; i++) floor += Mathf.Max(1, sections[i].count);
+        for (int i = 0; i < index && i < sections.Count; i++) floor += Mathf.Max(1, sections[i].floorCount);
         return floor;
     }
 
@@ -58,7 +60,7 @@ public class TowerAsset : ScriptableObject
         int last = 0;
         for (int i = 0; i < sections.Count; i++)
         {
-            last += Mathf.Max(1, sections[i].count);
+            last += Mathf.Max(1, sections[i].floorCount);
             if (floor <= last) return i;
         }
         return -1;

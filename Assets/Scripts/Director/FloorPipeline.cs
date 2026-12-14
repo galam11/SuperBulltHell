@@ -4,23 +4,23 @@ using UnityEngine;
 /// <summary>Everything produced for one floor.</summary>
 public class GeneratedFloor
 {
-    public int Number;
+    public int FloorNumber;
     public bool IsSafe;
     /// <summary>Template the floor came from (desk tuning etc.). Locked floors keep their section's template.</summary>
     public FloorSettings Template;
     /// <summary>Tower section name, empty without a tower.</summary>
     public string SectionName = "";
     /// <summary>Floors in the tower, 0 = endless (no tower).</summary>
-    public int TowerFloors;
+    public int TowerFloorCount;
     /// <summary>True when the floor is a fixed, hand-edited layout (no director).</summary>
-    public bool Locked;
+    public bool IsLocked;
     public int Seed;
     public int Attempts;
-    public bool UsedFallback;
+    public bool UsedEmptyLayout;
     public FloorGrid Grid;
     public DirectorResult Director;
-    public bool[] Danger;
-    public List<Vector2Int> Path;
+    public bool[] DangerCells;
+    public List<Vector2Int> SafePath;
 }
 
 /// <summary>
@@ -31,23 +31,23 @@ public class GeneratedFloor
 /// </summary>
 public static class FloorPipeline
 {
-    public static GeneratedFloor Generate(int floor, int seed, FloorSettings floorSettings, RunSettings run,
+    public static GeneratedFloor Generate(int floor, int seed, FloorSettings template, RunSettings run,
         DirectorSettings director, bool isSafe)
     {
-        var result = new GeneratedFloor { Number = floor, IsSafe = isSafe, Seed = seed, Template = floorSettings };
-        int budget = floorSettings.AdjustBudget(run.BudgetFor(floor));
+        var result = new GeneratedFloor { FloorNumber = floor, IsSafe = isSafe, Seed = seed, Template = template };
+        int budget = template.AdjustBudget(run.BudgetFor(floor));
 
-        for (int attempt = 0; attempt <= run.maxAttempts; attempt++)
+        for (int attempt = 0; attempt <= run.maxGenerateAttempts; attempt++)
         {
-            bool fallback = attempt == run.maxAttempts;
+            bool fallback = attempt == run.maxGenerateAttempts;
             var rng = new System.Random(unchecked(seed * 486187739 + attempt * 16777619));
-            var grid = FloorGenerator.Generate(floorSettings, rng, obstacles: !fallback);
+            var grid = FloorGenerator.Generate(template, rng, obstacles: !fallback);
 
             DirectorResult picks = null;
             var active = new List<SpawnPoint>();
             if (!result.IsSafe)
             {
-                picks = KnapsackDirector.Choose(grid, budget, director, rng, floorSettings);
+                picks = KnapsackDirector.Choose(grid, budget, director, rng, template);
                 KnapsackDirector.Place(picks, grid, director, rng);
                 foreach (var point in grid.SpawnPoints)
                     if (point.InUse) active.Add(point);
@@ -58,14 +58,14 @@ public static class FloorPipeline
 
             result.Grid = grid;
             result.Director = picks;
-            result.Danger = danger;
-            result.Path = path;
+            result.DangerCells = danger;
+            result.SafePath = path;
             result.Attempts = attempt + 1;
-            result.UsedFallback = fallback;
+            result.UsedEmptyLayout = fallback;
             if (path != null) break;
         }
 
-        if (result.Path == null)
+        if (result.SafePath == null)
             Debug.LogWarning($"Floor {floor}: no safe path even with the fallback layout.");
         return result;
     }
@@ -80,7 +80,7 @@ public static class FloorPipeline
         var grid = layout.ToGrid();
         var result = new GeneratedFloor
         {
-            Number = floor, IsSafe = isSafe, Template = template, Grid = grid, Attempts = 1, Locked = true,
+            FloorNumber = floor, IsSafe = isSafe, Template = template, Grid = grid, Attempts = 1, IsLocked = true,
         };
 
         var active = new List<SpawnPoint>();
@@ -94,8 +94,8 @@ public static class FloorPipeline
                 if (pattern == null) continue;
 
                 var point = grid.SpawnPoints[i];
-                var partner = spec.partner >= 0 && spec.partner < grid.SpawnPoints.Count && spec.partner != i
-                    ? grid.SpawnPoints[spec.partner] : null;
+                var partner = spec.partnerIndex >= 0 && spec.partnerIndex < grid.SpawnPoints.Count && spec.partnerIndex != i
+                    ? grid.SpawnPoints[spec.partnerIndex] : null;
                 var pick = new DirectorPick
                 {
                     Pattern = pattern, Value = pattern.interest, Placed = true, Zone = Mathf.Max(0, point.Zone),
@@ -116,8 +116,8 @@ public static class FloorPipeline
                 if (point.InUse) active.Add(point);
         }
 
-        result.Danger = PathValidator.DangerMap(grid, active, run.dangerRadius);
-        result.Path = PathValidator.FindSafePath(grid, result.Danger);
+        result.DangerCells = PathValidator.DangerMap(grid, active, run.dangerRadius);
+        result.SafePath = PathValidator.FindSafePath(grid, result.DangerCells);
         return result;
     }
 }

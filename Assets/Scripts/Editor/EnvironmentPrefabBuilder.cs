@@ -34,18 +34,18 @@ public static class EnvironmentPrefabBuilder
     [MenuItem("SuperBulltHell/Create Missing Environment Prefabs")]
     static void CreateMissing()
     {
-        var art = AssetDatabase.LoadAssetAtPath<ArtSettings>("Assets/Settings/Game/ArtSettings.asset");
+        var art = AssetDatabase.LoadAssetAtPath<PrefabDefaults>("Assets/Settings/Game/PrefabDefaults.asset");
         var horde = AssetDatabase.LoadAssetAtPath<HordeSettings>("Assets/Settings/Game/HordeSettings.asset");
         if (art == null || horde == null)
         {
-            Debug.LogError("EnvironmentPrefabBuilder: ArtSettings / HordeSettings not found in Assets/Settings/Game.");
+            Debug.LogError("EnvironmentPrefabBuilder: PrefabDefaults / HordeSettings not found in Assets/Settings/Game.");
             return;
         }
         Selection.activeObject = LoadOrCreate(art, horde);
     }
 
     /// <summary>Load the environment asset, creating it and any missing prefab first.</summary>
-    public static EnvironmentPrefabs LoadOrCreate(ArtSettings art, HordeSettings horde)
+    public static EnvironmentPrefabs LoadOrCreate(PrefabDefaults art, HordeSettings horde)
     {
         var set = AssetDatabase.LoadAssetAtPath<EnvironmentPrefabs>(AssetPath);
         if (set == null)
@@ -99,7 +99,7 @@ public static class EnvironmentPrefabBuilder
         return go;
     }
 
-    static GameObject BuildStairwell(ArtSettings art)
+    static GameObject BuildStairwell(PrefabDefaults art)
     {
         var go = Cell("Stairwell", art.square, new Vector2(0.94f, 0.94f), Exit, SortingOrders.Decal);
         var arrow = Child(go, "Arrow");
@@ -108,7 +108,7 @@ public static class EnvironmentPrefabBuilder
         return go;
     }
 
-    static GameObject BuildDesk(ArtSettings art)
+    static GameObject BuildDesk(PrefabDefaults art)
     {
         var go = new GameObject("Desk");
         var body = AddSprite(Child(go, "Art"), art.square, new Vector2(0.9f, 0.9f), Desk, SortingOrders.Desk);
@@ -117,7 +117,7 @@ public static class EnvironmentPrefabBuilder
         return go;
     }
 
-    static GameObject BuildMarker(string name, ArtSettings art, int cells, Vector2 size, Color color, bool seam)
+    static GameObject BuildMarker(string name, PrefabDefaults art, int cells, Vector2 size, Color color, bool seam)
     {
         var go = new GameObject(name);
         var body = AddSprite(Child(go, "Art"), art.square, size, color, SortingOrders.SpawnMarker);
@@ -126,12 +126,12 @@ public static class EnvironmentPrefabBuilder
         var marker = go.AddComponent<SpawnMarker>();
         Set(marker, "body", body);
         var so = new SerializedObject(marker);
-        so.FindProperty("cells").intValue = cells;
+        so.FindProperty("widthInCells").intValue = cells;
         so.ApplyModifiedPropertiesWithoutUndo();
         return go;
     }
 
-    static GameObject BuildVent(ArtSettings art)
+    static GameObject BuildVent(PrefabDefaults art)
     {
         var go = new GameObject("Vent");
         var body = AddSprite(Child(go, "Art"), art.square, new Vector2(0.7f, 0.7f), Vent, SortingOrders.Decal);

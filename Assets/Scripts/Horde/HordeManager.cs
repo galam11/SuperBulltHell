@@ -20,7 +20,7 @@ public class HordeManager : MonoBehaviour
 
     public int EmitterCount => emitters.Count;
     /// <summary>Current linger fire-rate multiplier (1 = normal).</summary>
-    public float LingerMultiplier => HordeEmitter.RateMultiplier;
+    public float LingerMultiplier => HordeEmitter.FireRateMultiplier;
 
     void OnDisable()
     {
@@ -35,8 +35,8 @@ public class HordeManager : MonoBehaviour
     public void Spawn(GeneratedFloor floor)
     {
         Clear();
-        HordeEmitter.SpeedMultiplier = runSettings.SpeedMultiplierFor(floor.Number);
-        HordeEmitter.RateMultiplier = 1f;
+        HordeEmitter.ZombieSpeedMultiplier = runSettings.SpeedMultiplierFor(floor.FloorNumber);
+        HordeEmitter.FireRateMultiplier = 1f;
         floorTime = 0f;
         active = true;
 
@@ -61,7 +61,7 @@ public class HordeManager : MonoBehaviour
             if (emitter != null) Destroy(emitter.gameObject);
         emitters.Clear();
         active = false;
-        HordeEmitter.RateMultiplier = 1f;
+        HordeEmitter.FireRateMultiplier = 1f;
         BulletPool.Instance.ClearAll();
     }
 
@@ -70,6 +70,6 @@ public class HordeManager : MonoBehaviour
         if (!active) return;
         // Linger speed-up runs on real time: standing still to wait it out is never safe.
         floorTime += Time.unscaledDeltaTime;
-        HordeEmitter.RateMultiplier = runSettings.LingerMultiplier(floorTime);
+        HordeEmitter.FireRateMultiplier = runSettings.LingerMultiplier(floorTime);
     }
 }

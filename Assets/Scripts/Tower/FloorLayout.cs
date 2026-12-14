@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>Which wall a spawn point sits in (or Inside for vents).</summary>
 public enum WallSide { Top, Bottom, Left, Right, Inside }
@@ -17,7 +18,8 @@ public class SpawnSpec
     [Tooltip("Horde pattern name from the DirectorSettings catalog. Empty = this spawn stays idle.")]
     public string pattern = "";
     [Tooltip("Index of the second spawn for two-point patterns (Crossfire). -1 = none.")]
-    public int partner = -1;
+    [FormerlySerializedAs("partner")]
+    public int partnerIndex = -1;
     [Tooltip("Game seconds before the first zombie. Negative = random (HordeSettings.startDelay).")]
     public float startDelay = -1f;
 
@@ -35,7 +37,8 @@ public class FloorLayout
     public int height;
     [Tooltip("Zones split the columns between the pads; WallGap rows and the density cap use them.")]
     [Min(1)] public int zoneCount = 3;
-    [Min(2)] public int padColumns = 4;
+    [FormerlySerializedAs("padColumns")]
+    [Min(2)] public int clearColumns = 4;
     public CellType[] cells = Array.Empty<CellType>();
     public List<Vector2Int> desks = new();
     public Vector2Int entrance;
@@ -55,14 +58,14 @@ public class FloorLayout
     }
 
     /// <summary>Empty room with outer walls, entrance left and exit right.</summary>
-    public static FloorLayout Empty(int width, int height, int zoneCount, int padColumns)
+    public static FloorLayout Empty(int width, int height, int zoneCount, int clearColumns)
     {
         var layout = new FloorLayout
         {
             width = width,
             height = height,
             zoneCount = zoneCount,
-            padColumns = padColumns,
+            clearColumns = clearColumns,
             cells = new CellType[width * height],
             entrance = new Vector2Int(1, height / 2),
             exit = new Vector2Int(width - 2, height / 2),
@@ -82,7 +85,7 @@ public class FloorLayout
             width = grid.Width,
             height = grid.Height,
             zoneCount = template != null ? template.zoneCount : grid.Zones.Count,
-            padColumns = template != null ? template.padColumns : 4,
+            clearColumns = template != null ? template.clearColumns : 4,
             cells = new CellType[grid.Width * grid.Height],
             desks = new List<Vector2Int>(grid.DeskCells),
             entrance = grid.Entrance,
@@ -111,7 +114,7 @@ public class FloorLayout
                 if (!pick.Placed || pick.Point == null) continue;
                 var spec = layout.spawns[index[pick.Point]];
                 spec.pattern = pick.Pattern.name;
-                if (pick.Partner != null) spec.partner = index[pick.Partner];
+                if (pick.Partner != null) spec.partnerIndex = index[pick.Partner];
             }
         return layout;
     }
@@ -126,7 +129,7 @@ public class FloorLayout
         grid.Entrance = entrance;
         grid.Exit = exit;
         grid.DeskCells.AddRange(desks);
-        FloorGenerator.AddZones(grid, padColumns, zoneCount);
+        FloorGenerator.AddZones(grid, clearColumns, zoneCount);
 
         foreach (var spec in spawns)
             grid.SpawnPoints.Add(SpawnPoint.Create(spec.kind, spec.cell, spec.width, spec.side, grid));
@@ -152,15 +155,15 @@ public class FloorLayout
         return -1;
     }
 
-    /// <summary>Remove a spawn and fix partner indices that pointed past it.</summary>
+    /// <summary>Remove a spawn and fix partnerIndex indices that pointed past it.</summary>
     public void RemoveSpawn(int index)
     {
         if (index < 0 || index >= spawns.Count) return;
         spawns.RemoveAt(index);
         foreach (var s in spawns)
         {
-            if (s.partner == index) s.partner = -1;
-            else if (s.partner > index) s.partner--;
+            if (s.partnerIndex == index) s.partnerIndex = -1;
+            else if (s.partnerIndex > index) s.partnerIndex--;
         }
     }
 }
