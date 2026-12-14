@@ -101,15 +101,19 @@ public class HordeEmitter : MonoBehaviour
 
             case PatternType.WallGap:
             {
-                // A full-width row across the zone with one gap, marching into the room.
+                // A full row with one gap, marching into the room: across the zone from the top/bottom
+                // walls, across the room height from the side walls.
                 float speed = speedBase * 0.7f;
-                float y = point.Mouth.y - point.Inward.y * 0.6f;
-                float minX = zone.MinX + 0.4f, maxX = zone.MaxX + 0.6f;
-                float gapCenter = Random.Range(minX + tuning.wallGapWidth * 0.5f, maxX - tuning.wallGapWidth * 0.5f);
+                bool side = point.IsSide;
+                Vector2 line = point.Mouth - point.Inward * 0.6f;
+                var grid = CurrentFloor.Grid;
+                float min = side ? 1.4f : zone.MinX + 0.4f;
+                float max = side ? (grid != null ? grid.Height - 1.4f : point.Mouth.y + 4f) : zone.MaxX + 0.6f;
+                float gapCenter = Random.Range(min + tuning.wallGapWidth * 0.5f, max - tuning.wallGapWidth * 0.5f);
                 float halfGap = tuning.wallGapWidth * 0.5f + tuning.bodySize.x * 0.5f;
-                for (float x = minX; x <= maxX; x += tuning.PitchAcross)
-                    if (Mathf.Abs(x - gapCenter) > halfGap)
-                        Spawn(new Vector2(x, y), point.Inward, speed);
+                for (float t = min; t <= max; t += tuning.PitchAcross)
+                    if (Mathf.Abs(t - gapCenter) > halfGap)
+                        Spawn(side ? new Vector2(line.x, t) : new Vector2(t, line.y), point.Inward, speed);
                 return 2.8f;
             }
 

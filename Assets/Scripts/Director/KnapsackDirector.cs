@@ -40,7 +40,9 @@ public class DirectorResult
 /// </summary>
 public static class KnapsackDirector
 {
-    public static DirectorResult Choose(FloorGrid grid, int budget, DirectorSettings cfg, System.Random rng)
+    /// <param name="template">Optional: only patterns it allows are considered.</param>
+    public static DirectorResult Choose(FloorGrid grid, int budget, DirectorSettings cfg, System.Random rng,
+        FloorSettings template = null)
     {
         var result = new DirectorResult
         {
@@ -60,6 +62,7 @@ public static class KnapsackDirector
         var items = new List<DirectorPick>();
         foreach (var pattern in cfg.patterns)
         {
+            if (template != null && !template.Allows(pattern.name)) continue;
             int available = pattern.placement switch
             {
                 PatternPlacement.Wall => wallPoints,
@@ -174,16 +177,21 @@ public static class KnapsackDirector
 
     static bool TryAssign(DirectorPick pick, FloorGrid grid, Zone zone, System.Random rng)
     {
-        SpawnPoint top = null, bottom = null, vent = null;
+        SpawnPoint top = null, bottom = null, side = null, vent = null;
         foreach (var p in grid.SpawnPoints)
         {
             if (p.Zone != zone.Index || p.InUse) continue;
             if (p.IsVent) vent ??= p;
             else if (p.IsTop) top ??= p;
-            else bottom ??= p;
+            else if (p.IsBottom) bottom ??= p;
+            else side ??= p;
         }
 
-        SpawnPoint wall = top != null && bottom != null ? (rng.NextDouble() < 0.5 ? top : bottom) : top ?? bottom;
+        // Any free wall spawn of the zone, picked at random.
+        SpawnPoint wall = null;
+        int seen = 0;
+        foreach (var candidate in new[] { top, bottom, side })
+            if (candidate != null && rng.Next(++seen) == 0) wall = candidate;
 
         switch (pick.Pattern.placement)
         {

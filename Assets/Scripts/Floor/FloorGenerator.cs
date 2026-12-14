@@ -32,6 +32,7 @@ public static class FloorGenerator
 
         foreach (var zone in grid.Zones)
             PlaceZoneSpawns(grid, zone, cfg, rng, reserved);
+        PlaceSideSpawns(grid, cfg, rng, reserved);
 
         if (obstacles)
         {
@@ -72,7 +73,7 @@ public static class FloorGenerator
         for (int side = 0; side < 2; side++)
         {
             bool top = side == 0;
-            var kind = PickWallKind(rng);
+            var kind = cfg.PickWallKind(rng.NextDouble());
             int width = kind == SpawnKind.Elevator ? 2 : 1;
             int x = Range(rng, zone.MinX + 1, Mathf.Max(zone.MinX + 1, zone.MaxX - width));
             int wallY = top ? h - 1 : 0;
@@ -101,12 +102,36 @@ public static class FloorGenerator
         }
     }
 
-    static SpawnKind PickWallKind(System.Random rng)
+    // Optional spawn in the left and right walls, kept a few rows away from the entrance / stairwell.
+    static void PlaceSideSpawns(FloorGrid grid, FloorSettings cfg, System.Random rng, bool[] reserved)
     {
-        double r = rng.NextDouble();
-        if (r < 0.5) return SpawnKind.Door;
-        if (r < 0.8) return SpawnKind.Window;
-        return SpawnKind.Elevator;
+        if (cfg.sideSpawnChance <= 0f) return;
+        int h = grid.Height;
+        for (int side = 0; side < 2; side++)
+        {
+            if (rng.NextDouble() >= cfg.sideSpawnChance) continue;
+            bool left = side == 0;
+            int wallX = left ? 0 : grid.Width - 1;
+            int avoid = left ? grid.Entrance.y : grid.Exit.y;
+            var kind = cfg.PickWallKind(rng.NextDouble());
+            int width = kind == SpawnKind.Elevator ? 2 : 1;
+
+            // Rows 2..h-3 that keep the spawn at least 3 rows from the entrance/exit.
+            int y = -1;
+            for (int tries = 0; tries < 12 && y < 0; tries++)
+            {
+                int candidate = Range(rng, 2, h - 3 - width);
+                if (candidate + width - 1 < avoid - 2 || candidate > avoid + 2) y = candidate;
+            }
+            if (y < 0) continue;
+
+            var point = SpawnPoint.Create(kind, new Vector2Int(wallX, y), width, left ? WallSide.Left : WallSide.Right, grid);
+            grid.SpawnPoints.Add(point);
+            int inward = left ? 1 : -1;
+            for (int dx = 1; dx <= 2; dx++)
+                for (int dy = -1; dy <= width; dy++)
+                    Reserve(grid, reserved, wallX + inward * dx, y + dy);
+        }
     }
 
     // Vertical partial walls hanging from the top or bottom wall (office dividers).

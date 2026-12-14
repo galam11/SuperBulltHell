@@ -21,6 +21,19 @@ public class FloorSettings : ScriptableObject
 
     [Header("Spawns")]
     [Range(0f, 1f)] public float ventChance = 0.6f;
+    [Tooltip("Relative weights of the wall spawn kinds.")]
+    [Min(0f)] public float doorWeight = 0.5f;
+    [Min(0f)] public float windowWeight = 0.3f;
+    [Min(0f)] public float elevatorWeight = 0.2f;
+    [Tooltip("Chance of one spawn in each side wall (left and right), away from the entrance and stairwell.")]
+    [Range(0f, 1f)] public float sideSpawnChance;
+
+    [Header("Hordes")]
+    [Tooltip("Pattern names (DirectorSettings catalog) the director may pick on this template. Empty = all.")]
+    public string[] allowedPatterns = System.Array.Empty<string>();
+    [Tooltip("Knapsack budget = RunSettings budget for the floor x multiplier + bonus.")]
+    [Min(0f)] public float budgetMultiplier = 1f;
+    public int budgetBonus;
 
     [Header("Obstacles")]
     [Min(0)] public int deskClustersMin = 2;
@@ -34,4 +47,25 @@ public class FloorSettings : ScriptableObject
     [Min(1)] public int deskHp = 6;
     [Tooltip("How far (units) one zombie hit shoves a desk.")]
     [Min(0f)] public float deskShove = 0.06f;
+
+    public bool Allows(string patternName)
+    {
+        if (allowedPatterns == null || allowedPatterns.Length == 0) return true;
+        foreach (var allowed in allowedPatterns)
+            if (allowed == patternName) return true;
+        return false;
+    }
+
+    public int AdjustBudget(int budget) => Mathf.Max(0, Mathf.RoundToInt(budget * budgetMultiplier) + budgetBonus);
+
+    /// <summary>Weighted pick of a wall spawn kind from <paramref name="roll"/> in [0, 1).</summary>
+    public SpawnKind PickWallKind(double roll)
+    {
+        float total = doorWeight + windowWeight + elevatorWeight;
+        if (total <= 0f) return SpawnKind.Door;
+        float r = (float)roll * total;
+        if (r < doorWeight) return SpawnKind.Door;
+        if (r < doorWeight + windowWeight) return SpawnKind.Window;
+        return SpawnKind.Elevator;
+    }
 }

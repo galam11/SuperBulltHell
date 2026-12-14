@@ -35,7 +35,7 @@ public static class FloorPipeline
         DirectorSettings director, bool isSafe)
     {
         var result = new GeneratedFloor { Number = floor, IsSafe = isSafe, Seed = seed, Template = floorSettings };
-        int budget = run.BudgetFor(floor);
+        int budget = floorSettings.AdjustBudget(run.BudgetFor(floor));
 
         for (int attempt = 0; attempt <= run.maxAttempts; attempt++)
         {
@@ -47,7 +47,7 @@ public static class FloorPipeline
             var active = new List<SpawnPoint>();
             if (!result.IsSafe)
             {
-                picks = KnapsackDirector.Choose(grid, budget, director, rng);
+                picks = KnapsackDirector.Choose(grid, budget, director, rng, floorSettings);
                 KnapsackDirector.Place(picks, grid, director, rng);
                 foreach (var point in grid.SpawnPoints)
                     if (point.InUse) active.Add(point);
