@@ -28,19 +28,7 @@ public static class FloorGenerator
             for (int x = 0; x < w; x++)
                 if (x < pad || x > w - 1 - pad) reserved[y * w + x] = true;
 
-        // Zones split the middle columns.
-        int first = pad, last = w - 1 - pad;
-        int zoneCount = Mathf.Clamp(cfg.zoneCount, 1, Mathf.Max(1, (last - first + 1) / 3));
-        float zoneWidth = (last - first + 1) / (float)zoneCount;
-        for (int i = 0; i < zoneCount; i++)
-        {
-            grid.Zones.Add(new Zone
-            {
-                Index = i,
-                MinX = first + Mathf.RoundToInt(i * zoneWidth),
-                MaxX = first + Mathf.RoundToInt((i + 1) * zoneWidth) - 1,
-            });
-        }
+        AddZones(grid, pad, cfg.zoneCount);
 
         foreach (var zone in grid.Zones)
             PlaceZoneSpawns(grid, zone, cfg, rng, reserved);
@@ -56,6 +44,26 @@ public static class FloorGenerator
         return grid;
     }
 
+    /// <summary>Split the columns between the entrance/exit pads into vertical zones.</summary>
+    public static void AddZones(FloorGrid grid, int padColumns, int zoneCount)
+    {
+        int w = grid.Width;
+        int pad = Mathf.Clamp(padColumns, 2, w / 3);
+        int first = pad, last = w - 1 - pad;
+        zoneCount = Mathf.Clamp(zoneCount, 1, Mathf.Max(1, (last - first + 1) / 3));
+        float zoneWidth = (last - first + 1) / (float)zoneCount;
+        grid.Zones.Clear();
+        for (int i = 0; i < zoneCount; i++)
+        {
+            grid.Zones.Add(new Zone
+            {
+                Index = i,
+                MinX = first + Mathf.RoundToInt(i * zoneWidth),
+                MaxX = first + Mathf.RoundToInt((i + 1) * zoneWidth) - 1,
+            });
+        }
+    }
+
     static void PlaceZoneSpawns(FloorGrid grid, Zone zone, FloorSettings cfg, System.Random rng, bool[] reserved)
     {
         int w = grid.Width, h = grid.Height;
@@ -69,15 +77,8 @@ public static class FloorGenerator
             int x = Range(rng, zone.MinX + 1, Mathf.Max(zone.MinX + 1, zone.MaxX - width));
             int wallY = top ? h - 1 : 0;
 
-            var point = new SpawnPoint
-            {
-                Kind = kind,
-                Cell = new Vector2Int(x, wallY),
-                Width = width,
-                Inward = top ? Vector2.down : Vector2.up,
-                Mouth = new Vector2(x + width * 0.5f, top ? h - 1 : 1),
-                Zone = zone.Index,
-            };
+            var point = SpawnPoint.Create(kind, new Vector2Int(x, wallY), width, top ? WallSide.Top : WallSide.Bottom, grid);
+            point.Zone = zone.Index;
             grid.SpawnPoints.Add(point);
 
             // Keep the mouth clear so zombies can pour in.
@@ -91,14 +92,9 @@ public static class FloorGenerator
         {
             int vx = Range(rng, zone.MinX + 1, Mathf.Max(zone.MinX + 1, zone.MaxX - 1));
             int vy = Range(rng, 4, h - 5);
-            grid.SpawnPoints.Add(new SpawnPoint
-            {
-                Kind = SpawnKind.Vent,
-                Cell = new Vector2Int(vx, vy),
-                Mouth = FloorGrid.Center(new Vector2Int(vx, vy)),
-                Inward = Vector2.zero,
-                Zone = zone.Index,
-            });
+            var vent = SpawnPoint.Create(SpawnKind.Vent, new Vector2Int(vx, vy), 1, WallSide.Inside, grid);
+            vent.Zone = zone.Index;
+            grid.SpawnPoints.Add(vent);
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                     Reserve(grid, reserved, vx + dx, vy + dy);

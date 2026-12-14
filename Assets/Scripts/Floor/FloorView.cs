@@ -68,7 +68,7 @@ public class FloorView : MonoBehaviour
             new Vector2(0.55f, 0.45f), new Color(0.2f, 0.15f, 0.05f), SortingOrders.Decal + 1);
         arrow.transform.rotation = Quaternion.Euler(0f, 0f, 180f); // stairs go down
 
-        var settings = level.FloorSettings;
+        var settings = floor.Template != null ? floor.Template : level.FloorSettings;
         foreach (var cell in grid.DeskCells)
         {
             var size = new Vector2(0.9f, 0.9f);

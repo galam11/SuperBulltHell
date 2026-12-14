@@ -12,7 +12,7 @@ public enum FloorStartReason { RunStart, Descend, Regenerate }
 /// </summary>
 public class RunManager : MonoBehaviour
 {
-    enum State { Playing, Descending, Dying }
+    enum State { Playing, Descending, Dying, Won }
 
     [SerializeField] RunSettings settings;
     [SerializeField] LevelGenerator level;
@@ -24,6 +24,8 @@ public class RunManager : MonoBehaviour
     [SerializeField, Min(0.05f)] float exitRadius = 0.45f;
 
     public int Floor { get; private set; } = 1;
+    /// <summary>Floors in the tower, 0 = endless.</summary>
+    public int TotalFloors => level != null ? level.TotalFloors : 0;
     public int BestFloor { get; private set; } = 1;
     public GeneratedFloor Current => level != null ? level.Current : null;
     public bool IsPlaying => state == State.Playing;
@@ -35,11 +37,14 @@ public class RunManager : MonoBehaviour
     public event Action<int> Descending;
     /// <summary>The player died. Argument: the floor reached.</summary>
     public event Action<int> Downed;
+    /// <summary>The player cleared the tower's last floor. Argument: that floor.</summary>
+    public event Action<int> Won;
 
     State state;
     float stateUntil;
     int runSeed;
     int regenerations;
+    int startFloor = 1;
 
     void OnEnable()
     {
@@ -51,11 +56,17 @@ public class RunManager : MonoBehaviour
         if (health != null) health.Died -= OnDied;
     }
 
-    void Start() => StartRun();
+    void Start()
+    {
+        // Tower Builder "Play from here": this Play session starts (and restarts) on that floor.
+        int requested = DevStartFloor.Consume();
+        if (requested > 0) startFloor = TotalFloors > 0 ? Mathf.Min(requested, TotalFloors) : requested;
+        StartRun();
+    }
 
     public void StartRun()
     {
-        Floor = 1;
+        Floor = startFloor;
         runSeed = UnityEngine.Random.Range(1, int.MaxValue);
         regenerations = 0;
         health.Restore();
@@ -105,7 +116,11 @@ public class RunManager : MonoBehaviour
         if (grid == null) return;
         Vector2 exit = FloorGrid.Center(grid.Exit);
         if (((Vector2)spawner.Player.transform.position - exit).sqrMagnitude < exitRadius * exitRadius)
-            BeginTransition(State.Descending, settings.descendDelay);
+        {
+            // The tower's last floor ends the run with a win; any other stairwell goes one floor down.
+            if (level.IsLastFloor(Floor)) BeginTransition(State.Won, settings.winDelay);
+            else BeginTransition(State.Descending, settings.descendDelay);
+        }
     }
 
     void OnDied()
@@ -122,7 +137,11 @@ public class RunManager : MonoBehaviour
         if (shooter != null) shooter.CanShoot = false;
         horde.Clear();
 
-        if (next == State.Descending) Descending?.Invoke(Floor);
-        else Downed?.Invoke(Floor);
+        switch (next)
+        {
+            case State.Descending: Descending?.Invoke(Floor); break;
+            case State.Won: Won?.Invoke(Floor); break;
+            default: Downed?.Invoke(Floor); break;
+        }
     }
 }

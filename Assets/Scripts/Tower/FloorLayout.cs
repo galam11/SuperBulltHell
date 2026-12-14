@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>Which wall a spawn point sits in (or Inside for vents).</summary>
+public enum WallSide { Top, Bottom, Left, Right, Inside }
+
+/// <summary>A spawn point on a fixed floor and the horde pattern it fires (by catalog name).</summary>
+[Serializable]
+public class SpawnSpec
+{
+    public SpawnKind kind = SpawnKind.Door;
+    [Tooltip("First cell: the wall cell for wall spawns, the floor cell for vents.")]
+    public Vector2Int cell;
+    [Min(1)] public int width = 1;
+    public WallSide side = WallSide.Top;
+    [Tooltip("Horde pattern name from the DirectorSettings catalog. Empty = this spawn stays idle.")]
+    public string pattern = "";
+    [Tooltip("Index of the second spawn for two-point patterns (Crossfire). -1 = none.")]
+    public int partner = -1;
+    [Tooltip("Game seconds before the first zombie. Negative = random (HordeSettings.startDelay).")]
+    public float startDelay = -1f;
+
+    public bool HasPattern => !string.IsNullOrEmpty(pattern);
+}
+
+/// <summary>
+/// A whole floor as plain serializable data: cells, desks, entrance/exit, spawns and their patterns.
+/// Locked floors store one of these; <see cref="ToGrid"/> turns it back into a <see cref="FloorGrid"/>.
+/// </summary>
+[Serializable]
+public class FloorLayout
+{
+    public int width;
+    public int height;
+    [Tooltip("Zones split the columns between the pads; WallGap rows and the density cap use them.")]
+    [Min(1)] public int zoneCount = 3;
+    [Min(2)] public int padColumns = 4;
+    public CellType[] cells = Array.Empty<CellType>();
+    public List<Vector2Int> desks = new();
+    public Vector2Int entrance;
+    public Vector2Int exit;
+    public List<SpawnSpec> spawns = new();
+
+    public bool IsValid => width > 0 && height > 0 && cells != null && cells.Length == width * height;
+
+    public bool InGrid(int x, int y) => x >= 0 && y >= 0 && x < width && y < height;
+    public bool IsBorder(int x, int y) => x == 0 || y == 0 || x == width - 1 || y == height - 1;
+
+    public CellType Get(int x, int y) => InGrid(x, y) ? cells[y * width + x] : CellType.Wall;
+
+    public void Set(int x, int y, CellType type)
+    {
+        if (InGrid(x, y)) cells[y * width + x] = type;
+    }
+
+    /// <summary>Empty room with outer walls, entrance left and exit right.</summary>
+    public static FloorLayout Empty(int width, int height, int zoneCount, int padColumns)
+    {
+        var layout = new FloorLayout
+        {
+            width = width,
+            height = height,
+            zoneCount = zoneCount,
+            padColumns = padColumns,
+            cells = new CellType[width * height],
+            entrance = new Vector2Int(1, height / 2),
+            exit = new Vector2Int(width - 2, height / 2),
+        };
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                if (layout.IsBorder(x, y)) layout.Set(x, y, CellType.Wall);
+        return layout;
+    }
+
+    /// <summary>Bake a generated floor (layout + the director's placed picks) into fixed data.</summary>
+    public static FloorLayout FromGenerated(GeneratedFloor floor, FloorSettings template)
+    {
+        var grid = floor.Grid;
+        var layout = new FloorLayout
+        {
+            width = grid.Width,
+            height = grid.Height,
+            zoneCount = template != null ? template.zoneCount : grid.Zones.Count,
+            padColumns = template != null ? template.padColumns : 4,
+            cells = new CellType[grid.Width * grid.Height],
+            desks = new List<Vector2Int>(grid.DeskCells),
+            entrance = grid.Entrance,
+            exit = grid.Exit,
+        };
+        for (int y = 0; y < grid.Height; y++)
+            for (int x = 0; x < grid.Width; x++)
+                layout.Set(x, y, grid.Get(x, y));
+
+        var index = new Dictionary<SpawnPoint, int>();
+        foreach (var point in grid.SpawnPoints)
+        {
+            index[point] = layout.spawns.Count;
+            layout.spawns.Add(new SpawnSpec
+            {
+                kind = point.Kind,
+                cell = point.Cell,
+                width = point.Width,
+                side = point.Side,
+            });
+        }
+
+        if (floor.Director != null)
+            foreach (var pick in floor.Director.Picks)
+            {
+                if (!pick.Placed || pick.Point == null) continue;
+                var spec = layout.spawns[index[pick.Point]];
+                spec.pattern = pick.Pattern.name;
+                if (pick.Partner != null) spec.partner = index[pick.Partner];
+            }
+        return layout;
+    }
+
+    /// <summary>Build the runtime grid (cells, zones, spawn points). Patterns are resolved by the pipeline.</summary>
+    public FloorGrid ToGrid()
+    {
+        var grid = new FloorGrid(width, height);
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                grid.Set(x, y, Get(x, y));
+        grid.Entrance = entrance;
+        grid.Exit = exit;
+        grid.DeskCells.AddRange(desks);
+        FloorGenerator.AddZones(grid, padColumns, zoneCount);
+
+        foreach (var spec in spawns)
+            grid.SpawnPoints.Add(SpawnPoint.Create(spec.kind, spec.cell, spec.width, spec.side, grid));
+        return grid;
+    }
+
+    /// <summary>Deep copy (for copy/paste and "regenerate" previews).</summary>
+    public FloorLayout Clone() => JsonUtility.FromJson<FloorLayout>(JsonUtility.ToJson(this));
+
+    /// <summary>Index of the spawn covering <paramref name="cell"/>, or -1.</summary>
+    public int SpawnAt(Vector2Int cell)
+    {
+        for (int i = 0; i < spawns.Count; i++)
+        {
+            var s = spawns[i];
+            bool horizontal = s.side is WallSide.Top or WallSide.Bottom;
+            for (int k = 0; k < Mathf.Max(1, s.width); k++)
+            {
+                var c = horizontal ? new Vector2Int(s.cell.x + k, s.cell.y) : new Vector2Int(s.cell.x, s.cell.y + k);
+                if (c == cell) return i;
+            }
+        }
+        return -1;
+    }
+
+    /// <summary>Remove a spawn and fix partner indices that pointed past it.</summary>
+    public void RemoveSpawn(int index)
+    {
+        if (index < 0 || index >= spawns.Count) return;
+        spawns.RemoveAt(index);
+        foreach (var s in spawns)
+        {
+            if (s.partner == index) s.partner = -1;
+            else if (s.partner > index) s.partner--;
+        }
+    }
+}

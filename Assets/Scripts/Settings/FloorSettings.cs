@@ -1,9 +1,16 @@
 using UnityEngine;
 
-/// <summary>Layout rules for generated floors: size, zones, spawns and obstacles.</summary>
+/// <summary>
+/// A procedural floor template: size, zones, spawns and obstacles. The Tower Builder uses one per section;
+/// with no tower, the LevelGenerator's own FloorSettings is used for every floor.
+/// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Settings/Floor", fileName = "FloorSettings")]
 public class FloorSettings : ScriptableObject
 {
+    [Header("Floor kind")]
+    [Tooltip("Survivors floor: no zombies, HP restored. In a tower this replaces RunSettings.safeEvery.")]
+    public bool safeFloor;
+
     [Header("Size (cells, 1 cell = 1 unit)")]
     [Min(12)] public int width = 28;
     [Min(8)] public int height = 16;

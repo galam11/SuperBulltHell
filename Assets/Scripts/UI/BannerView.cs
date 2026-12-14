@@ -17,6 +17,7 @@ public class BannerView : MonoBehaviour
         run.FloorStarted += OnFloorStarted;
         run.Descending += OnDescending;
         run.Downed += OnDowned;
+        run.Won += OnWon;
     }
 
     void OnDisable()
@@ -25,6 +26,7 @@ public class BannerView : MonoBehaviour
         run.FloorStarted -= OnFloorStarted;
         run.Descending -= OnDescending;
         run.Downed -= OnDowned;
+        run.Won -= OnWon;
     }
 
     void OnFloorStarted(GeneratedFloor floor, FloorStartReason reason)
@@ -38,16 +40,28 @@ public class BannerView : MonoBehaviour
                 Show($"FLOOR {floor.Number}", "Regenerated", 1f);
                 break;
             default:
-                if (floor.IsSafe) Show($"FLOOR {floor.Number}  -  SAFE", "Survivors resupply you: HP and ammo restored.", longBannerSeconds);
-                else Show($"FLOOR {floor.Number}", $"Budget {floor.Director?.Budget ?? 0}", floorBannerSeconds);
+                if (floor.IsSafe) Show($"FLOOR {FloorLabel(floor)}  -  SAFE", "Survivors resupply you: HP and ammo restored.", longBannerSeconds);
+                else Show($"FLOOR {FloorLabel(floor)}", Subtitle(floor), floorBannerSeconds);
                 break;
         }
+    }
+
+    static string FloorLabel(GeneratedFloor floor) =>
+        floor.TowerFloors > 0 ? $"{floor.Number}/{floor.TowerFloors}" : floor.Number.ToString();
+
+    static string Subtitle(GeneratedFloor floor)
+    {
+        string budget = $"Budget {floor.Director?.Budget ?? 0}";
+        return string.IsNullOrEmpty(floor.SectionName) ? budget : $"{floor.SectionName}  -  {budget}";
     }
 
     void OnDescending(int _) => Show("DESCENDING...", "", run.Settings.descendDelay);
 
     void OnDowned(int floor) =>
         Show("YOU WENT DOWN", $"Reached floor {floor}. The helicopter takes you back to the roof.", run.Settings.deathDelay);
+
+    void OnWon(int floor) =>
+        Show("ESCAPED", $"All {floor} floors cleared. Back to the roof for another run.", run.Settings.winDelay);
 
     public void Show(string bannerTitle, string bannerSubtitle, float seconds)
     {

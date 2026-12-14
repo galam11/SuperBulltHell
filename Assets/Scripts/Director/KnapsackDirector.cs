@@ -13,6 +13,8 @@ public class DirectorPick
     public int Zone = -1;
     public SpawnPoint Point;
     public SpawnPoint Partner;
+    /// <summary>Game seconds before the first zombie. Negative = random (HordeSettings.startDelay).</summary>
+    public float StartDelay = -1f;
 }
 
 public class DirectorResult

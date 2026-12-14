@@ -6,6 +6,14 @@ public class GeneratedFloor
 {
     public int Number;
     public bool IsSafe;
+    /// <summary>Template the floor came from (desk tuning etc.). Locked floors keep their section's template.</summary>
+    public FloorSettings Template;
+    /// <summary>Tower section name, empty without a tower.</summary>
+    public string SectionName = "";
+    /// <summary>Floors in the tower, 0 = endless (no tower).</summary>
+    public int TowerFloors;
+    /// <summary>True when the floor is a fixed, hand-edited layout (no director).</summary>
+    public bool Locked;
     public int Seed;
     public int Attempts;
     public bool UsedFallback;
@@ -24,9 +32,9 @@ public class GeneratedFloor
 public static class FloorPipeline
 {
     public static GeneratedFloor Generate(int floor, int seed, FloorSettings floorSettings, RunSettings run,
-        DirectorSettings director)
+        DirectorSettings director, bool isSafe)
     {
-        var result = new GeneratedFloor { Number = floor, IsSafe = run.IsSafeFloor(floor), Seed = seed };
+        var result = new GeneratedFloor { Number = floor, IsSafe = isSafe, Seed = seed, Template = floorSettings };
         int budget = run.BudgetFor(floor);
 
         for (int attempt = 0; attempt <= run.maxAttempts; attempt++)
@@ -59,6 +67,59 @@ public static class FloorPipeline
 
         if (result.Path == null)
             Debug.LogWarning($"Floor {floor}: no safe path even with the fallback layout.");
+        return result;
+    }
+
+    /// <summary>
+    /// A fixed floor: the layout's own cells and spawns, and the patterns written on each spawn
+    /// (resolved by name in the director catalog). No director, no retries; a missing safe path is only warned.
+    /// </summary>
+    public static GeneratedFloor FromLayout(int floor, FloorLayout layout, FloorSettings template, RunSettings run,
+        DirectorSettings director, bool isSafe)
+    {
+        var grid = layout.ToGrid();
+        var result = new GeneratedFloor
+        {
+            Number = floor, IsSafe = isSafe, Template = template, Grid = grid, Attempts = 1, Locked = true,
+        };
+
+        var active = new List<SpawnPoint>();
+        if (!isSafe)
+        {
+            var picks = new DirectorResult { DensityCap = grid.Zones.Count * director.zoneDensityCap };
+            for (int i = 0; i < layout.spawns.Count; i++)
+            {
+                var spec = layout.spawns[i];
+                var pattern = director.Find(spec.pattern);
+                if (pattern == null) continue;
+
+                var point = grid.SpawnPoints[i];
+                var partner = spec.partner >= 0 && spec.partner < grid.SpawnPoints.Count && spec.partner != i
+                    ? grid.SpawnPoints[spec.partner] : null;
+                var pick = new DirectorPick
+                {
+                    Pattern = pattern, Value = pattern.interest, Placed = true, Zone = Mathf.Max(0, point.Zone),
+                    Point = point, Partner = partner, StartDelay = spec.startDelay,
+                };
+                point.InUse = true;
+                if (partner != null) partner.InUse = true;
+                if (pick.Zone < grid.Zones.Count) grid.Zones[pick.Zone].Density += pattern.density;
+
+                picks.Picks.Add(pick);
+                picks.Spent += pattern.cost;
+                picks.DensityUsed += pattern.density;
+                picks.TotalValue += pattern.interest;
+            }
+            picks.Budget = picks.Spent;
+            result.Director = picks;
+            foreach (var point in grid.SpawnPoints)
+                if (point.InUse) active.Add(point);
+        }
+
+        result.Danger = PathValidator.DangerMap(grid, active, run.dangerRadius);
+        result.Path = PathValidator.FindSafePath(grid, result.Danger);
+        if (result.Path == null)
+            Debug.LogWarning($"Floor {floor} (locked): no safe path from entrance to stairwell.");
         return result;
     }
 }
