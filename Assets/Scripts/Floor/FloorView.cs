@@ -65,7 +65,7 @@ public class FloorView : MonoBehaviour
         Place(prefabs.entrance, root, grid.Entrance);
         Place(prefabs.stairwell, root, grid.Exit);
 
-        var settings = floor.Template != null ? floor.Template : level.FloorSettings;
+        var settings = floor.Template != null ? floor.Template : level.FallbackFloorSettings;
         if (prefabs.desk != null)
             foreach (var cell in grid.DeskCells)
             {

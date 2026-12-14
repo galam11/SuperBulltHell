@@ -115,6 +115,8 @@ Later (from the design doc):
   is fixed entirely (layout + patterns, no director); a missing safe path is only a warning (boss arenas).
   With a tower, safe floors come from `FloorSettings.safeFloor`; `RunSettings.safeEvery` is only for the
   no-tower endless mode. No tower assigned = the endless demo.
+- **`LevelGenerator.fallbackFloorSettings` is kept** (renamed from `floorSettings`, under a "Fallback" header) as a
+  safety net: the endless demo without a tower, and sections with an empty template. With a full tower it is unused.
 - **Play from here** restarts on that floor after death/win for the whole Play session (testing a boss room).
 
 ## Working together (parallel work)
@@ -220,7 +222,7 @@ Style:
   Menu SuperBulltHell > Create Missing Environment Prefabs (`EnvironmentPrefabBuilder`) only creates missing ones,
   never overwrites an edited prefab. `Desk` has its own collision `size`, separate from its art.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (layout) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
-- **LevelGenerator**: runs the pipeline, sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
+- **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when there is no tower / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.

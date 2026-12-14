@@ -62,7 +62,7 @@ public static class GameSceneBuilder
         // Level: generation + everything that draws a floor.
         var levelGo = new GameObject("Level");
         var level = levelGo.AddComponent<LevelGenerator>();
-        Set(level, "floorSettings", s.floor);
+        Set(level, "fallbackFloorSettings", s.floor);
         Set(level, "runSettings", s.run);
         Set(level, "directorSettings", s.director);
         Wire(Child(levelGo, "Floor View").AddComponent<FloorView>(), level, env);
