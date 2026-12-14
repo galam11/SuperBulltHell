@@ -63,12 +63,17 @@ Done:
   interior walls / glass / desk clusters are gone (Gal: "only what I create"). `RoomStamp` asset = cells, desks,
   vents, size, weight, anchor (Anywhere / AgainstWall), mirror, `editorColor`. Paint it in its Inspector (same
   painter as the Tower Builder). A template lists stamps in `FloorSettings.rooms` (+ `roomsMin/Max`);
-  `RoomPlacer` places them. Empty list = an open floor (wall spawns, zone vents, entrance and exit only).
+  `RoomPlacer` places them. **Spawn points also come only from stamps**: vents inside a stamp, and doors /
+  elevators / windows in `RoomStamp.wallSpawns` (AgainstWall stamps; painted in the grey wall row under the stamp
+  in its Inspector). `FloorSettings.spawnRoomsMin` = the first N rooms are picked from stamps with spawns, so
+  floors have zombies. The random wall/side/zone spawns and their template fields are gone. Empty list = an
+  open floor with no zombies (warnings in the template Inspector and the Tower Builder).
   Every room shows as a colored box with its name in the Tower Builder and the Scene-view gizmos.
   **Room brush** (locked floors): pick a stamp + flips in the side panel, click to place; the side panel lists
-  the floor's rooms with Remove. Examples: `Assets/Settings/Rooms/Offices`, `Rooms/Server Room`, used by
-  `OfficeFloorSettings` and `ServerRoomFloorSettings` (Server Room look). `FloorSettings` / `SafeFloorSettings`
-  (the tower's current templates) have no rooms yet, so their floors are open. New stamp: Create > SuperBulltHell > Room Stamp.
+  the floor's rooms with Remove. Examples: `Assets/Settings/Rooms/Offices` (spawn rooms: Elevator Lobby, Office Door,
+  Window Bay), `Rooms/Server Room` (Freight Elevator, Service Door), used by `OfficeFloorSettings`,
+  `ServerRoomFloorSettings` (Server Room look) and the tower's `FloorSettings` (4-9 spawns per floor over 100 seeds).
+  `SafeFloorSettings` has no rooms (open floor). New stamp: Create > SuperBulltHell > Room Stamp.
 - Procedural templates now also have: safe flag, allowed patterns (toggles in the inspector), door/window/
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
 
@@ -77,6 +82,9 @@ Not verified yet:
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
 - The shot time-pulse (`TimePulseEffector`) compiles and is wired but was not play-tested with a real click.
   Test: Play, stand still, click -> HUD shows `TIME xN (Shot)` and time jumps then fades.
+- Stamp wall row: conversion tested by script (round trip), but the Inspector capture came out blank in that
+  session, so the wall row was never seen drawn. Check it once by eye.
+- If no layout has a safe path after `maxGenerateAttempts`, the fallback floor has no rooms, so no zombies.
 - Room stamp Inspector painting and the Tower Builder Room brush by mouse (drawn and checked in captures;
   stamps and hand-placed rooms were made by script: add/remove/clone round trip tested).
   All example stamps use anchor Anywhere (Gal: rooms anywhere on the floor, not only by a wall). AgainstWall
@@ -274,7 +282,8 @@ Style:
 - **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (Structure side panel, floor list, lock/regenerate/play),
   `FloorLayoutPainter` (draws + paints a layout, brushes), `TowerAssetEditor` (Open button, double-click),
   `FloorSettingsEditor` (allowed-pattern toggles), `RoomStampEditor` (size + paint grid; painter `StampMode`).
-  `FloorLayout.AddRoom/RemoveRoom/RoomAt` back the Room brush.
+  `FloorLayout.AddRoom/RemoveRoom/RoomAt` back the Room brush (a hand-placed AgainstWall room adds its wall
+  spawns only when it touches the top/bottom wall). `PlacedRoom.TryWallSpawn` maps a stamp wall spawn to the floor.
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 

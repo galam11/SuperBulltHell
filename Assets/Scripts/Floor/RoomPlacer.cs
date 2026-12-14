@@ -2,11 +2,14 @@ using UnityEngine;
 
 /// <summary>
 /// Puts copies of a template's hand-painted <see cref="RoomStamp"/>s on a floor.
-/// For each room: pick a stamp by weight (another one if it does not fit), try random spots (against the top/bottom wall or anywhere,
-/// optionally mirrored) and keep the first spot where
+/// For each room: pick a stamp by weight (another one if it does not fit; the first
+/// <see cref="FloorSettings.spawnRoomsMin"/> rooms only from stamps with spawns), try random spots (against the
+/// top/bottom wall or anywhere, optionally mirrored) and keep the first spot where
 ///   - every wall, glass, desk and vent cell lands inside the floor on a free, non-reserved cell
-///     (reserved = entrance/exit columns and the space in front of spawns), and
+///     (reserved = entrance/exit columns and the space around vents),
+///   - its doors / elevators / windows land in the outer wall on cells no other spawn uses, and
 ///   - the room keeps at least one empty cell between itself and every other room (a corridor).
+/// Rooms are the only source of spawn points.
 /// Pure function of (grid, template, rng), so a seed always reproduces the same floor.
 /// </summary>
 public static class RoomPlacer
@@ -29,7 +32,7 @@ public static class RoomPlacer
         {
             for (int pick = 0; pick < StampsPerRoom; pick++)
             {
-                var stamp = PickStamp(template.rooms, rng);
+                var stamp = PickStamp(template.rooms, rng, mustHaveSpawns: i < template.spawnRoomsMin);
                 if (stamp == null) return placed;
                 if (TryPlace(grid, stamp, rng, firstColumn, lastColumn, reserved, occupied, roomCells))
                 {
@@ -91,7 +94,26 @@ public static class RoomPlacer
                 int i = cell.y * w + cell.x;
                 if (reserved[i] || occupied[i]) return false;
             }
+
+        // Wall spawns need free outer-wall cells (not a corner, no other spawn).
+        if (placement.stamp.HasWallSpawns)
+            foreach (var spawn in placement.stamp.wallSpawns)
+            {
+                if (!placement.TryWallSpawn(spawn, grid.Height, out var first, out var side)) return false;
+                for (int k = 0; k < Mathf.Max(1, spawn.width); k++)
+                {
+                    int x = first.x + k;
+                    if (x < 1 || x > grid.Width - 2 || WallCellTaken(grid, x, side)) return false;
+                }
+            }
         return true;
+    }
+
+    static bool WallCellTaken(FloorGrid grid, int x, WallSide side)
+    {
+        foreach (var point in grid.SpawnPoints)
+            if (point.Side == side && x >= point.Cell.x && x < point.Cell.x + point.Width) return true;
+        return false;
     }
 
     static void Stamp(FloorGrid grid, PlacedRoom placement, bool[] reserved, bool[] occupied, bool[] roomCells)
@@ -127,6 +149,11 @@ public static class RoomPlacer
                 for (int dx = -1; dx <= 1; dx++)
                     FloorGenerator.Reserve(grid, reserved, cell.x + dx, cell.y + dy);
         }
+
+        if (placement.stamp.HasWallSpawns)
+            foreach (var spawn in placement.stamp.wallSpawns)
+                if (placement.TryWallSpawn(spawn, grid.Height, out var first, out var side))
+                    grid.SpawnPoints.Add(SpawnPoint.Create(spawn.kind, first, Mathf.Max(1, spawn.width), side, grid));
     }
 
     /// <summary>Wall, glass, desk or vent: cells that need a free spot on the floor.</summary>
@@ -140,16 +167,18 @@ public static class RoomPlacer
         return false;
     }
 
-    static RoomStamp PickStamp(RoomStamp[] stamps, System.Random rng)
+    /// <summary>Weighted pick; with <paramref name="mustHaveSpawns"/> only stamps with spawns (falls back to any).</summary>
+    static RoomStamp PickStamp(RoomStamp[] stamps, System.Random rng, bool mustHaveSpawns)
     {
+        bool Usable(RoomStamp stamp) => stamp != null && stamp.IsValid && (!mustHaveSpawns || stamp.HasSpawns);
         float total = 0f;
         foreach (var stamp in stamps)
-            if (stamp != null && stamp.IsValid) total += stamp.weight;
-        if (total <= 0f) return null;
+            if (Usable(stamp)) total += stamp.weight;
+        if (total <= 0f) return mustHaveSpawns ? PickStamp(stamps, rng, false) : null;
         float roll = (float)rng.NextDouble() * total;
         foreach (var stamp in stamps)
         {
-            if (stamp == null || !stamp.IsValid) continue;
+            if (!Usable(stamp)) continue;
             roll -= stamp.weight;
             if (roll < 0f) return stamp;
         }

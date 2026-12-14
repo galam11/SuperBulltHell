@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 /// <summary>
-/// A procedural floor template: size, zones, spawns and the room stamps it is built from. The Tower Builder uses one per section;
+/// A procedural floor template: size, zones and the room stamps it is built from (walls, desks and spawns). The Tower Builder uses one per section;
 /// with no tower, the LevelGenerator's own FloorSettings is used for every floor.
 /// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Settings/Floor", fileName = "FloorSettings")]
@@ -26,15 +26,6 @@ public class FloorSettings : ScriptableObject
     [FormerlySerializedAs("padColumns")]
     [Min(2)] public int clearColumns = 4;
 
-    [Header("Spawns")]
-    [Range(0f, 1f)] public float ventChance = 0.6f;
-    [Tooltip("Relative weights of the wall spawn kinds.")]
-    [Min(0f)] public float doorWeight = 0.5f;
-    [Min(0f)] public float windowWeight = 0.3f;
-    [Min(0f)] public float elevatorWeight = 0.2f;
-    [Tooltip("Chance of one spawn in each side wall (left and right), away from the entrance and stairwell.")]
-    [Range(0f, 1f)] public float sideSpawnChance;
-
     [Tooltip("Pattern names (DirectorSettings catalog) the director may pick on this template. Empty = all.")]
     public string[] allowedPatterns = System.Array.Empty<string>();
     [Header("Hordes")]
@@ -49,6 +40,9 @@ public class FloorSettings : ScriptableObject
     [Tooltip("How many rooms to try to place on a floor (fewer if they don't fit).")]
     [Min(0)] public int roomsMin = 3;
     [Min(0)] public int roomsMax = 5;
+    [Tooltip("The first rooms of a floor are picked only from stamps with spawns (doors, elevators, windows, vents), " +
+             "so the floor has zombies. Spawns come only from rooms.")]
+    [Min(0)] public int spawnRoomsMin = 2;
 
     [Header("Desks")]
     [Tooltip("Zombie hits before a desk breaks.")]
@@ -65,15 +59,4 @@ public class FloorSettings : ScriptableObject
     }
 
     public int AdjustBudget(int budget) => Mathf.Max(0, Mathf.RoundToInt(budget * budgetMultiplier) + budgetBonus);
-
-    /// <summary>Weighted pick of a wall spawn kind from <paramref name="roll"/> in [0, 1).</summary>
-    public SpawnKind PickWallKind(double roll)
-    {
-        float total = doorWeight + windowWeight + elevatorWeight;
-        if (total <= 0f) return SpawnKind.Door;
-        float r = (float)roll * total;
-        if (r < doorWeight) return SpawnKind.Door;
-        if (r < doorWeight + windowWeight) return SpawnKind.Window;
-        return SpawnKind.Elevator;
-    }
 }

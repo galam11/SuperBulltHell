@@ -25,6 +25,11 @@ public class FloorLayoutPainter
     /// and there is no entrance or exit.
     /// </summary>
     public bool StampMode;
+    /// <summary>
+    /// Stamp mode only: row 0 is the outer wall under an AgainstWall stamp. Only Door / Elevator / Window
+    /// (and Erase) paint there; the other brushes paint the rows above it.
+    /// </summary>
+    public bool WallRow;
     /// <summary>Stamp the Room brush places (click = its bottom-left corner), and how it is flipped.</summary>
     public RoomStamp RoomStamp;
     public bool RoomMirrored, RoomUpsideDown;
@@ -245,6 +250,10 @@ public class FloorLayoutPainter
         bool border = !StampMode && layout.IsBorder(x, y);
         bool corner = (x == 0 || x == layout.width - 1) && (y == 0 || y == layout.height - 1);
         bool special = !StampMode && (cell == layout.entrance || cell == layout.exit);
+        bool wallRowCell = StampMode && WallRow && y == 0;
+        if (wallRowCell && Brush is LayoutBrush.Floor or LayoutBrush.Wall or LayoutBrush.Glass or LayoutBrush.Desk
+                or LayoutBrush.Vent or LayoutBrush.Room)
+            return false;
 
         switch (Brush)
         {
@@ -286,13 +295,15 @@ public class FloorLayoutPainter
             case LayoutBrush.Elevator:
             case LayoutBrush.Window:
             {
-                if (!border || corner) return false;
-                var side = y == layout.height - 1 ? WallSide.Top : y == 0 ? WallSide.Bottom : x == 0 ? WallSide.Left : WallSide.Right;
+                if (StampMode ? !wallRowCell : !border || corner) return false;
+                var side = wallRowCell ? WallSide.Bottom
+                    : y == layout.height - 1 ? WallSide.Top : y == 0 ? WallSide.Bottom : x == 0 ? WallSide.Left : WallSide.Right;
                 bool horizontal = side is WallSide.Top or WallSide.Bottom;
                 var kind = Brush == LayoutBrush.Door ? SpawnKind.Door : Brush == LayoutBrush.Elevator ? SpawnKind.Elevator : SpawnKind.Window;
                 int width = kind == SpawnKind.Elevator ? 2 : 1;
                 var second = horizontal ? new Vector2Int(x + 1, y) : new Vector2Int(x, y + 1);
-                if (width == 2 && (!layout.IsBorder(second.x, second.y) || IsCorner(layout, second))) return false;
+                if (width == 2 && (wallRowCell ? !layout.InGrid(second.x, second.y)
+                        : !layout.IsBorder(second.x, second.y) || IsCorner(layout, second))) return false;
                 Begin();
                 RemoveSpawn(layout, layout.SpawnAt(cell));
                 if (width == 2) RemoveSpawn(layout, layout.SpawnAt(second));
@@ -312,7 +323,7 @@ public class FloorLayoutPainter
             case LayoutBrush.Erase:
             {
                 int spawn = layout.SpawnAt(cell);
-                if (border)
+                if (border || wallRowCell)
                 {
                     if (spawn < 0) return false;
                     Begin();
@@ -377,10 +388,10 @@ public class FloorLayoutPainter
         (LayoutBrush.Erase, "Erase", "Back to floor / remove spawn"),
     };
 
-    /// <summary>Brushes a room stamp can use (cells, desks, vents).</summary>
+    /// <summary>Brushes a room stamp can use (cells, desks, vents; doors / elevators / windows in its wall row).</summary>
     public static bool IsStampBrush(LayoutBrush brush) =>
         brush is LayoutBrush.Floor or LayoutBrush.Wall or LayoutBrush.Glass or LayoutBrush.Desk
-            or LayoutBrush.Vent or LayoutBrush.Erase;
+            or LayoutBrush.Vent or LayoutBrush.Erase or LayoutBrush.Door or LayoutBrush.Elevator or LayoutBrush.Window;
 
     /// <summary>Spawn indices other than <paramref name="self"/> (candidates for a Crossfire partner).</summary>
     public static List<int> PartnerCandidates(FloorLayout layout, int self)

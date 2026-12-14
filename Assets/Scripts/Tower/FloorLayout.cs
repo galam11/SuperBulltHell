@@ -182,7 +182,8 @@ public class FloorLayout
 
     /// <summary>
     /// Stamp a room onto this layout by hand: its walls, glass, desks and vents overwrite what is there
-    /// (outer walls, entrance and exit are kept). Returns false if the room does not fit inside the outer walls.
+    /// (outer walls, entrance and exit are kept). Its doors / elevators / windows are added only if the room
+    /// touches the top or bottom outer wall. Returns false if the room does not fit inside the outer walls.
     /// </summary>
     public bool AddRoom(PlacedRoom room)
     {
@@ -211,6 +212,15 @@ public class FloorLayout
             if (cell != entrance && cell != exit)
                 spawns.Add(new SpawnSpec { kind = SpawnKind.Vent, cell = cell, side = WallSide.Inside });
         }
+        if (room.stamp.HasWallSpawns)
+            foreach (var spawn in room.stamp.wallSpawns)
+            {
+                if (!room.TryWallSpawn(spawn, height, out var first, out var side)) continue;
+                int width = Mathf.Max(1, spawn.width);
+                if (first.x < 1 || first.x + width - 1 > this.width - 2) continue;
+                for (int k = 0; k < width; k++) RemoveSpawn(SpawnAt(new Vector2Int(first.x + k, first.y)));
+                spawns.Add(new SpawnSpec { kind = spawn.kind, cell = first, width = width, side = side });
+            }
         rooms.Add(room);
         return true;
     }
@@ -226,6 +236,13 @@ public class FloorLayout
         for (int sy = 0; sy < shape.height; sy++)
             for (int sx = 0; sx < shape.width; sx++)
                 if (RoomPlacer.IsSolid(shape, sx, sy)) ClearCell(room.ToFloor(sx, sy));
+        if (room.stamp.HasWallSpawns)
+            foreach (var spawn in room.stamp.wallSpawns)
+                if (room.TryWallSpawn(spawn, height, out var first, out _))
+                {
+                    int at = SpawnAt(first);
+                    if (at >= 0 && spawns[at].kind == spawn.kind) RemoveSpawn(at);
+                }
     }
 
     // Back to plain floor: no wall/glass, desk or vent. Outer walls are never touched.

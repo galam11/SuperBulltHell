@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Where on the floor a room stamp may be placed.</summary>
@@ -16,7 +17,8 @@ public enum RoomAnchor
 /// A small hand-painted piece of a floor (meeting room, desk row, server racks, closet...).
 /// Templates list stamps in <see cref="FloorSettings.rooms"/>; <see cref="RoomPlacer"/> puts copies on the floor.
 /// The shape reuses <see cref="FloorLayout"/>: cells (floor / wall / glass), desks and vents.
-/// Its entrance, exit, zone and wall-spawn fields are ignored.
+/// Its entrance, exit and zone fields are ignored. AgainstWall stamps can also hold doors, elevators and
+/// windows for the outer wall (<see cref="wallSpawns"/>): spawn points come only from stamps.
 /// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Room Stamp", fileName = "RoomStamp")]
 public class RoomStamp : ScriptableObject
@@ -30,10 +32,28 @@ public class RoomStamp : ScriptableObject
     public Color editorColor = new(0.35f, 0.75f, 1f);
     [Tooltip("Painted cells. Floor cells are left as floor (corridor space inside the room).")]
     public FloorLayout shape = NewShape(6, 4);
+    [Tooltip("AgainstWall only: doors, elevators and windows in the outer wall under the stamp's bottom row " +
+             "(cell.x = column). Painted in the Inspector's wall row.")]
+    public List<SpawnSpec> wallSpawns = new();
 
     public int Width => shape != null ? shape.width : 0;
     public int Height => shape != null ? shape.height : 0;
     public bool IsValid => shape != null && shape.IsValid;
+    /// <summary>Wall spawns are used only when the stamp sits against a wall.</summary>
+    public bool HasWallSpawns => anchor == RoomAnchor.AgainstWall && wallSpawns != null && wallSpawns.Count > 0;
+
+    /// <summary>True if placing this stamp adds at least one spawn point (vent or wall spawn).</summary>
+    public bool HasSpawns
+    {
+        get
+        {
+            if (HasWallSpawns) return true;
+            if (shape?.spawns == null) return false;
+            foreach (var spawn in shape.spawns)
+                if (spawn.kind == SpawnKind.Vent) return true;
+            return false;
+        }
+    }
 
     /// <summary>Empty shape of the given size (no outer walls, unlike <see cref="FloorLayout.Empty"/>).</summary>
     public static FloorLayout NewShape(int width, int height) => new()
@@ -61,5 +81,6 @@ public class RoomStamp : ScriptableObject
                 if (spawn.kind == SpawnKind.Vent && resized.InGrid(spawn.cell.x, spawn.cell.y)) resized.spawns.Add(spawn);
         }
         shape = resized;
+        wallSpawns?.RemoveAll(spawn => spawn.cell.x < 0 || spawn.cell.x + Mathf.Max(1, spawn.width) > resized.width);
     }
 }
