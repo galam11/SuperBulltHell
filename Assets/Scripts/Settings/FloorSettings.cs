@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -34,9 +35,9 @@ public class FloorSettings : ScriptableObject
     public int budgetBonus;
 
     [Header("Rooms (hand-painted stamps)")]
-    [Tooltip("Room stamps this template builds floors from: the only source of interior walls, glass, desks " +
-             "and room vents. Empty = an open floor.")]
-    public RoomStamp[] rooms = System.Array.Empty<RoomStamp>();
+    [Tooltip("Room stamps this template builds floors from, each with its weight on this template (how often it is " +
+             "picked). The only source of interior walls, glass, desks and spawns. Empty = an open floor.")]
+    public List<WeightedRoomStamp> roomStamps = new();
     [Tooltip("How many rooms to try to place on a floor (fewer if they don't fit).")]
     [Min(0)] public int roomsMin = 3;
     [Min(0)] public int roomsMax = 5;

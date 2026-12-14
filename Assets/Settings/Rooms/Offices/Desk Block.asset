@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f10a0f6176ea4b4081a7432c2138775, type: 3}
   m_Name: Desk Block
   m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
-  weight: 2
   anchor: 0
   canMirror: 0
+  canRotate: 1
   editorColor: {r: 1, g: 0.6, b: 0.25, a: 1}
   shape:
     width: 4
@@ -35,3 +35,4 @@ MonoBehaviour:
     exit: {x: -1, y: -1}
     spawns: []
     rooms: []
+  wallSpawns: []

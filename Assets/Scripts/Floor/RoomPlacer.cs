@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// Puts copies of a template's hand-painted <see cref="RoomStamp"/>s on a floor.
-/// For each room: pick a stamp by weight (another one if it does not fit; the first
+/// For each room: pick a stamp by the template's weight (another one if it does not fit; the first
 /// <see cref="FloorSettings.spawnRoomsMin"/> rooms only from stamps with spawns), try random spots (against the
 /// top/bottom wall or anywhere, optionally mirrored, Anywhere stamps also turned 90/180/270 degrees) and keep the first spot where
 ///   - every wall, glass, desk and vent cell lands inside the floor on a free, non-reserved cell
@@ -32,7 +33,7 @@ public static class RoomPlacer
         {
             for (int pick = 0; pick < StampsPerRoom; pick++)
             {
-                var stamp = PickStamp(template.rooms, rng, mustHaveSpawns: i < template.spawnRoomsMin);
+                var stamp = PickStamp(template.roomStamps, rng, mustHaveSpawns: i < template.spawnRoomsMin);
                 if (stamp == null) return placed;
                 if (TryPlace(grid, stamp, rng, firstColumn, lastColumn, reserved, occupied, roomCells))
                 {
@@ -169,20 +170,24 @@ public static class RoomPlacer
         return false;
     }
 
-    /// <summary>Weighted pick; with <paramref name="mustHaveSpawns"/> only stamps with spawns (falls back to any).</summary>
-    static RoomStamp PickStamp(RoomStamp[] stamps, System.Random rng, bool mustHaveSpawns)
+    /// <summary>
+    /// Pick by the template's weights; with <paramref name="mustHaveSpawns"/> only stamps with spawns
+    /// (falls back to any).
+    /// </summary>
+    static RoomStamp PickStamp(List<WeightedRoomStamp> choices, System.Random rng, bool mustHaveSpawns)
     {
-        bool Usable(RoomStamp stamp) => stamp != null && stamp.IsValid && (!mustHaveSpawns || stamp.HasSpawns);
+        if (choices == null) return null;
+        bool Usable(WeightedRoomStamp choice) => choice != null && choice.IsUsable && (!mustHaveSpawns || choice.stamp.HasSpawns);
         float total = 0f;
-        foreach (var stamp in stamps)
-            if (Usable(stamp)) total += stamp.weight;
-        if (total <= 0f) return mustHaveSpawns ? PickStamp(stamps, rng, false) : null;
+        foreach (var choice in choices)
+            if (Usable(choice)) total += choice.weight;
+        if (total <= 0f) return mustHaveSpawns ? PickStamp(choices, rng, false) : null;
         float roll = (float)rng.NextDouble() * total;
-        foreach (var stamp in stamps)
+        foreach (var choice in choices)
         {
-            if (!Usable(stamp)) continue;
-            roll -= stamp.weight;
-            if (roll < 0f) return stamp;
+            if (!Usable(choice)) continue;
+            roll -= choice.weight;
+            if (roll < 0f) return choice.stamp;
         }
         return null;
     }

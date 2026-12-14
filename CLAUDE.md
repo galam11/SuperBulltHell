@@ -61,9 +61,10 @@ Done:
   (Offices x4, Survivors x1 safe, Deep offices x6, floor 11 locked as a test room) is wired into Game.unity.
 - **Room stamps** (`feat/room-stamps`): floors are built **only** from hand-painted pieces; the random
   interior walls / glass / desk clusters are gone (Gal: "only what I create"). `RoomStamp` asset = cells, desks,
-  vents, size, weight, anchor (Anywhere / AgainstWall), mirror, rotate (`canRotate`: Anywhere stamps may turn
+  vents, size, anchor (Anywhere / AgainstWall), mirror, rotate (`canRotate`: Anywhere stamps may turn
   90/180/270 degrees, e.g. a 4x2 desk block becomes 2x4), `editorColor`. Paint it in its Inspector (same
-  painter as the Tower Builder). A template lists stamps in `FloorSettings.rooms` (+ `roomsMin/Max`);
+  painter as the Tower Builder). A template lists stamps in `FloorSettings.roomStamps`, each with **its weight on that
+  template** (`WeightedRoomStamp`: one stamp can be common on one floor type and rare on another), + `roomsMin/Max`;
   `RoomPlacer` places them. **Spawn points also come only from stamps**: vents inside a stamp, and doors /
   elevators / windows in `RoomStamp.wallSpawns` (AgainstWall stamps; painted in the grey wall row under the stamp
   in its Inspector). `FloorSettings.spawnRoomsMin` = the first N rooms are picked from stamps with spawns, so
@@ -150,6 +151,8 @@ Later (from the design doc):
   Placed rooms are recorded (`PlacedRoom`: stamp, origin, flips) on `FloorGrid.Rooms` and `FloorLayout.rooms`
   only for labels and Remove; the cells are written into the grid/layout as usual. Rooms keep a 1-cell corridor between each other; their solid
   cells never touch the entrance/exit columns or the space in front of spawns; the BFS retry loop still applies.
+- **Room weight belongs to the floor template, not the stamp** (Gal): the stamp is what a room looks like,
+  the template decides how often it appears. Migrated from `RoomStamp.weight` / `FloorSettings.rooms` by script.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -237,7 +240,7 @@ Style:
   `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`, `shooting`,
   `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
   `feat/tower-builder` (+ `feat/remove-prototype`), `feat/env-prefabs`, `feat/naming-pass`,
-  `feat/floor-themes` -> `main`; `feat/room-stamps`.
+  `feat/floor-themes`, `feat/room-stamps` -> `main`; `feat/room-weights-per-floor`.
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.

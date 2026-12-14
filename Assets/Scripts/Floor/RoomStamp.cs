@@ -15,7 +15,8 @@ public enum RoomAnchor
 
 /// <summary>
 /// A small hand-painted piece of a floor (meeting room, desk row, server racks, closet...).
-/// Templates list stamps in <see cref="FloorSettings.rooms"/>; <see cref="RoomPlacer"/> puts copies on the floor.
+/// Templates list stamps in <see cref="FloorSettings.roomStamps"/> (with a weight per template);
+/// <see cref="RoomPlacer"/> puts copies on the floor.
 /// The shape reuses <see cref="FloorLayout"/>: cells (floor / wall / glass), desks and vents.
 /// Its entrance, exit and zone fields are ignored. AgainstWall stamps can also hold doors, elevators and
 /// windows for the outer wall (<see cref="wallSpawns"/>): spawn points come only from stamps.
@@ -23,8 +24,6 @@ public enum RoomAnchor
 [CreateAssetMenu(menuName = "SuperBulltHell/Room Stamp", fileName = "RoomStamp")]
 public class RoomStamp : ScriptableObject
 {
-    [Tooltip("How often this stamp is picked, relative to the other stamps of the template.")]
-    [Min(0f)] public float weight = 1f;
     public RoomAnchor anchor = RoomAnchor.Anywhere;
     [Tooltip("May be flipped left-right when placed.")]
     public bool canMirror = true;

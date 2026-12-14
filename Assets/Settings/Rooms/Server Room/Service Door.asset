@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f10a0f6176ea4b4081a7432c2138775, type: 3}
   m_Name: Service Door
   m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
-  weight: 1
   anchor: 1
   canMirror: 1
+  canRotate: 1
   editorColor: {r: 1, g: 0.6, b: 0.3, a: 1}
   shape:
     width: 3
