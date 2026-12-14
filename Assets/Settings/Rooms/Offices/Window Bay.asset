@@ -29,14 +29,14 @@ MonoBehaviour:
     rooms: []
   wallSpawns:
   - kind: 2
-    cell: {x: 0, y: 0}
+    cell: {x: 3, y: 0}
     width: 1
     side: 1
     pattern: 
     partnerIndex: -1
     startDelay: -1
   - kind: 2
-    cell: {x: 3, y: 0}
+    cell: {x: 0, y: 0}
     width: 1
     side: 1
     pattern: 

@@ -17,11 +17,11 @@ MonoBehaviour:
   canRotate: 1
   editorColor: {r: 0.8, g: 0.55, b: 1, a: 1}
   shape:
-    width: 5
+    width: 6
     height: 2
     zoneCount: 3
     clearColumns: 4
-    cells: 02000000020200000002
+    cells: 010000000001020000000002
     desks: []
     entrance: {x: -1, y: -1}
     exit: {x: -1, y: -1}

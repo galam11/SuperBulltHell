@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f10a0f6176ea4b4081a7432c2138775, type: 3}
   m_Name: Meeting Room
   m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
-  anchor: 0
+  anchor: 1
   canMirror: 1
-  canRotate: 1
+  canRotate: 0
   editorColor: {r: 0.35, g: 0.85, b: 1, a: 1}
   shape:
     width: 6
