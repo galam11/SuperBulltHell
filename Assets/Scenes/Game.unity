@@ -265,7 +265,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivorGroup
   run: {fileID: 39791268}
-  count: 5
+  survivorCount: 5
 --- !u!1001 &454948749
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -816,7 +816,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DecalLayer
   level: {fileID: 1351162118}
-  prefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
+  defaultPrefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
   maxDecals: 400
   splatScale: {x: 0.85, y: 1.2}
   debrisPieces: 5
@@ -868,8 +868,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorView
   level: {fileID: 1351162118}
-  prefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
-  outsideBand: 40
+  defaultPrefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
+  outsideBandWidth: 40
 --- !u!1 &1351162117
 GameObject:
   m_ObjectHideFlags: 0
@@ -900,9 +900,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelGenerator
   tower: {fileID: 11400000, guid: 9148b3e4978ca459aa95b4eef3d4f195, type: 2}
-  floorSettings: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
   runSettings: {fileID: 11400000, guid: a1ea949742eca432d89072583178633d, type: 2}
   directorSettings: {fileID: 11400000, guid: a7d0f05044f60477988f58ac13251ba8, type: 2}
+  fallbackFloorSettings: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
 --- !u!4 &1351162119
 Transform:
   m_ObjectHideFlags: 0
@@ -969,7 +969,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnMarkers
   level: {fileID: 1351162118}
-  prefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
+  defaultPrefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
 --- !u!1 &1638794084
 GameObject:
   m_ObjectHideFlags: 0
@@ -1015,7 +1015,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorPreview
   tower: {fileID: 0}
-  floorSettings: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
+  fallbackFloorSettings: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
   runSettings: {fileID: 11400000, guid: a1ea949742eca432d89072583178633d, type: 2}
   directorSettings: {fileID: 11400000, guid: a7d0f05044f60477988f58ac13251ba8, type: 2}
   showPreview: 1
