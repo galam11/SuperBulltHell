@@ -28,9 +28,9 @@ public class FloorSettings : ScriptableObject
     [Tooltip("Chance of one spawn in each side wall (left and right), away from the entrance and stairwell.")]
     [Range(0f, 1f)] public float sideSpawnChance;
 
-    [Header("Hordes")]
     [Tooltip("Pattern names (DirectorSettings catalog) the director may pick on this template. Empty = all.")]
     public string[] allowedPatterns = System.Array.Empty<string>();
+    [Header("Hordes")]
     [Tooltip("Knapsack budget = RunSettings budget for the floor x multiplier + bonus.")]
     [Min(0f)] public float budgetMultiplier = 1f;
     public int budgetBonus;
