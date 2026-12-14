@@ -25,9 +25,8 @@ outbreak started. Each floor must be crossed to the stairwell on the opposite si
 
 _Last updated: 2026-12-14 (Gal + Claude)._
 
-Branch `main` has a playable **endless-descent demo** of the core loop.
-Branch `feat/tower-builder` adds the **Tower Builder** (designed tower, locked/hand-edited floors); not merged yet.
-Branch `feat/env-prefabs` (on top of it) builds every floor object from **prefabs**; not merged yet.
+Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
+floors; no tower = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
 
 Done:
 - Player movement on real time; time system with effectors (see Architecture).
@@ -190,7 +189,7 @@ Style:
 - Git: one branch per feature (`feat/<name>`), merged with `--no-ff`. History so far:
   `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`, `shooting`,
   `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
-  `feat/tower-builder` (+ `feat/remove-prototype` merged in) -> `feat/env-prefabs` (on top), both waiting for `main`.
+  `feat/tower-builder` (+ `feat/remove-prototype`), `feat/env-prefabs` -> `main`.
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
