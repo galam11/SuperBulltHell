@@ -42,7 +42,15 @@ public class FloorSettings : ScriptableObject
     [Min(0f)] public float budgetMultiplier = 1f;
     public int budgetBonus;
 
-    [Header("Obstacles")]
+    [Header("Rooms (hand-painted stamps)")]
+    [Tooltip("Room stamps this template builds floors from. Not empty = rooms replace the random " +
+             "interior walls, glass and desks below. Empty = the random obstacles.")]
+    public RoomStamp[] rooms = System.Array.Empty<RoomStamp>();
+    [Tooltip("How many rooms to try to place on a floor (fewer if they don't fit).")]
+    [Min(0)] public int roomsMin = 3;
+    [Min(0)] public int roomsMax = 5;
+
+    [Header("Random obstacles (used when Rooms is empty)")]
     [Min(0)] public int deskClustersMin = 2;
     [Min(0)] public int deskClustersMax = 4;
     [Min(0)] public int interiorWallsMax = 2;
@@ -56,6 +64,18 @@ public class FloorSettings : ScriptableObject
     [Min(1)] public int deskHp = 6;
     [Tooltip("How far (units) one zombie hit shoves a desk.")]
     [Min(0f)] public float deskShove = 0.06f;
+
+    /// <summary>True when floors are built from room stamps instead of random obstacles.</summary>
+    public bool UsesRooms
+    {
+        get
+        {
+            if (rooms == null) return false;
+            foreach (var room in rooms)
+                if (room != null && room.IsValid && room.weight > 0f) return true;
+            return false;
+        }
+    }
 
     public bool Allows(string patternName)
     {

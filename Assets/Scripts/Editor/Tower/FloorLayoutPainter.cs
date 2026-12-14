@@ -20,6 +20,11 @@ public class FloorLayoutPainter
     public int SelectedSpawn = -1;
     /// <summary>Called once right before the layout is modified (record Undo here).</summary>
     public System.Action Changing;
+    /// <summary>
+    /// Painting a small room stamp, not a whole floor: every cell is paintable (no outer wall),
+    /// and there is no entrance or exit.
+    /// </summary>
+    public bool StampMode;
 
     static readonly Color FloorA = new(0.20f, 0.21f, 0.24f), FloorB = new(0.23f, 0.24f, 0.27f);
     static readonly Color WallColor = new(0.55f, 0.57f, 0.63f);
@@ -85,10 +90,13 @@ public class FloorLayoutPainter
 
         foreach (var desk in layout.desks) EditorGUI.DrawRect(Shrink(CellRect(desk.x, desk.y), 0.08f), DeskColor);
 
-        EditorGUI.DrawRect(Shrink(CellRect(layout.entrance.x, layout.entrance.y), 0.1f), EntranceColor);
-        GUI.Label(CellRect(layout.entrance.x, layout.entrance.y), "IN", labelStyle);
-        EditorGUI.DrawRect(Shrink(CellRect(layout.exit.x, layout.exit.y), 0.1f), ExitColor);
-        GUI.Label(CellRect(layout.exit.x, layout.exit.y), "OUT", labelStyle);
+        if (!StampMode)
+        {
+            EditorGUI.DrawRect(Shrink(CellRect(layout.entrance.x, layout.entrance.y), 0.1f), EntranceColor);
+            GUI.Label(CellRect(layout.entrance.x, layout.entrance.y), "IN", labelStyle);
+            EditorGUI.DrawRect(Shrink(CellRect(layout.exit.x, layout.exit.y), 0.1f), ExitColor);
+            GUI.Label(CellRect(layout.exit.x, layout.exit.y), "OUT", labelStyle);
+        }
 
         // Path.
         if (overlay?.SafePath != null)
@@ -179,9 +187,9 @@ public class FloorLayoutPainter
     bool Apply(FloorLayout layout, Vector2Int cell)
     {
         int x = cell.x, y = cell.y;
-        bool border = layout.IsBorder(x, y);
+        bool border = !StampMode && layout.IsBorder(x, y);
         bool corner = (x == 0 || x == layout.width - 1) && (y == 0 || y == layout.height - 1);
-        bool special = cell == layout.entrance || cell == layout.exit;
+        bool special = !StampMode && (cell == layout.entrance || cell == layout.exit);
 
         switch (Brush)
         {
@@ -303,6 +311,11 @@ public class FloorLayoutPainter
         (LayoutBrush.Vent, "Vent", "Spawn inside the room"),
         (LayoutBrush.Erase, "Erase", "Back to floor / remove spawn"),
     };
+
+    /// <summary>Brushes a room stamp can use (cells, desks, vents).</summary>
+    public static bool IsStampBrush(LayoutBrush brush) =>
+        brush is LayoutBrush.Floor or LayoutBrush.Wall or LayoutBrush.Glass or LayoutBrush.Desk
+            or LayoutBrush.Vent or LayoutBrush.Erase;
 
     /// <summary>Spawn indices other than <paramref name="self"/> (candidates for a Crossfire partner).</summary>
     public static List<int> PartnerCandidates(FloorLayout layout, int self)

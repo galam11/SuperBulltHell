@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Builds the static layout of one floor from a seeded random generator:
-/// outer walls, entrance/stairwell, zones, spawn points and obstacles (interior walls, glass, desks).
+/// outer walls, entrance/stairwell, zones, spawn points and obstacles: hand-painted room stamps
+/// (<see cref="RoomPlacer"/>) when the template has rooms, otherwise random interior walls, glass and desks.
 /// Pure function of (config, rng), so a seed always reproduces the same floor.
 /// </summary>
 public static class FloorGenerator
@@ -34,7 +35,9 @@ public static class FloorGenerator
             PlaceZoneSpawns(grid, zone, template, rng, reserved);
         PlaceSideSpawns(grid, template, rng, reserved);
 
-        if (obstacles)
+        if (obstacles && template.UsesRooms)
+            RoomPlacer.Place(grid, template, rng, reserved, occupied);
+        else if (obstacles)
         {
             PlaceInteriorWalls(grid, template, rng, reserved, occupied);
             PlaceGlass(grid, template, rng, reserved, occupied);
@@ -200,11 +203,11 @@ public static class FloorGenerator
         return true;
     }
 
-    static void Reserve(FloorGrid grid, bool[] reserved, int x, int y)
+    public static void Reserve(FloorGrid grid, bool[] reserved, int x, int y)
     {
         if (grid.InGrid(x, y)) reserved[y * grid.Width + x] = true;
     }
 
     /// <summary>Inclusive random int in [min, max].</summary>
-    static int Range(System.Random rng, int min, int max) => max <= min ? min : rng.Next(min, max + 1);
+    public static int Range(System.Random rng, int min, int max) => max <= min ? min : rng.Next(min, max + 1);
 }
