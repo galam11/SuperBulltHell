@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-/// <summary>One part of the tower: <see cref="count"/> floors generated from one procedural template.</summary>
+/// <summary>One part of the tower: <see cref="floorCount"/> floors from one procedural template, with an optional look of its own.</summary>
 [Serializable]
 public class TowerSection
 {
@@ -11,6 +11,8 @@ public class TowerSection
     public string name = "Section";
     [Tooltip("Procedural template for this section's random floors.")]
     public FloorSettings template;
+    [Tooltip("Look for this section's floors (random and locked). Empty = the template's look.")]
+    public EnvironmentPrefabs environmentOverride;
     [FormerlySerializedAs("count")]
     [Min(1)] public int floorCount = 5;
 }

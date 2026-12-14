@@ -8,6 +8,11 @@ using UnityEngine.Serialization;
 [CreateAssetMenu(menuName = "SuperBulltHell/Settings/Floor", fileName = "FloorSettings")]
 public class FloorSettings : ScriptableObject
 {
+    [Header("Look")]
+    [Tooltip("Prefab set (tiles, walls, glass, desks, spawn markers, decals) for floors made from this template. " +
+             "Empty = the scene's default set. A tower section can override it.")]
+    public EnvironmentPrefabs environment;
+
     [Header("Floor kind")]
     [Tooltip("Survivors floor: no zombies, HP restored. In a tower this replaces RunSettings.safeFloorEvery.")]
     public bool safeFloor;

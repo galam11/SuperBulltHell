@@ -31,7 +31,7 @@ public class SurvivorGroup : MonoBehaviour
         {
             float y = Mathf.Clamp(exit.y + (i - survivorCount / 2) * 0.8f, 1.6f, grid.Height - 1.6f);
             float x = exit.x - 1.6f - (i % 2) * 0.6f;
-            decals.Add(decals.Prefabs.survivor, new Vector2(x, y));
+            decals.Add(decals.Get(p => p.survivor), new Vector2(x, y));
         }
     }
 }

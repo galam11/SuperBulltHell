@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01738668b2c904ac9a62f71c51e843c2, type: 3}
+  m_Name: Server Room
+  m_EditorClassIdentifier: Assembly-CSharp::EnvironmentPrefabs
+  tile: {fileID: 1591703568553259676, guid: f8f5332daba574699a506db1880ac9bf, type: 3}
+  tileAlt: {fileID: 4987130677556034960, guid: c8225d05d8d404514bddfcbd35eb9fa7, type: 3}
+  wall: {fileID: 10854425348400236, guid: 9299ecb4d8f854843b24276139c68961, type: 3}
+  glass: {fileID: 8120496315152840663, guid: 98368e4e447564548afa81bb4b5e0de3, type: 3}
+  entrance: {fileID: 5478483388910794866, guid: 34e6e2de2f4304b6db872aebeb579f0c, type: 3}
+  stairwell: {fileID: 4953298796821111752, guid: ceeb714b87c7e4b37ac09e099d54c32b, type: 3}
+  desk: {fileID: 2526295009704913943, guid: 81388cd06a7624acd9e79d738f97568b, type: 3}
+  outside: {fileID: 4429688670796082514, guid: 15b74af8417a34054863f11937259696, type: 3}
+  door: {fileID: 252459615130400029, guid: d8f78bda08bf0487d8a89181d733299d, type: 3}
+  elevator: {fileID: 6045809758052918989, guid: b7fc03102868b470090da26e5efa0c2d, type: 3}
+  window: {fileID: 7501921621265284177, guid: e853b936636644cfba459b0c1980b863, type: 3}
+  vent: {fileID: 4633292284184988904, guid: 804400e402cfa43a0b5c44bb8a8d60e0, type: 3}
+  splat: {fileID: 5236885961638996223, guid: e08781a0204cb4d7e94a3a0cc949ca2f, type: 3}
+  debris: {fileID: 2602708478322046296, guid: 262057a8d7be44996a9b078dd70cc3a6, type: 3}
+  survivor: {fileID: 475416883811928187, guid: 17867e37fb3e04c5faba426be685b3b3, type: 3}
+  debugCell: {fileID: 7336136691988822014, guid: 29c5f50e5b28a40b0ad47e90f3be395b, type: 3}
+  debugDot: {fileID: 755015474969650233, guid: 87702583f1742450eba0ba1633e199b4, type: 3}

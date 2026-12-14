@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Flat decorations on the floor, placed from <see cref="EnvironmentPrefabs"/>: zombie splats, desk debris,
@@ -9,7 +10,9 @@ public class DecalLayer : MonoBehaviour
     public static DecalLayer Instance { get; private set; }
 
     [SerializeField] LevelGenerator level;
-    [SerializeField] EnvironmentPrefabs prefabs;
+    [Tooltip("Decals used when the floor's look has none.")]
+    [FormerlySerializedAs("prefabs")]
+    [SerializeField] EnvironmentPrefabs defaultPrefabs;
     [Tooltip("Oldest decals are removed past this count.")]
     [SerializeField, Min(10)] int maxDecals = 400;
 
@@ -26,8 +29,10 @@ public class DecalLayer : MonoBehaviour
     [SerializeField] Vector2 debrisShade = new(0.45f, 0.7f);
 
     Transform root;
+    EnvironmentPrefabs look; // the current floor's set
 
-    public EnvironmentPrefabs Prefabs => prefabs;
+    /// <summary>A slot from the current floor's look, falling back to the default set.</summary>
+    public T Get<T>(System.Func<EnvironmentPrefabs, T> slot) where T : Object => EnvironmentPrefabs.Pick(look, defaultPrefabs, slot);
 
     void Awake() => Instance = this;
 
@@ -46,7 +51,11 @@ public class DecalLayer : MonoBehaviour
         if (level != null) level.Generated -= OnGenerated;
     }
 
-    void OnGenerated(GeneratedFloor _) => Clear();
+    void OnGenerated(GeneratedFloor floor)
+    {
+        look = floor.Environment;
+        Clear();
+    }
 
     public void Clear()
     {
@@ -66,7 +75,7 @@ public class DecalLayer : MonoBehaviour
 
     public void AddSplat(Vector2 position)
     {
-        var splat = Add(prefabs.splat, position);
+        var splat = Add(Get(p => p.splat), position);
         if (splat != null) splat.transform.localScale *= Random.Range(splatScale.x, splatScale.y);
     }
 
@@ -74,7 +83,7 @@ public class DecalLayer : MonoBehaviour
     {
         for (int i = 0; i < debrisPieces; i++)
         {
-            var piece = Add(prefabs.debris, center + Random.insideUnitCircle * debrisSpread);
+            var piece = Add(Get(p => p.debris), center + Random.insideUnitCircle * debrisSpread);
             if (piece == null) return;
             var t = piece.transform;
             t.localScale = Vector3.Scale(t.localScale,

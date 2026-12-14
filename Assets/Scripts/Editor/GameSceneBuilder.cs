@@ -291,7 +291,8 @@ public static class GameSceneBuilder
     static void Wire(Component view, LevelGenerator level, EnvironmentPrefabs prefabs)
     {
         Set(view, "level", level);
-        Set(view, "prefabs", prefabs);
+        // Floor views call it "defaultPrefabs" (a floor's own look wins); the debug overlay just "prefabs".
+        Set(view, new SerializedObject(view).FindProperty("defaultPrefabs") != null ? "defaultPrefabs" : "prefabs", prefabs);
     }
 
     static void Set(Object target, string property, Object value)
