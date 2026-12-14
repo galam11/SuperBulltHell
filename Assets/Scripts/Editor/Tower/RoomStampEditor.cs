@@ -29,6 +29,7 @@ public class RoomStampEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("weight"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("anchor"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("canMirror"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("editorColor"));
         serializedObject.ApplyModifiedProperties();
 
         EditorGUILayout.Space(6);

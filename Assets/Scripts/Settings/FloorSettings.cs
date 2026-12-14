@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 /// <summary>
-/// A procedural floor template: size, zones, spawns and obstacles. The Tower Builder uses one per section;
+/// A procedural floor template: size, zones, spawns and the room stamps it is built from. The Tower Builder uses one per section;
 /// with no tower, the LevelGenerator's own FloorSettings is used for every floor.
 /// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Settings/Floor", fileName = "FloorSettings")]
@@ -43,39 +43,18 @@ public class FloorSettings : ScriptableObject
     public int budgetBonus;
 
     [Header("Rooms (hand-painted stamps)")]
-    [Tooltip("Room stamps this template builds floors from. Not empty = rooms replace the random " +
-             "interior walls, glass and desks below. Empty = the random obstacles.")]
+    [Tooltip("Room stamps this template builds floors from: the only source of interior walls, glass, desks " +
+             "and room vents. Empty = an open floor.")]
     public RoomStamp[] rooms = System.Array.Empty<RoomStamp>();
     [Tooltip("How many rooms to try to place on a floor (fewer if they don't fit).")]
     [Min(0)] public int roomsMin = 3;
     [Min(0)] public int roomsMax = 5;
-
-    [Header("Random obstacles (used when Rooms is empty)")]
-    [Min(0)] public int deskClustersMin = 2;
-    [Min(0)] public int deskClustersMax = 4;
-    [Min(0)] public int interiorWallsMax = 2;
-    [FormerlySerializedAs("glassMin")]
-    [Min(0)] public int glassPanelsMin = 1;
-    [FormerlySerializedAs("glassMax")]
-    [Min(0)] public int glassPanelsMax = 3;
 
     [Header("Desks")]
     [Tooltip("Zombie hits before a desk breaks.")]
     [Min(1)] public int deskHp = 6;
     [Tooltip("How far (units) one zombie hit shoves a desk.")]
     [Min(0f)] public float deskShove = 0.06f;
-
-    /// <summary>True when floors are built from room stamps instead of random obstacles.</summary>
-    public bool UsesRooms
-    {
-        get
-        {
-            if (rooms == null) return false;
-            foreach (var room in rooms)
-                if (room != null && room.IsValid && room.weight > 0f) return true;
-            return false;
-        }
-    }
 
     public bool Allows(string patternName)
     {

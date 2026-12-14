@@ -26,6 +26,8 @@ public class RoomStamp : ScriptableObject
     public RoomAnchor anchor = RoomAnchor.Anywhere;
     [Tooltip("May be flipped left-right when placed.")]
     public bool canMirror = true;
+    [Tooltip("Box color and label of this room in the editors (Tower Builder, Scene view).")]
+    public Color editorColor = new(0.35f, 0.75f, 1f);
     [Tooltip("Painted cells. Floor cells are left as floor (corridor space inside the room).")]
     public FloorLayout shape = NewShape(6, 4);
 

@@ -59,12 +59,16 @@ Done:
   (baked, then edited in a grid: cells, desks, in/out, spawns + pattern/partner/delay per spawn), regenerate,
   unlock, copy/paste, Play from here. Last floor -> ESCAPED -> new run. `Assets/Settings/Game/Tower.asset`
   (Offices x4, Survivors x1 safe, Deep offices x6, floor 11 locked as a test room) is wired into Game.unity.
-- **Room stamps** (`feat/room-stamps`): small hand-painted pieces (`RoomStamp` asset: cells, desks, vents,
-  size, weight, anchor Anywhere / AgainstWall, mirror). Paint one in its Inspector (same painter as the Tower
-  Builder). A template lists its stamps in `FloorSettings.rooms` (+ `roomsMin/Max`); when not empty, `RoomPlacer`
-  places them instead of the random walls/glass/desks. Examples: `Assets/Settings/Rooms/Offices` and
-  `Rooms/Server Room`, used by the new templates `OfficeFloorSettings` and `ServerRoomFloorSettings`
-  (Server Room look). Not assigned to any tower section yet. New stamp: Create > SuperBulltHell > Room Stamp.
+- **Room stamps** (`feat/room-stamps`): floors are built **only** from hand-painted pieces; the random
+  interior walls / glass / desk clusters are gone (Gal: "only what I create"). `RoomStamp` asset = cells, desks,
+  vents, size, weight, anchor (Anywhere / AgainstWall), mirror, `editorColor`. Paint it in its Inspector (same
+  painter as the Tower Builder). A template lists stamps in `FloorSettings.rooms` (+ `roomsMin/Max`);
+  `RoomPlacer` places them. Empty list = an open floor (wall spawns, zone vents, entrance and exit only).
+  Every room shows as a colored box with its name in the Tower Builder and the Scene-view gizmos.
+  **Room brush** (locked floors): pick a stamp + flips in the side panel, click to place; the side panel lists
+  the floor's rooms with Remove. Examples: `Assets/Settings/Rooms/Offices`, `Rooms/Server Room`, used by
+  `OfficeFloorSettings` and `ServerRoomFloorSettings` (Server Room look). `FloorSettings` / `SafeFloorSettings`
+  (the tower's current templates) have no rooms yet, so their floors are open. New stamp: Create > SuperBulltHell > Room Stamp.
 - Procedural templates now also have: safe flag, allowed patterns (toggles in the inspector), door/window/
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
 
@@ -73,7 +77,8 @@ Not verified yet:
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
 - The shot time-pulse (`TimePulseEffector`) compiles and is wired but was not play-tested with a real click.
   Test: Play, stand still, click -> HUD shows `TIME xN (Shot)` and time jumps then fades.
-- Room stamp Inspector painting by mouse (drawn and checked in a capture; stamps were made by script).
+- Room stamp Inspector painting and the Tower Builder Room brush by mouse (drawn and checked in captures;
+  stamps and hand-placed rooms were made by script: add/remove/clone round trip tested).
   All example stamps use anchor Anywhere (Gal: rooms anywhere on the floor, not only by a wall). AgainstWall
   stays available; wide AgainstWall stamps fit rarely (solid cells must avoid the space in front of wall spawns).
 - Survivor prefab on a safe floor (`SurvivorGroup`) after the prefab change: not seen in Play yet.
@@ -132,7 +137,9 @@ Later (from the design doc):
 - **Room stamps, not Wave Function Collapse**: WFC at cell level gives "similar-looking" noise, cannot
   promise rectangular desk blocks or a free path, and can hit contradictions. Hand-painted stamps give the
   same "pieces that fit" idea at room level with full control. A stamp reuses `FloorLayout` (its entrance,
-  exit, zone and wall-spawn fields are ignored). Rooms keep a 1-cell corridor between each other; their solid
+  exit, zone and wall-spawn fields are ignored). No random obstacles at all: the designer controls every piece.
+  Placed rooms are recorded (`PlacedRoom`: stamp, origin, flips) on `FloorGrid.Rooms` and `FloorLayout.rooms`
+  only for labels and Remove; the cells are written into the grid/layout as usual. Rooms keep a 1-cell corridor between each other; their solid
   cells never touch the entrance/exit columns or the space in front of spawns; the BFS retry loop still applies.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
@@ -254,7 +261,7 @@ Style:
 - **Floor looks**: `GeneratedFloor.Environment` (set in `FloorPipeline` from the template, overridden in
   `TowerPipeline` by the section). `FloorView`, `SpawnMarkers`, `DecalLayer` read slots through
   `EnvironmentPrefabs.Pick(look, defaultPrefabs, slot)`. `EnvironmentThemeCreator` (editor) clones a set as variants.
-- **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (layout; `RoomPlacer` stamps the template's `RoomStamp`s, else random obstacles) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
+- **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (walls, entrance/exit, zones, spawns; `RoomPlacer` stamps the template's `RoomStamp`s) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
 - **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when there is no tower / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
@@ -267,6 +274,7 @@ Style:
 - **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (Structure side panel, floor list, lock/regenerate/play),
   `FloorLayoutPainter` (draws + paints a layout, brushes), `TowerAssetEditor` (Open button, double-click),
   `FloorSettingsEditor` (allowed-pattern toggles), `RoomStampEditor` (size + paint grid; painter `StampMode`).
+  `FloorLayout.AddRoom/RemoveRoom/RoomAt` back the Room brush.
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 

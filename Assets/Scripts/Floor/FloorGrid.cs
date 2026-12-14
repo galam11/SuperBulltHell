@@ -97,6 +97,8 @@ public class FloorGrid
     public readonly List<Zone> Zones = new();
     /// <summary>Cells where desks start. Used by the path validator; live desks can move afterwards.</summary>
     public readonly List<Vector2Int> DeskCells = new();
+    /// <summary>Room stamps placed on this floor (for editor labels; the cells are already written).</summary>
+    public readonly List<PlacedRoom> Rooms = new();
     public Vector2Int Entrance;
     public Vector2Int Exit;
 

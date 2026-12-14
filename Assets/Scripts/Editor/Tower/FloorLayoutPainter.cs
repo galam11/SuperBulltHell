@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>Tools of the floor grid editor.</summary>
 public enum LayoutBrush
 {
-    Select, Floor, Wall, Glass, Desk, Entrance, Exit, Door, Elevator, Window, Vent, Erase,
+    Select, Floor, Wall, Glass, Desk, Entrance, Exit, Door, Elevator, Window, Vent, Room, Erase,
 }
 
 /// <summary>
@@ -25,6 +25,9 @@ public class FloorLayoutPainter
     /// and there is no entrance or exit.
     /// </summary>
     public bool StampMode;
+    /// <summary>Stamp the Room brush places (click = its bottom-left corner), and how it is flipped.</summary>
+    public RoomStamp RoomStamp;
+    public bool RoomMirrored, RoomUpsideDown;
 
     static readonly Color FloorA = new(0.20f, 0.21f, 0.24f), FloorB = new(0.23f, 0.24f, 0.27f);
     static readonly Color WallColor = new(0.55f, 0.57f, 0.63f);
@@ -43,7 +46,7 @@ public class FloorLayoutPainter
         _ => new Color(0.45f, 0.95f, 0.45f),
     };
 
-    static GUIStyle labelStyle;
+    static GUIStyle labelStyle, roomLabelStyle;
 
     /// <summary>Cell size that fits the layout into <paramref name="area"/>.</summary>
     public static float CellSize(Rect area, FloorLayout layout) =>
@@ -90,6 +93,16 @@ public class FloorLayoutPainter
 
         foreach (var desk in layout.desks) EditorGUI.DrawRect(Shrink(CellRect(desk.x, desk.y), 0.08f), DeskColor);
 
+        if (layout.rooms != null)
+            foreach (var room in layout.rooms) DrawRoom(room, CellRect, false);
+        if (editable && Brush == LayoutBrush.Room && RoomStamp != null && RoomStamp.IsValid)
+        {
+            var hover = MouseCell(layout, origin, size);
+            if (layout.InGrid(hover.x, hover.y))
+                DrawRoom(new PlacedRoom { stamp = RoomStamp, origin = hover, mirrored = RoomMirrored, upsideDown = RoomUpsideDown },
+                    CellRect, true);
+        }
+
         if (!StampMode)
         {
             EditorGUI.DrawRect(Shrink(CellRect(layout.entrance.x, layout.entrance.y), 0.1f), EntranceColor);
@@ -123,6 +136,48 @@ public class FloorLayoutPainter
             }
         }
         return changed;
+    }
+
+    /// <summary>A room as a tinted box with its name; a ghost also shows the stamp's cells (Room brush hover).</summary>
+    void DrawRoom(PlacedRoom room, System.Func<int, int, Rect> cellRect, bool ghost)
+    {
+        if (room.stamp == null) return;
+        var color = room.stamp.editorColor;
+        var r = Rect.MinMaxRect(cellRect(room.origin.x, room.origin.y + room.Height - 1).xMin,
+            cellRect(room.origin.x, room.origin.y + room.Height - 1).yMin,
+            cellRect(room.origin.x + room.Width - 1, room.origin.y).xMax,
+            cellRect(room.origin.x + room.Width - 1, room.origin.y).yMax);
+        if (ghost)
+        {
+            var shape = room.stamp.shape;
+            for (int sy = 0; sy < shape.height; sy++)
+                for (int sx = 0; sx < shape.width; sx++)
+                {
+                    if (!RoomPlacer.IsSolid(shape, sx, sy)) continue;
+                    var cell = room.ToFloor(sx, sy);
+                    var type = shape.Get(sx, sy);
+                    var fill = type == CellType.Wall ? WallColor : type == CellType.Glass ? GlassColor
+                        : shape.desks.Contains(new Vector2Int(sx, sy)) ? DeskColor : SpawnColor(SpawnKind.Vent);
+                    fill.a = 0.6f;
+                    EditorGUI.DrawRect(Shrink(cellRect(cell.x, cell.y), 0.08f), fill);
+                }
+        }
+        EditorGUI.DrawRect(r, new Color(color.r, color.g, color.b, ghost ? 0.12f : 0.18f));
+        Outline(r, new Color(color.r, color.g, color.b, 0.95f), ghost ? 1f : 2f);
+        roomLabelStyle ??= new GUIStyle(EditorStyles.miniBoldLabel)
+        {
+            alignment = TextAnchor.UpperLeft, clipping = TextClipping.Overflow, wordWrap = false,
+            padding = new RectOffset(3, 0, 1, 0),
+        };
+        roomLabelStyle.normal.textColor = Color.Lerp(color, Color.white, 0.6f);
+        GUI.Label(r, room.Name, roomLabelStyle);
+    }
+
+    static Vector2Int MouseCell(FloorLayout layout, Vector2 origin, float size)
+    {
+        var m = Event.current.mousePosition;
+        return new Vector2Int(Mathf.FloorToInt((m.x - origin.x) / size),
+            layout.height - 1 - Mathf.FloorToInt((m.y - origin.y) / size));
     }
 
     static Rect SpawnRect(SpawnSpec s, System.Func<int, int, Rect> cellRect)
@@ -171,7 +226,7 @@ public class FloorLayoutPainter
         e.Use();
 
         // Point tools act on click only; area tools also on drag.
-        bool pointTool = Brush is LayoutBrush.Select or LayoutBrush.Entrance or LayoutBrush.Exit
+        bool pointTool = Brush is LayoutBrush.Select or LayoutBrush.Room or LayoutBrush.Entrance or LayoutBrush.Exit
             or LayoutBrush.Door or LayoutBrush.Elevator or LayoutBrush.Window or LayoutBrush.Vent;
         if (pointTool && e.type == EventType.MouseDrag) return false;
 
@@ -245,6 +300,15 @@ public class FloorLayoutPainter
                 SelectedSpawn = layout.spawns.Count - 1;
                 return true;
             }
+            case LayoutBrush.Room:
+            {
+                if (StampMode || RoomStamp == null || !RoomStamp.IsValid) return false;
+                var room = new PlacedRoom { stamp = RoomStamp, origin = cell, mirrored = RoomMirrored, upsideDown = RoomUpsideDown };
+                var rect = room.Rect;
+                if (rect.xMin < 1 || rect.yMin < 1 || rect.xMax > layout.width - 1 || rect.yMax > layout.height - 1) return false;
+                Begin();
+                return layout.AddRoom(room);
+            }
             case LayoutBrush.Erase:
             {
                 int spawn = layout.SpawnAt(cell);
@@ -309,6 +373,7 @@ public class FloorLayoutPainter
         (LayoutBrush.Elevator, "Elev", "2-wide spawn in an outer wall"),
         (LayoutBrush.Window, "Window", "Spawn in an outer wall"),
         (LayoutBrush.Vent, "Vent", "Spawn inside the room"),
+        (LayoutBrush.Room, "Room", "Place a room stamp (click = bottom-left corner). Pick the stamp in the side panel"),
         (LayoutBrush.Erase, "Erase", "Back to floor / remove spawn"),
     };
 

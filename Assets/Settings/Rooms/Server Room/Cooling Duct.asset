@@ -15,6 +15,7 @@ MonoBehaviour:
   weight: 0.7
   anchor: 0
   canMirror: 1
+  editorColor: {r: 0.75, g: 0.5, b: 1, a: 1}
   shape:
     width: 4
     height: 2
@@ -32,3 +33,4 @@ MonoBehaviour:
       pattern: 
       partnerIndex: -1
       startDelay: -1
+    rooms: []

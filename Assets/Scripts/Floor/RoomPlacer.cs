@@ -50,18 +50,19 @@ public static class RoomPlacer
 
         for (int attempt = 0; attempt < TriesPerStamp; attempt++)
         {
-            var placement = new Placement
+            var placement = new PlacedRoom
             {
-                Stamp = stamp,
-                X = FloorGenerator.Range(rng, firstColumn, maxX),
-                Mirrored = stamp.canMirror && rng.NextDouble() < 0.5,
+                stamp = stamp,
+                mirrored = stamp.canMirror && rng.NextDouble() < 0.5,
             };
+            int x = FloorGenerator.Range(rng, firstColumn, maxX), y;
             if (stamp.anchor == RoomAnchor.AgainstWall)
             {
-                placement.UpsideDown = rng.NextDouble() < 0.5;
-                placement.Y = placement.UpsideDown ? maxY : 1;
+                placement.upsideDown = rng.NextDouble() < 0.5;
+                y = placement.upsideDown ? maxY : 1;
             }
-            else placement.Y = FloorGenerator.Range(rng, 1, maxY);
+            else y = FloorGenerator.Range(rng, 1, maxY);
+            placement.origin = new Vector2Int(x, y);
 
             if (!Fits(grid, placement, reserved, occupied, roomCells)) continue;
             Stamp(grid, placement, reserved, occupied, roomCells);
@@ -70,30 +71,14 @@ public static class RoomPlacer
         return false;
     }
 
-    /// <summary>One candidate spot for a stamp: bottom-left cell on the floor and its flips.</summary>
-    struct Placement
+    static bool Fits(FloorGrid grid, PlacedRoom placement, bool[] reserved, bool[] occupied, bool[] roomCells)
     {
-        public RoomStamp Stamp;
-        public int X, Y;
-        /// <summary>Flipped left-right.</summary>
-        public bool Mirrored;
-        /// <summary>Flipped top-bottom (an AgainstWall stamp placed at the top wall).</summary>
-        public bool UpsideDown;
-
-        /// <summary>Floor cell for stamp cell (sx, sy).</summary>
-        public Vector2Int ToFloor(int sx, int sy) => new(
-            X + (Mirrored ? Stamp.Width - 1 - sx : sx),
-            Y + (UpsideDown ? Stamp.Height - 1 - sy : sy));
-    }
-
-    static bool Fits(FloorGrid grid, Placement placement, bool[] reserved, bool[] occupied, bool[] roomCells)
-    {
-        var shape = placement.Stamp.shape;
+        var shape = placement.stamp.shape;
         int w = grid.Width;
 
         // Corridor: the room plus a 1-cell ring around it must not touch another room.
-        for (int y = placement.Y - 1; y <= placement.Y + shape.height; y++)
-            for (int x = placement.X - 1; x <= placement.X + shape.width; x++)
+        for (int y = placement.origin.y - 1; y <= placement.origin.y + shape.height; y++)
+            for (int x = placement.origin.x - 1; x <= placement.origin.x + shape.width; x++)
                 if (grid.InGrid(x, y) && roomCells[y * w + x]) return false;
 
         // Solid cells (wall, glass, desk, vent) need a free interior cell.
@@ -109,10 +94,11 @@ public static class RoomPlacer
         return true;
     }
 
-    static void Stamp(FloorGrid grid, Placement placement, bool[] reserved, bool[] occupied, bool[] roomCells)
+    static void Stamp(FloorGrid grid, PlacedRoom placement, bool[] reserved, bool[] occupied, bool[] roomCells)
     {
-        var shape = placement.Stamp.shape;
+        var shape = placement.stamp.shape;
         int w = grid.Width;
+        grid.Rooms.Add(placement);
         for (int sy = 0; sy < shape.height; sy++)
             for (int sx = 0; sx < shape.width; sx++)
             {
@@ -144,7 +130,7 @@ public static class RoomPlacer
     }
 
     /// <summary>Wall, glass, desk or vent: cells that need a free spot on the floor.</summary>
-    static bool IsSolid(FloorLayout shape, int x, int y)
+    public static bool IsSolid(FloorLayout shape, int x, int y)
     {
         if (shape.Get(x, y) != CellType.Floor) return true;
         var cell = new Vector2Int(x, y);

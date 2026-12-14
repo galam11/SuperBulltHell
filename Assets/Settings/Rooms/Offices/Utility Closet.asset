@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Utility Closet
   m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
   weight: 0.6
-  anchor: 0
+  anchor: 1
   canMirror: 1
+  editorColor: {r: 1, g: 0.4, b: 0.45, a: 1}
   shape:
     width: 4
     height: 3
@@ -32,3 +33,4 @@ MonoBehaviour:
       pattern: 
       partnerIndex: -1
       startDelay: -1
+    rooms: []

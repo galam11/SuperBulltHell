@@ -15,6 +15,7 @@ MonoBehaviour:
   weight: 1.2
   anchor: 0
   canMirror: 0
+  editorColor: {r: 0.5, g: 0.95, b: 0.45, a: 1}
   shape:
     width: 3
     height: 2
@@ -29,3 +30,4 @@ MonoBehaviour:
     entrance: {x: -1, y: -1}
     exit: {x: -1, y: -1}
     spawns: []
+    rooms: []
