@@ -11,9 +11,10 @@ public enum CellType : byte
     Glass,
 }
 
+/// <summary>What a spawn point looks like and where it may sit (doors, elevators, windows in walls; vents inside).</summary>
 public enum SpawnKind { Door, Elevator, Window, Vent }
 
-/// <summary>A place zombies pour out of. Wall spawns sit in the top/bottom wall, vents sit inside the room.</summary>
+/// <summary>A place zombies pour out of. Wall spawns sit in an outer wall (top, bottom or side), vents sit inside the room.</summary>
 public class SpawnPoint
 {
     public SpawnKind Kind;

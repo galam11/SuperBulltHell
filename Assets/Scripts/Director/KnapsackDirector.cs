@@ -17,6 +17,7 @@ public class DirectorPick
     public float StartDelay = -1f;
 }
 
+/// <summary>What the director chose for one floor: every pick, the budget it spent and the zone densities.</summary>
 public class DirectorResult
 {
     public int Budget;

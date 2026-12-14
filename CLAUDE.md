@@ -27,11 +27,12 @@ _Last updated: 2026-12-14 (Gal + Claude)._
 
 Branch `main` has a playable **endless-descent demo** of the core loop.
 Branch `feat/tower-builder` adds the **Tower Builder** (designed tower, locked/hand-edited floors); not merged yet.
+Branch `feat/env-prefabs` (on top of it) builds every floor object from **prefabs**; not merged yet.
 
 Done:
 - Player movement on real time; time system with effectors (see Architecture).
 - Floor generation: 28x16 grid, 3 zones, entrance/stairwell, interior walls, glass, desks, spawn points
-  (door / elevator / window in top+bottom walls, optional vent per zone).
+  (door / elevator / window in top+bottom walls, optional side walls per template, optional vent per zone).
 - 6 horde patterns: Line, Fan, Wall with gap, Spiral, Burst, Crossfire. Zombies are pooled `Bullet`s,
   **same size as the player**, spaced so they never overlap (plus a separation pass).
 - Knapsack director (budget + density, variety via decaying value of repeated copies) and BFS validator
@@ -42,8 +43,13 @@ Done:
 - Shooting: mouse aim + click (gamepad right stick + trigger), 6 shots per floor, each pierces 3 zombies.
 - HUD, banners, debug panel; Tab debug overlay; Scene-view gizmos; edit-mode floor preview.
 - Code split into single-purpose components with settings as ScriptableObjects (see Architecture).
-- **Tower Builder** (`feat/tower-builder`): menu **SuperBulltHell > Tower Builder**. Structure tab = sections
-  (template `FloorSettings` + any floor count); Floors tab = every floor, Random (preview + seed) or Locked
+- **Prefabs for everything** (`feat/env-prefabs`): tiles, walls, glass, entrance, stairwell, outside band, desks,
+  spawn markers, splats, debris, survivors, debug marks and horde emitters are prefabs listed in
+  `EnvironmentPrefabs`; code only places them. Edit their look in `Assets/Prefabs/`.
+- **Cleanup**: removed the first prototype (SampleScene, `BulletEmitter`, `EnemySpawner`, `Prefabs/Enemies`,
+  `Prefabs/Bullet.prefab`) and the unused URP scene template. Every remaining script and asset is in use.
+- **Tower Builder** (`feat/tower-builder`): menu **SuperBulltHell > Tower Builder**. Structure side panel (toggle in the toolbar) = sections
+  (template `FloorSettings` + any floor count); floor list + selected floor = every floor, Random (preview + seed) or Locked
   (baked, then edited in a grid: cells, desks, in/out, spawns + pattern/partner/delay per spawn), regenerate,
   unlock, copy/paste, Play from here. Last floor -> ESCAPED -> new run. `Assets/Settings/Game/Tower.asset`
   (Offices x4, Survivors x1 safe, Deep offices x6, floor 11 locked as a test room) is wired into Game.unity.
@@ -55,6 +61,8 @@ Not verified yet:
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
 - The shot time-pulse (`TimePulseEffector`) compiles and is wired but was not play-tested with a real click.
   Test: Play, stand still, click -> HUD shows `TIME xN (Shot)` and time jumps then fades.
+- Survivor prefab on a safe floor (`SurvivorGroup`) after the prefab change: not seen in Play yet.
+  Floor, desks, debris, splats, spawn markers and the debug overlay were play-tested.
 
 ## Next steps (backlog)
 
@@ -72,11 +80,16 @@ Agreed / likely next:
 
 3. Tower Builder follow-ups: resize a locked floor; preview a template from its own inspector; boss floor
    flag/hook on a locked floor; pattern timing per spawn once `PatternDefinition` exists.
+4. Real art: replace the placeholder shapes inside the prefabs (`Assets/Prefabs/Environment`, `SpawnPoints`,
+   `Decals`). The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
+5. Small debt: `KnapsackDirector.cs` holds three classes (`DirectorPick`, `DirectorResult`, `KnapsackDirector`)
+   against the one-class-per-file rule; split when touching it next.
 
 Later (from the design doc):
 - More realistic office layouts (e.g. desks only in proper blocks/rows, rooms).
 - Floor themes: offices (dense walls), cafeteria (fans, bursts), server room (fast streams, narrow aisles),
-  gym (spirals, open), parking garage (crossfire). `FloorSettings`/pattern weights per theme.
+  gym (spirals, open), parking garage (crossfire). `FloorSettings`/pattern weights per theme, and an
+  `EnvironmentPrefabs` field on the template so each theme gets its own tiles/walls/desks.
 - Safe-floor survivors offering a choice of upgrades (e.g. slower time when still, more ammo, more HP).
 - Permanent meta-progression from rescued survivors / intel between runs.
 - Boss floor: the super zombie with shifting bullet-hell patterns.
@@ -92,7 +105,11 @@ Later (from the design doc):
 - **Health**: 3 HP per run; safe floors restore HP; death restarts from the roof.
 - **Ammo**: 6 per floor, pierce 3 -- likely to change, keep it in `PlayerSettings`.
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
-- **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`), swappable through `ArtSettings`.
+- **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
+  (`Assets/Prefabs/`): swap sprites / add textures there. `ArtSettings` only seeds prefabs the editor creates.
+- **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
+  `AddComponent` + sprite setup). Code only `Instantiate`s prefabs and positions/scales/tints them. Empty grouping
+  parents (`Layout`, `Decals`, ...) are the only code-made objects; `BulletPool` keeps a last-resort fallback.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -139,6 +156,8 @@ Structure:
   previewed in the Editor and tested.
 - **Data in ScriptableObjects, not in code.** No magic numbers in gameplay code: tunables go in a
   `Settings` asset (or a `[SerializeField]` with `[Tooltip]` for component-local tuning).
+- **Visuals are prefabs**, never built in code (see Design decisions). A new kind of object = a new prefab
+  + a slot in a settings asset (e.g. `EnvironmentPrefabs`).
 - **References are wired in the scene/prefab** (`[SerializeField] private` fields), not found at runtime
   (`Find`, `FindObjectOfType` only as a last-resort fallback). Keep statics to the documented few.
 
@@ -162,6 +181,7 @@ Style:
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
    (Player, Zombie, PlayerShot from the settings). Settings assets are created only if missing.
+   **SuperBulltHell > Create Missing Environment Prefabs** recreates only deleted environment prefabs.
 5. Design the tower: **SuperBulltHell > Tower Builder** (or double-click `Tower.asset`). "Use in scene" assigns
    it to the open scene's LevelGenerator; "Play from here" starts Play on the selected floor.
 
@@ -169,7 +189,8 @@ Style:
 
 - Git: one branch per feature (`feat/<name>`), merged with `--no-ff`. History so far:
   `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`, `shooting`,
-  `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`.
+  `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
+  `feat/tower-builder` (+ `feat/remove-prototype` merged in) -> `feat/env-prefabs` (on top), both waiting for `main`.
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
@@ -192,11 +213,16 @@ Style:
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
 
 ### Game systems (one job per component; systems talk through events)
-- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `ArtSettings` (sprites + palette). Tune here, not in code.
-- **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors), `Zombie` (pooled Bullet + Zombie), `PlayerShot`. Menu SuperBulltHell > Rebuild Prefabs regenerates them from settings.
+- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `ArtSettings` (sprites + character colors used when creating prefabs), `EnvironmentPrefabs` (every floor prefab; one asset per future theme). Tune here, not in code.
+- **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors), `Zombie` (pooled Bullet + Zombie), `PlayerShot`, `HordeEmitter`. Menu SuperBulltHell > Rebuild Prefabs regenerates Player/Zombie/PlayerShot from settings.
+- **Environment prefabs** (`Assets/Prefabs/Environment/`: Tile, Tile Alt, Wall, Glass, Entrance, Stairwell, Outside, Desk;
+  `SpawnPoints/`: Door, Elevator, Window, Vent (`SpawnMarker`: drawn in the top wall, `cells` wide, rotated/stretched in code,
+  pulses when active); `Decals/`: Splat, Debris, Survivor; `Debug/`: Debug Cell, Debug Dot). Listed in `EnvironmentPrefabs`.
+  Menu SuperBulltHell > Create Missing Environment Prefabs (`EnvironmentPrefabBuilder`) only creates missing ones,
+  never overwrites an edited prefab. `Desk` has its own collision `size`, separate from its art.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (layout) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
-- **LevelGenerator**: runs the pipeline, sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
-- **HordeManager**: spawns/clears `HordeEmitter`s for a generated floor; depth speed + linger fire-rate multipliers.
+- **LevelGenerator**: runs the pipeline, sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
+- **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
 - **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `LockedFloor` by number), `FloorLayout` (a whole
@@ -204,7 +230,7 @@ Style:
   (locked -> `FloorPipeline.FromLayout`; section template -> `FloorPipeline.Generate`; no tower -> fallback).
   `LevelGenerator.tower` selects it. `RunManager.Won` after the last floor; `DevStartFloor` carries the
   window's start floor into Play. `SpawnPoint.Create` derives mouth/inward from a `WallSide` (top/bottom/left/right/inside).
-- **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (tabs, lock/regenerate/play),
+- **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (Structure side panel, floor list, lock/regenerate/play),
   `FloorLayoutPainter` (draws + paints a layout, brushes), `TowerAssetEditor` (Open button, double-click),
   `FloorSettingsEditor` (allowed-pattern toggles).
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.

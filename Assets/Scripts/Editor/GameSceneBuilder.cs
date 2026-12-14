@@ -6,7 +6,8 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// Editor setup for the game. Creates (only if missing) the settings assets and prefabs, then builds
+/// Editor setup for the game. Creates (only if missing) the settings assets, the character prefabs and
+/// (through <see cref="EnvironmentPrefabBuilder"/>) the environment prefabs, then builds
 /// Assets/Scenes/Game.unity with every system as a visible, wired-up scene object:
 ///   Main Camera (CameraRig), Global Light 2D, Player (prefab), Systems (TimeManager, pool, separation),
 ///   Level (LevelGenerator + floor views), Horde (HordeManager), Run (RunManager, PlayerSpawner, dev tools), UI.
@@ -30,6 +31,7 @@ public static class GameSceneBuilder
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var s = LoadOrCreateSettings();
         var prefabs = LoadOrCreatePrefabs(s, rebuild: false);
+        var env = EnvironmentPrefabBuilder.LoadOrCreate(s.art, s.horde);
 
         // Camera and light.
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -37,7 +39,8 @@ public static class GameSceneBuilder
         cam.orthographic = true;
         cam.orthographicSize = 9.4f;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = s.art.outside;
+        var outsideArt = env.outside != null ? env.outside.GetComponentInChildren<SpriteRenderer>() : null;
+        cam.backgroundColor = outsideArt != null ? outsideArt.color : Color.black;
         camGo.transform.position = new Vector3(14f, 8.7f, -10f);
         var cameraRig = camGo.AddComponent<CameraRig>();
 
@@ -62,10 +65,10 @@ public static class GameSceneBuilder
         Set(level, "floorSettings", s.floor);
         Set(level, "runSettings", s.run);
         Set(level, "directorSettings", s.director);
-        Wire(Child(levelGo, "Floor View").AddComponent<FloorView>(), level, s.art);
-        Wire(Child(levelGo, "Spawn Markers").AddComponent<SpawnMarkers>(), level, s.art);
-        Wire(Child(levelGo, "Decals").AddComponent<DecalLayer>(), level, s.art);
-        Wire(Child(levelGo, "Debug Overlay").AddComponent<FloorDebugOverlay>(), level, s.art);
+        Wire(Child(levelGo, "Floor View").AddComponent<FloorView>(), level, env);
+        Wire(Child(levelGo, "Spawn Markers").AddComponent<SpawnMarkers>(), level, env);
+        Wire(Child(levelGo, "Decals").AddComponent<DecalLayer>(), level, env);
+        Wire(Child(levelGo, "Debug Overlay").AddComponent<FloorDebugOverlay>(), level, env);
         var preview = Child(levelGo, "Floor Preview (edit mode)").AddComponent<FloorPreview>();
         Set(preview, "floorSettings", s.floor);
         Set(preview, "runSettings", s.run);
@@ -76,6 +79,7 @@ public static class GameSceneBuilder
         Set(horde, "hordeSettings", s.horde);
         Set(horde, "runSettings", s.run);
         Set(horde, "zombiePrefab", prefabs.zombie.GetComponent<Bullet>());
+        Set(horde, "emitterPrefab", prefabs.emitter.GetComponent<HordeEmitter>());
 
         // Run: the loop, the player spawner and dev tools.
         var runGo = new GameObject("Run");
@@ -92,7 +96,6 @@ public static class GameSceneBuilder
         Set(run, "shooter", shooter);
         var survivors = Child(levelGo, "Survivors").AddComponent<SurvivorGroup>();
         Set(survivors, "run", run);
-        Set(survivors, "horde", s.horde);
         var autopilot = runGo.AddComponent<PathAutopilot>();
         Set(autopilot, "level", level);
         Set(autopilot, "player", playerGo.transform);
@@ -199,6 +202,7 @@ public static class GameSceneBuilder
         public GameObject player;
         public GameObject zombie;
         public GameObject shot;
+        public GameObject emitter;
     }
 
     static PrefabSet LoadOrCreatePrefabs(SettingsSet s, bool rebuild)
@@ -207,6 +211,7 @@ public static class GameSceneBuilder
         var set = new PrefabSet();
         set.zombie = LoadOrBuild("Zombie", rebuild, () => BuildZombie(s));
         set.shot = LoadOrBuild("PlayerShot", rebuild, () => BuildShot(s));
+        set.emitter = LoadOrBuild("HordeEmitter", false, () => new GameObject("HordeEmitter", typeof(HordeEmitter)));
         set.player = LoadOrBuild("Player", rebuild, () => BuildPlayer(s, set.shot.GetComponent<PlayerShot>()));
         return set;
     }
@@ -271,16 +276,8 @@ public static class GameSceneBuilder
         return go;
     }
 
-    /// <summary>Add a sprite renderer to <paramref name="owner"/>, scaling the owner to the given world size.</summary>
-    static SpriteRenderer AddSprite(GameObject owner, Sprite sprite, Vector2 size, Color color, int order)
-    {
-        var sr = owner.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.color = color;
-        sr.sortingOrder = order;
-        SpriteFactory.SetSize(sr, size);
-        return sr;
-    }
+    static SpriteRenderer AddSprite(GameObject owner, Sprite sprite, Vector2 size, Color color, int order) =>
+        EnvironmentPrefabBuilder.AddSprite(owner, sprite, size, color, order);
 
     // ---------- Helpers ----------
 
@@ -291,10 +288,10 @@ public static class GameSceneBuilder
         return go;
     }
 
-    static void Wire(Component view, LevelGenerator level, ArtSettings art)
+    static void Wire(Component view, LevelGenerator level, EnvironmentPrefabs prefabs)
     {
         Set(view, "level", level);
-        Set(view, "art", art);
+        Set(view, "prefabs", prefabs);
     }
 
     static void Set(Object target, string property, Object value)

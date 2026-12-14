@@ -1,13 +1,13 @@
 using UnityEngine;
 
 /// <summary>
-/// In-game debug overlay (Game view): zones, unsafe cells near spawn mouths, starting desk cells
+/// In-game debug overlay (Game view), built from the debug prefabs: zones, unsafe cells near spawn mouths, starting desk cells
 /// and the BFS safe path. Shown while <see cref="DebugView.Visible"/> is on.
 /// </summary>
 public class FloorDebugOverlay : MonoBehaviour
 {
     [SerializeField] LevelGenerator level;
-    [SerializeField] ArtSettings art;
+    [SerializeField] EnvironmentPrefabs prefabs;
 
     Transform root;
 
@@ -39,27 +39,33 @@ public class FloorDebugOverlay : MonoBehaviour
         foreach (var zone in grid.Zones)
         {
             float width = zone.MaxX - zone.MinX + 1;
-            SpriteFactory.Make($"Zone {zone.Index}", art.square, root,
-                new Vector2(zone.MinX + width * 0.5f, grid.Height * 0.5f), new Vector2(width, grid.Height - 2f),
-                zoneColors[zone.Index % 2], SortingOrders.Debug);
+            Cell(new Vector2(zone.MinX + width * 0.5f, grid.Height * 0.5f), new Vector2(width, grid.Height - 2f),
+                zoneColors[zone.Index % 2]);
         }
 
         if (floor.Danger != null)
             for (int y = 0; y < grid.Height; y++)
                 for (int x = 0; x < grid.Width; x++)
                     if (floor.Danger[y * grid.Width + x])
-                        SpriteFactory.Make("Danger", art.square, root, FloorGrid.Center(new Vector2Int(x, y)),
-                            new Vector2(0.96f, 0.96f), new Color(1f, 0.15f, 0.1f, 0.22f), SortingOrders.Debug);
+                        Cell(FloorGrid.Center(new Vector2Int(x, y)), new Vector2(0.96f, 0.96f), new Color(1f, 0.15f, 0.1f, 0.22f));
 
         foreach (var cell in grid.DeskCells)
-            SpriteFactory.Make("Desk Cell", art.square, root, FloorGrid.Center(cell),
-                new Vector2(0.96f, 0.96f), new Color(0f, 0f, 0f, 0.25f), SortingOrders.Debug);
+            Cell(FloorGrid.Center(cell), new Vector2(0.96f, 0.96f), new Color(0f, 0f, 0f, 0.25f));
 
         if (floor.Path != null)
             foreach (var cell in floor.Path)
-                SpriteFactory.Make("Path", art.circle, root, FloorGrid.Center(cell), new Vector2(0.3f, 0.3f),
-                    new Color(0.3f, 1f, 0.4f, 0.85f), SortingOrders.Debug + 1);
+                if (prefabs.debugDot != null)
+                    Instantiate(prefabs.debugDot, FloorGrid.Center(cell), Quaternion.identity, root);
 
         root.gameObject.SetActive(DebugView.Visible);
+    }
+
+    /// <summary>A tinted debug square stretched over <paramref name="size"/> world units.</summary>
+    void Cell(Vector2 center, Vector2 size, Color color)
+    {
+        if (prefabs.debugCell == null) return;
+        var cell = Instantiate(prefabs.debugCell, center, Quaternion.identity, root);
+        cell.transform.localScale = Vector3.Scale(cell.transform.localScale, new Vector3(size.x, size.y, 1f));
+        cell.color = color;
     }
 }

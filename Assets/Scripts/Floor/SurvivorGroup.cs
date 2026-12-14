@@ -1,11 +1,10 @@
 using UnityEngine;
 
-/// <summary>On safe floors, shows a barricaded group of survivors waiting next to the stairwell.</summary>
+/// <summary>On safe floors, places the survivor prefab as a group waiting next to the stairwell.</summary>
 public class SurvivorGroup : MonoBehaviour
 {
     [Tooltip("Survivors are placed after the floor starts, once its decals were cleared.")]
     [SerializeField] RunManager run;
-    [SerializeField] HordeSettings horde;
     [SerializeField, Min(1)] int count = 5;
 
     void OnEnable()
@@ -30,7 +29,7 @@ public class SurvivorGroup : MonoBehaviour
         {
             float y = Mathf.Clamp(exit.y + (i - count / 2) * 0.8f, 1.6f, grid.Height - 1.6f);
             float x = exit.x - 1.6f - (i % 2) * 0.6f;
-            decals.Add(new Vector2(x, y), decals.Art.capsule, horde.bodySize, decals.Art.survivor, SortingOrders.Zombie);
+            decals.Add(decals.Prefabs.survivor, new Vector2(x, y));
         }
     }
 }

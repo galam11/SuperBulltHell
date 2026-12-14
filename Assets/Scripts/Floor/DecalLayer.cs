@@ -1,21 +1,33 @@
 using UnityEngine;
 
 /// <summary>
-/// Flat decorations on the floor: zombie splats, desk debris, survivors. Cleared on every new floor.
-/// Gameplay code reaches it through <see cref="Instance"/> so it does not need scene references.
+/// Flat decorations on the floor, placed from <see cref="EnvironmentPrefabs"/>: zombie splats, desk debris,
+/// survivors. Cleared on every new floor. Gameplay code reaches it through <see cref="Instance"/>.
 /// </summary>
 public class DecalLayer : MonoBehaviour
 {
     public static DecalLayer Instance { get; private set; }
 
     [SerializeField] LevelGenerator level;
-    [SerializeField] ArtSettings art;
+    [SerializeField] EnvironmentPrefabs prefabs;
     [Tooltip("Oldest decals are removed past this count.")]
     [SerializeField, Min(10)] int maxDecals = 400;
 
+    [Header("Splats")]
+    [Tooltip("Random size multiplier applied to the splat prefab.")]
+    [SerializeField] Vector2 splatScale = new(0.85f, 1.2f);
+
+    [Header("Debris")]
+    [SerializeField, Min(0)] int debrisPieces = 5;
+    [SerializeField, Min(0f)] float debrisSpread = 0.4f;
+    [Tooltip("Random size multiplier applied to each debris piece.")]
+    [SerializeField] Vector2 debrisScale = new(0.6f, 1.4f);
+    [Tooltip("Debris takes the desk color times a random value in this range.")]
+    [SerializeField] Vector2 debrisShade = new(0.45f, 0.7f);
+
     Transform root;
 
-    public ArtSettings Art => art;
+    public EnvironmentPrefabs Prefabs => prefabs;
 
     void Awake() => Instance = this;
 
@@ -43,27 +55,34 @@ public class DecalLayer : MonoBehaviour
         root.SetParent(transform, false);
     }
 
-    public SpriteRenderer Add(Vector2 position, Sprite sprite, Vector2 size, Color color, int order = SortingOrders.Decal)
+    /// <summary>Place a decal prefab; the oldest decal goes once the cap is reached.</summary>
+    public T Add<T>(T prefab, Vector2 position) where T : Object
     {
+        if (prefab == null) return null;
         if (root == null) Clear();
         if (root.childCount >= maxDecals) Destroy(root.GetChild(0).gameObject);
-        return SpriteFactory.Make("Decal", sprite, root, position, size, color, order);
+        return Instantiate(prefab, position, Quaternion.identity, root);
     }
 
     public void AddSplat(Vector2 position)
     {
-        var splat = Add(position, art.circle, Vector2.one * Random.Range(0.35f, 0.5f), art.splat);
-        splat.transform.localScale = Vector3.Scale(splat.transform.localScale, new Vector3(1f, 0.7f, 1f));
+        var splat = Add(prefabs.splat, position);
+        if (splat != null) splat.transform.localScale *= Random.Range(splatScale.x, splatScale.y);
     }
 
     public void AddDebris(Vector2 center, Color color)
     {
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < debrisPieces; i++)
         {
-            float s = Random.Range(0.12f, 0.28f);
-            var piece = Add(center + Random.insideUnitCircle * 0.4f, art.square, new Vector2(s, s * Random.Range(0.4f, 1f)),
-                color * Random.Range(0.45f, 0.7f));
-            piece.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+            var piece = Add(prefabs.debris, center + Random.insideUnitCircle * debrisSpread);
+            if (piece == null) return;
+            var t = piece.transform;
+            t.localScale = Vector3.Scale(t.localScale,
+                new Vector3(Random.Range(debrisScale.x, debrisScale.y), Random.Range(debrisScale.x, debrisScale.y), 1f));
+            t.rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+            var shade = color * Random.Range(debrisShade.x, debrisShade.y);
+            shade.a = color.a;
+            piece.color = shade;
         }
     }
 }
