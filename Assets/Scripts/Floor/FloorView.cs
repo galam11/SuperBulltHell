@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Builds the static layout of the current floor from <see cref="EnvironmentPrefabs"/>: tiles, walls,
@@ -10,7 +11,8 @@ public class FloorView : MonoBehaviour
     [SerializeField] LevelGenerator level;
     [SerializeField] EnvironmentPrefabs prefabs;
     [Tooltip("How far the outside band reaches past the floor, in world units.")]
-    [SerializeField, Min(1f)] float outsideBand = 40f;
+    [FormerlySerializedAs("outsideBand")]
+    [SerializeField, Min(1f)] float outsideBandWidth = 40f;
 
     Transform root;
 
@@ -65,7 +67,7 @@ public class FloorView : MonoBehaviour
         Place(prefabs.entrance, root, grid.Entrance);
         Place(prefabs.stairwell, root, grid.Exit);
 
-        var settings = floor.Template != null ? floor.Template : level.FloorSettings;
+        var settings = floor.Template != null ? floor.Template : level.FallbackFloorSettings;
         if (prefabs.desk != null)
             foreach (var cell in grid.DeskCells)
             {
@@ -77,7 +79,7 @@ public class FloorView : MonoBehaviour
     void BuildOutside(FloorGrid grid)
     {
         if (prefabs.outside == null) return;
-        float band = outsideBand, w = grid.Width, h = grid.Height;
+        float band = outsideBandWidth, w = grid.Width, h = grid.Height;
         Band(new Vector2(-band * 0.5f, h * 0.5f), new Vector2(band, h + band * 2f));
         Band(new Vector2(w + band * 0.5f, h * 0.5f), new Vector2(band, h + band * 2f));
         Band(new Vector2(w * 0.5f, h + band * 0.5f), new Vector2(w, band));

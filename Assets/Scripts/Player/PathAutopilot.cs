@@ -33,7 +33,7 @@ public class PathAutopilot : MonoBehaviour
     void Update()
     {
         if (!Active || player == null || Time.timeScale <= 0f) return;
-        var path = level != null ? level.Current?.Path : null;
+        var path = level != null ? level.Current?.SafePath : null;
         if (path == null || index >= path.Count) return;
 
         Vector2 p = player.position;

@@ -43,17 +43,17 @@ public class FloorDebugOverlay : MonoBehaviour
                 zoneColors[zone.Index % 2]);
         }
 
-        if (floor.Danger != null)
+        if (floor.DangerCells != null)
             for (int y = 0; y < grid.Height; y++)
                 for (int x = 0; x < grid.Width; x++)
-                    if (floor.Danger[y * grid.Width + x])
+                    if (floor.DangerCells[y * grid.Width + x])
                         Cell(FloorGrid.Center(new Vector2Int(x, y)), new Vector2(0.96f, 0.96f), new Color(1f, 0.15f, 0.1f, 0.22f));
 
         foreach (var cell in grid.DeskCells)
             Cell(FloorGrid.Center(cell), new Vector2(0.96f, 0.96f), new Color(0f, 0f, 0f, 0.25f));
 
-        if (floor.Path != null)
-            foreach (var cell in floor.Path)
+        if (floor.SafePath != null)
+            foreach (var cell in floor.SafePath)
                 if (prefabs.debugDot != null)
                     Instantiate(prefabs.debugDot, FloorGrid.Center(cell), Quaternion.identity, root);
 

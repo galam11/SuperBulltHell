@@ -18,10 +18,10 @@ public class HudView : MonoBehaviour
         float width = GuiStyles.Begin();
 
         sb.Clear();
-        if (run.Floor == 1) sb.Append("ROOF");
+        if (run.FloorNumber == 1) sb.Append("ROOF");
         else
         {
-            sb.Append("FLOOR ").Append(run.Floor);
+            sb.Append("FLOOR ").Append(run.FloorNumber);
             if (run.TotalFloors > 0) sb.Append('/').Append(run.TotalFloors);
             if (run.Current.IsSafe) sb.Append(" (SAFE)");
         }

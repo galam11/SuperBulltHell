@@ -5,8 +5,8 @@ using UnityEngine;
 /// (SuperBulltHell > Build Game Scene / Rebuild Prefabs). The game itself only uses the prefabs:
 /// change their look in the prefabs, not here.
 /// </summary>
-[CreateAssetMenu(menuName = "SuperBulltHell/Settings/Art", fileName = "ArtSettings")]
-public class ArtSettings : ScriptableObject
+[CreateAssetMenu(menuName = "SuperBulltHell/Settings/Prefab Defaults", fileName = "PrefabDefaults")]
+public class PrefabDefaults : ScriptableObject
 {
     [Header("Sprites")]
     public Sprite square;

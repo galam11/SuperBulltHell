@@ -45,6 +45,8 @@ Done:
 - **Prefabs for everything** (`feat/env-prefabs`): tiles, walls, glass, entrance, stairwell, outside band, desks,
   spawn markers, splats, debris, survivors, debug marks and horde emitters are prefabs listed in
   `EnvironmentPrefabs`; code only places them. Edit their look in `Assets/Prefabs/`.
+- **Naming pass**: unclear names renamed (settings fields, `GeneratedFloor`, `ArtSettings` -> `PrefabDefaults`,
+  `LevelGenerator.fallbackFloorSettings`, ...); old serialized names kept via `FormerlySerializedAs`.
 - **Cleanup**: removed the first prototype (SampleScene, `BulletEmitter`, `EnemySpawner`, `Prefabs/Enemies`,
   `Prefabs/Bullet.prefab`) and the unused URP scene template. Every remaining script and asset is in use.
 - **Tower Builder** (`feat/tower-builder`): menu **SuperBulltHell > Tower Builder**. Structure side panel (toggle in the toolbar) = sections
@@ -105,7 +107,7 @@ Later (from the design doc):
 - **Ammo**: 6 per floor, pierce 3 -- likely to change, keep it in `PlayerSettings`.
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
-  (`Assets/Prefabs/`): swap sprites / add textures there. `ArtSettings` only seeds prefabs the editor creates.
+  (`Assets/Prefabs/`): swap sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.
 - **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
   `AddComponent` + sprite setup). Code only `Instantiate`s prefabs and positions/scales/tints them. Empty grouping
   parents (`Layout`, `Decals`, ...) are the only code-made objects; `BulletPool` keeps a last-resort fallback.
@@ -113,8 +115,10 @@ Later (from the design doc):
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
   is fixed entirely (layout + patterns, no director); a missing safe path is only a warning (boss arenas).
-  With a tower, safe floors come from `FloorSettings.safeFloor`; `RunSettings.safeEvery` is only for the
+  With a tower, safe floors come from `FloorSettings.safeFloor`; `RunSettings.safeFloorEvery` is only for the
   no-tower endless mode. No tower assigned = the endless demo.
+- **`LevelGenerator.fallbackFloorSettings` is kept** (renamed from `floorSettings`, under a "Fallback" header) as a
+  safety net: the endless demo without a tower, and sections with an empty template. With a full tower it is unused.
 - **Play from here** restarts on that floor after death/win for the whole Play session (testing a boss room).
 
 ## Working together (parallel work)
@@ -162,6 +166,10 @@ Structure:
 
 Style:
 - Code comments in English only. Every public class gets a `/// <summary>` saying its one job.
+- **Names say what the thing is, in the game's words**, even if longer: `fallbackFloorSettings`, `ammoPerFloor`,
+  `shotPierce`, `safeFloorEvery`, `FloorNumber`, `SafePath`. No vague `count`, `radius`, `gap`, `cfg`, `Big` when it
+  could mean several things. Renaming a serialized field: add `[FormerlySerializedAs("oldName")]` so scenes,
+  prefabs and assets keep their values (also update `FindProperty("...")` strings in editor code).
 - `PascalCase` types/methods/properties, `camelCase` fields and locals; private fields with
   `[SerializeField]` instead of public fields; expose read-only properties.
 - One class per file, file name = class name, in the feature folder (see Folders).
@@ -212,7 +220,7 @@ Style:
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
 
 ### Game systems (one job per component; systems talk through events)
-- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `ArtSettings` (sprites + character colors used when creating prefabs), `EnvironmentPrefabs` (every floor prefab; one asset per future theme). Tune here, not in code.
+- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `PrefabDefaults` (was `ArtSettings`: sprites + character colors used only when creating prefabs), `EnvironmentPrefabs` (every floor prefab; one asset per future theme). Tune here, not in code.
 - **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors), `Zombie` (pooled Bullet + Zombie), `PlayerShot`, `HordeEmitter`. Menu SuperBulltHell > Rebuild Prefabs regenerates Player/Zombie/PlayerShot from settings.
 - **Environment prefabs** (`Assets/Prefabs/Environment/`: Tile, Tile Alt, Wall, Glass, Entrance, Stairwell, Outside, Desk;
   `SpawnPoints/`: Door, Elevator, Window, Vent (`SpawnMarker`: drawn in the top wall, `cells` wide, rotated/stretched in code,
@@ -220,7 +228,7 @@ Style:
   Menu SuperBulltHell > Create Missing Environment Prefabs (`EnvironmentPrefabBuilder`) only creates missing ones,
   never overwrites an edited prefab. `Desk` has its own collision `size`, separate from its art.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (layout) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
-- **LevelGenerator**: runs the pipeline, sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
+- **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when there is no tower / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
@@ -233,7 +241,7 @@ Style:
   `FloorLayoutPainter` (draws + paints a layout, brushes), `TowerAssetEditor` (Open button, double-click),
   `FloorSettingsEditor` (allowed-pattern toggles).
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
-- **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.RateMultiplier/SpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
+- **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
 `Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.

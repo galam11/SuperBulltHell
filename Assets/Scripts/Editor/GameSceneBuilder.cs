@@ -62,7 +62,7 @@ public static class GameSceneBuilder
         // Level: generation + everything that draws a floor.
         var levelGo = new GameObject("Level");
         var level = levelGo.AddComponent<LevelGenerator>();
-        Set(level, "floorSettings", s.floor);
+        Set(level, "fallbackFloorSettings", s.floor);
         Set(level, "runSettings", s.run);
         Set(level, "directorSettings", s.director);
         Wire(Child(levelGo, "Floor View").AddComponent<FloorView>(), level, env);
@@ -70,7 +70,7 @@ public static class GameSceneBuilder
         Wire(Child(levelGo, "Decals").AddComponent<DecalLayer>(), level, env);
         Wire(Child(levelGo, "Debug Overlay").AddComponent<FloorDebugOverlay>(), level, env);
         var preview = Child(levelGo, "Floor Preview (edit mode)").AddComponent<FloorPreview>();
-        Set(preview, "floorSettings", s.floor);
+        Set(preview, "fallbackFloorSettings", s.floor);
         Set(preview, "runSettings", s.run);
         Set(preview, "directorSettings", s.director);
 
@@ -150,7 +150,7 @@ public static class GameSceneBuilder
         public DirectorSettings director;
         public HordeSettings horde;
         public PlayerSettings player;
-        public ArtSettings art;
+        public PrefabDefaults art;
     }
 
     static SettingsSet LoadOrCreateSettings()
@@ -163,7 +163,7 @@ public static class GameSceneBuilder
             director = LoadOrCreate<DirectorSettings>("DirectorSettings"),
             horde = LoadOrCreate<HordeSettings>("HordeSettings"),
             player = LoadOrCreate<PlayerSettings>("PlayerSettings"),
-            art = LoadOrCreate<ArtSettings>("ArtSettings"),
+            art = LoadOrCreate<PrefabDefaults>("PrefabDefaults"),
         };
 
         // Default to Unity's built-in shapes for any missing sprite.

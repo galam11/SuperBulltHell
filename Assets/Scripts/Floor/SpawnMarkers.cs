@@ -52,7 +52,7 @@ public class SpawnMarkers : MonoBehaviour
             ? new Vector2(point.Cell.x + 0.5f, point.Cell.y + point.Width * 0.5f)
             : new Vector2(point.Cell.x + point.Width * 0.5f, point.Cell.y + 0.5f);
         if (side) t.rotation = Quaternion.Euler(0f, 0f, 90f);
-        if (point.Width != marker.Cells)
-            t.localScale = Vector3.Scale(t.localScale, new Vector3(point.Width / (float)marker.Cells, 1f, 1f));
+        if (point.Width != marker.WidthInCells)
+            t.localScale = Vector3.Scale(t.localScale, new Vector3(point.Width / (float)marker.WidthInCells, 1f, 1f));
     }
 }

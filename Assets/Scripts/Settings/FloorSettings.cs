@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// A procedural floor template: size, zones, spawns and obstacles. The Tower Builder uses one per section;
@@ -8,7 +9,7 @@ using UnityEngine;
 public class FloorSettings : ScriptableObject
 {
     [Header("Floor kind")]
-    [Tooltip("Survivors floor: no zombies, HP restored. In a tower this replaces RunSettings.safeEvery.")]
+    [Tooltip("Survivors floor: no zombies, HP restored. In a tower this replaces RunSettings.safeFloorEvery.")]
     public bool safeFloor;
 
     [Header("Size (cells, 1 cell = 1 unit)")]
@@ -17,7 +18,8 @@ public class FloorSettings : ScriptableObject
     [Tooltip("Vertical strips the floor is split into. The director's density cap applies per zone.")]
     [Min(1)] public int zoneCount = 3;
     [Tooltip("Columns next to the entrance and exit kept free of obstacles and spawns.")]
-    [Min(2)] public int padColumns = 4;
+    [FormerlySerializedAs("padColumns")]
+    [Min(2)] public int clearColumns = 4;
 
     [Header("Spawns")]
     [Range(0f, 1f)] public float ventChance = 0.6f;
@@ -39,8 +41,10 @@ public class FloorSettings : ScriptableObject
     [Min(0)] public int deskClustersMin = 2;
     [Min(0)] public int deskClustersMax = 4;
     [Min(0)] public int interiorWallsMax = 2;
-    [Min(0)] public int glassMin = 1;
-    [Min(0)] public int glassMax = 3;
+    [FormerlySerializedAs("glassMin")]
+    [Min(0)] public int glassPanelsMin = 1;
+    [FormerlySerializedAs("glassMax")]
+    [Min(0)] public int glassPanelsMax = 3;
 
     [Header("Desks")]
     [Tooltip("Zombie hits before a desk breaks.")]

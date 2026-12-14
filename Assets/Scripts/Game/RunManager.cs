@@ -23,7 +23,7 @@ public class RunManager : MonoBehaviour
     [Tooltip("Distance from the stairwell center that counts as reaching it.")]
     [SerializeField, Min(0.05f)] float exitRadius = 0.45f;
 
-    public int Floor { get; private set; } = 1;
+    public int FloorNumber { get; private set; } = 1;
     /// <summary>Floors in the tower, 0 = endless.</summary>
     public int TotalFloors => level != null ? level.TotalFloors : 0;
     public int BestFloor { get; private set; } = 1;
@@ -66,8 +66,8 @@ public class RunManager : MonoBehaviour
 
     public void StartRun()
     {
-        Floor = startFloor;
-        BestFloor = Mathf.Max(BestFloor, Floor);
+        FloorNumber = startFloor;
+        BestFloor = Mathf.Max(BestFloor, FloorNumber);
         runSeed = UnityEngine.Random.Range(1, int.MaxValue);
         regenerations = 0;
         health.Restore();
@@ -84,8 +84,8 @@ public class RunManager : MonoBehaviour
 
     void EnterFloor(FloorStartReason reason)
     {
-        int seed = unchecked(runSeed + Floor * 7919 + regenerations * 104729);
-        var floor = level.Generate(Floor, seed);
+        int seed = unchecked(runSeed + FloorNumber * 7919 + regenerations * 104729);
+        var floor = level.Generate(FloorNumber, seed);
         horde.Spawn(floor);
         spawner.Spawn(floor.Grid);
         if (floor.IsSafe) health.Restore(); // survivors resupply you
@@ -102,8 +102,8 @@ public class RunManager : MonoBehaviour
             if (Time.unscaledTime < stateUntil) return;
             if (state == State.Descending)
             {
-                Floor++;
-                BestFloor = Mathf.Max(BestFloor, Floor);
+                FloorNumber++;
+                BestFloor = Mathf.Max(BestFloor, FloorNumber);
                 EnterFloor(FloorStartReason.Descend);
             }
             else
@@ -119,7 +119,7 @@ public class RunManager : MonoBehaviour
         if (((Vector2)spawner.Player.transform.position - exit).sqrMagnitude < exitRadius * exitRadius)
         {
             // The tower's last floor ends the run with a win; any other stairwell goes one floor down.
-            if (level.IsLastFloor(Floor)) BeginTransition(State.Won, settings.winDelay);
+            if (level.IsLastFloor(FloorNumber)) BeginTransition(State.Won, settings.winDelay);
             else BeginTransition(State.Descending, settings.descendDelay);
         }
     }
@@ -140,9 +140,9 @@ public class RunManager : MonoBehaviour
 
         switch (next)
         {
-            case State.Descending: Descending?.Invoke(Floor); break;
-            case State.Won: Won?.Invoke(Floor); break;
-            default: Downed?.Invoke(Floor); break;
+            case State.Descending: Descending?.Invoke(FloorNumber); break;
+            case State.Won: Won?.Invoke(FloorNumber); break;
+            default: Downed?.Invoke(FloorNumber); break;
         }
     }
 }

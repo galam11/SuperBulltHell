@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// The player's tiny bullet-hell hitbox. Bullets test against it with <see cref="Overlaps"/>.
@@ -9,8 +10,9 @@ public class PlayerHitbox : MonoBehaviour
 {
     public static PlayerHitbox Instance { get; private set; }
 
-    [Tooltip("Hitbox radius in world units (keep it much smaller than the sprite).")]
-    [SerializeField, Min(0f)] float radius = 0.08f;
+    [Tooltip("Hitbox hitRadius in world units (keep it much smaller than the sprite).")]
+    [FormerlySerializedAs("radius")]
+    [SerializeField, Min(0f)] float hitRadius = 0.08f;
     [Tooltip("Real-time seconds of invulnerability after a hit.")]
     [SerializeField, Min(0f)] float invulnerableTime = 1.5f;
     [Tooltip("Sprite to blink while invulnerable. Defaults to the one on this object.")]
@@ -19,7 +21,7 @@ public class PlayerHitbox : MonoBehaviour
 
     public int HitCount { get; private set; }
     public bool IsInvulnerable => Time.unscaledTime < invulnerableUntil;
-    public float Radius => radius;
+    public float Radius => hitRadius;
 
     /// <summary>Raised on every hit that lands. Argument is total hit count.</summary>
     public event Action<int> Hit;
@@ -42,7 +44,7 @@ public class PlayerHitbox : MonoBehaviour
     /// <summary>True if a circle at <paramref name="point"/> touches the hitbox.</summary>
     public bool Overlaps(Vector2 point, float otherRadius)
     {
-        float r = radius + otherRadius;
+        float r = hitRadius + otherRadius;
         return ((Vector2)transform.position - point).sqrMagnitude <= r * r;
     }
 
@@ -67,6 +69,6 @@ public class PlayerHitbox : MonoBehaviour
     void OnDrawGizmos()
     {
         Gizmos.color = Color.magenta;
-        Gizmos.DrawWireSphere(transform.position, radius);
+        Gizmos.DrawWireSphere(transform.position, hitRadius);
     }
 }

@@ -20,8 +20,8 @@ public class DebugPanelView : MonoBehaviour
         var floor = level.Current;
         var director = floor.Director;
         sb.Clear();
-        sb.AppendLine($"<b>PCG DEBUG</b>   seed {floor.Seed}   attempts {floor.Attempts}{(floor.UsedFallback ? " (fallback)" : "")}");
-        sb.AppendLine($"Safe path: {(floor.Path != null ? floor.Path.Count + " cells" : "NONE")}");
+        sb.AppendLine($"<b>PCG DEBUG</b>   seed {floor.Seed}   attempts {floor.Attempts}{(floor.UsedEmptyLayout ? " (fallback)" : "")}");
+        sb.AppendLine($"Safe path: {(floor.SafePath != null ? floor.SafePath.Count + " cells" : "NONE")}");
         if (director == null)
         {
             sb.AppendLine("Safe floor: director skipped.");
@@ -60,7 +60,7 @@ public class DebugPanelView : MonoBehaviour
             if (!pick.Placed) continue;
             Vector3 screen = cam.WorldToScreenPoint(pick.Point.Mouth + pick.Point.Inward * 0.9f);
             GUI.Label(new Rect(screen.x / scale - 70, (Screen.height - screen.y) / scale - 12, 140, 24),
-                pick.Pattern.name, GuiStyles.Sub);
+                pick.Pattern.name, GuiStyles.Subtitle);
         }
     }
 }

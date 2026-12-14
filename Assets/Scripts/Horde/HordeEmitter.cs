@@ -5,14 +5,14 @@ using UnityEngine;
 /// Zombies are pooled bullets. Spacing is derived from the zombie size so neighbours never overlap:
 /// shots in a stream are PitchAlong apart, and fans/rings start far enough back that
 /// side-by-side zombies are PitchAcross apart by the time they enter the room.
-/// Runs on scaled time (slowed by the time mechanic) times <see cref="RateMultiplier"/>.
+/// Runs on scaled time (slowed by the time mechanic) times <see cref="FireRateMultiplier"/>.
 /// </summary>
 public class HordeEmitter : MonoBehaviour
 {
     /// <summary>Linger speed-up, set by the RunManager. 1 = normal.</summary>
-    public static float RateMultiplier = 1f;
+    public static float FireRateMultiplier = 1f;
     /// <summary>Depth speed-up for zombie movement, set by the RunManager.</summary>
-    public static float SpeedMultiplier = 1f;
+    public static float ZombieSpeedMultiplier = 1f;
 
     const float MaxBackOffset = 2.2f;
     const int MaxStepsPerFrame = 8;
@@ -53,7 +53,7 @@ public class HordeEmitter : MonoBehaviour
     void Update()
     {
         if (pattern == null || zombiePrefab == null) return;
-        float dt = Time.deltaTime * RateMultiplier;
+        float dt = Time.deltaTime * FireRateMultiplier;
         if (dt <= 0f) return;
 
         if (pattern.type == PatternType.Spiral) spin = Mathf.Repeat(spin + 55f * dt, 360f);
@@ -178,7 +178,7 @@ public class HordeEmitter : MonoBehaviour
 
     void Spawn(Vector2 position, Vector2 direction, float speed)
     {
-        BulletPool.Spawn(zombiePrefab, position, direction.normalized * (speed * SpeedMultiplier));
+        BulletPool.Spawn(zombiePrefab, position, direction.normalized * (speed * ZombieSpeedMultiplier));
     }
 
     /// <summary>A point behind the wall (outside the room) so zombies are hidden as they spread out.</summary>
