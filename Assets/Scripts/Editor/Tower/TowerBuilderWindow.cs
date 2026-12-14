@@ -4,24 +4,24 @@ using UnityEditorInternal;
 using UnityEngine;
 
 /// <summary>
-/// The Tower Builder (SuperBulltHell > Tower Builder). Two tabs over one <see cref="TowerAsset"/>:
-///   Structure - ordered sections, each a procedural template (FloorSettings) and a floor count;
-///   Floors    - every floor 1..N: preview random floors, lock one (bake the preview), edit a locked floor
-///               in the grid, regenerate or unlock it, and play from it.
+/// The Tower Builder (SuperBulltHell > Tower Builder). One window over one <see cref="TowerAsset"/>:
+///   Structure side panel (collapsible) - ordered sections, each a procedural template (FloorSettings) and a floor count;
+///   Floor list - every floor 1..N;
+///   Selected floor - preview a random floor, lock it (bake the preview), edit a locked floor in the grid,
+///               regenerate or unlock it, and play from it.
 /// All changes go through Undo and mark the asset dirty.
 /// </summary>
 public class TowerBuilderWindow : EditorWindow
 {
-    enum Tab { Structure, Floors }
-
     const string TowerPrefKey = "SuperBulltHell.TowerBuilder.Tower";
-    const float ListWidth = 230f;
+    const float StructureWidth = 330f;
+    const float ListWidth = 170f;
     const float SidePanelWidth = 240f;
 
     [SerializeField] TowerAsset tower;
     [SerializeField] RunSettings runSettings;
     [SerializeField] DirectorSettings directorSettings;
-    [SerializeField] Tab tab;
+    [SerializeField] bool showStructure = true;
     [SerializeField] int selectedFloor = 1;
     [SerializeField] Vector2 floorListScroll;
     [SerializeField] Vector2 structureScroll;
@@ -40,7 +40,7 @@ public class TowerBuilderWindow : EditorWindow
     public static void Open(TowerAsset asset)
     {
         var window = GetWindow<TowerBuilderWindow>("Tower Builder");
-        window.minSize = new Vector2(820f, 480f);
+        window.minSize = new Vector2(900f, 480f);
         if (asset != null) window.SetTower(asset);
         window.Show();
     }
@@ -100,10 +100,17 @@ public class TowerBuilderWindow : EditorWindow
         if (serializedTower == null || serializedTower.targetObject != tower) serializedTower = new SerializedObject(tower);
         serializedTower.Update();
 
-        tab = (Tab)GUILayout.Toolbar((int)tab, new[] { "Structure", "Floors" }, GUILayout.Height(24));
-        EditorGUILayout.Space(4);
-        if (tab == Tab.Structure) DrawStructure();
-        else DrawFloors();
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (showStructure)
+            {
+                using (new EditorGUILayout.VerticalScope(GUILayout.Width(StructureWidth)))
+                    DrawStructure();
+                var line = GUILayoutUtility.GetRect(1f, 1f, GUILayout.Width(1f), GUILayout.ExpandHeight(true));
+                EditorGUI.DrawRect(line, new Color(0f, 0f, 0f, 0.35f));
+            }
+            DrawFloors();
+        }
 
         painter.EndEvent();
     }
@@ -113,7 +120,8 @@ public class TowerBuilderWindow : EditorWindow
         using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
         {
             EditorGUI.BeginChangeCheck();
-            var picked = (TowerAsset)EditorGUILayout.ObjectField(tower, typeof(TowerAsset), false, GUILayout.Width(260));
+            showStructure = GUILayout.Toggle(showStructure, "Structure", EditorStyles.toolbarButton, GUILayout.Width(70));
+            var picked = (TowerAsset)EditorGUILayout.ObjectField(tower, typeof(TowerAsset), false, GUILayout.Width(220));
             if (EditorGUI.EndChangeCheck()) SetTower(picked);
             GUILayout.Space(8);
             GUILayout.Label("Run", GUILayout.Width(28));
@@ -161,7 +169,7 @@ public class TowerBuilderWindow : EditorWindow
         SetTower(asset);
     }
 
-    // ---------- Structure tab ----------
+    // ---------- Structure panel ----------
 
     void DrawStructure()
     {
@@ -176,9 +184,9 @@ public class TowerBuilderWindow : EditorWindow
             if (locked.floorNumber > tower.TotalFloors) orphans++;
         if (orphans > 0)
             EditorGUILayout.HelpBox($"{orphans} locked floor(s) are past the end of the tower and are not played. " +
-                                    "Add floors, or remove them in the Floors tab.", MessageType.Warning);
-        EditorGUILayout.HelpBox("Locks belong to floor numbers: changing counts or order keeps each locked " +
-                                "floor on its number. The last floor ends the run (ESCAPED).", MessageType.None);
+                                    "Add floors, or unlock them in the floor list.", MessageType.Warning);
+        EditorGUILayout.HelpBox("Locks stay on their floor number when counts or order change. " +
+                                "Last floor ends the run (ESCAPED).", MessageType.None);
         EditorGUILayout.EndScrollView();
     }
 
@@ -188,7 +196,7 @@ public class TowerBuilderWindow : EditorWindow
         var list = new ReorderableList(serializedTower, property, true, true, true, true)
         {
             elementHeight = EditorGUIUtility.singleLineHeight * 2 + 10,
-            drawHeaderCallback = r => EditorGUI.LabelField(r, "Sections (top = first floors under the roof)"),
+            drawHeaderCallback = r => EditorGUI.LabelField(r, "Structure  (top = first floors)"),
         };
         list.onAddCallback = l =>
         {
@@ -212,8 +220,9 @@ public class TowerBuilderWindow : EditorWindow
             string range = count == 1 ? $"Floor {first}" : $"Floors {first}-{first + count - 1}";
             if (template != null && template.safeFloor) range += "  SAFE";
 
-            EditorGUI.PropertyField(new Rect(row1.x, row1.y, 170, line), element.FindPropertyRelative("name"), GUIContent.none);
-            EditorGUI.PropertyField(new Rect(row1.x + 176, row1.y, row1.width - 176, line),
+            float nameWidth = Mathf.Min(120f, row1.width * 0.4f);
+            EditorGUI.PropertyField(new Rect(row1.x, row1.y, nameWidth, line), element.FindPropertyRelative("name"), GUIContent.none);
+            EditorGUI.PropertyField(new Rect(row1.x + nameWidth + 4, row1.y, row1.width - nameWidth - 4, line),
                 element.FindPropertyRelative("template"), GUIContent.none);
 
             EditorGUI.LabelField(new Rect(row2.x, row2.y, 50, line), "Floors");
@@ -221,22 +230,21 @@ public class TowerBuilderWindow : EditorWindow
             if (GUI.Button(new Rect(row2.x + 50, row2.y, 22, line), "-")) countProp.intValue = Mathf.Max(1, countProp.intValue - 1);
             countProp.intValue = Mathf.Max(1, EditorGUI.IntField(new Rect(row2.x + 74, row2.y, 40, line), countProp.intValue));
             if (GUI.Button(new Rect(row2.x + 116, row2.y, 22, line), "+")) countProp.intValue++;
-            EditorGUI.LabelField(new Rect(row2.x + 150, row2.y, row2.width - 150, line), range,
+            if (template == null) range += "  (no template: fallback)";
+            EditorGUI.LabelField(new Rect(row2.x + 144, row2.y, row2.width - 144, line), range,
                 template == null ? EditorStyles.boldLabel : EditorStyles.miniLabel);
-            if (template == null)
-                EditorGUI.LabelField(new Rect(row2.xMax - 160, row2.y, 160, line), "No template: uses fallback", EditorStyles.miniLabel);
         };
         return list;
     }
 
-    // ---------- Floors tab ----------
+    // ---------- Floor list and selected floor ----------
 
     void DrawFloors()
     {
         int total = tower.TotalFloors;
         if (total == 0)
         {
-            EditorGUILayout.HelpBox("The tower has no floors. Add a section in the Structure tab.", MessageType.Info);
+            EditorGUILayout.HelpBox("The tower has no floors. Add a section in the Structure panel.", MessageType.Info);
             return;
         }
 
@@ -250,7 +258,8 @@ public class TowerBuilderWindow : EditorWindow
 
     void DrawFloorList(int total)
     {
-        using var scroll = new EditorGUILayout.ScrollViewScope(floorListScroll, GUILayout.Width(ListWidth));
+        using var scroll = new EditorGUILayout.ScrollViewScope(floorListScroll, false, false,
+            GUIStyle.none, GUI.skin.verticalScrollbar, GUI.skin.scrollView, GUILayout.Width(ListWidth));
         floorListScroll = scroll.scrollPosition;
 
         int lastSection = -1;
@@ -280,8 +289,8 @@ public class TowerBuilderWindow : EditorWindow
 
     void FloorRow(int floor, bool locked, FloorSettings template)
     {
-        string label = $"{floor,3}   {(locked ? "LOCKED" : "random")}";
-        if (template != null && template.safeFloor) label += "   SAFE";
+        string label = $"{floor,3}  {(locked ? "LOCKED" : "random")}";
+        if (template != null && template.safeFloor) label += "  SAFE";
         var style = new GUIStyle(EditorStyles.label) { fontStyle = locked ? FontStyle.Bold : FontStyle.Normal };
         bool selected = floor == selectedFloor;
         var rect = GUILayoutUtility.GetRect(new GUIContent(label), style);
