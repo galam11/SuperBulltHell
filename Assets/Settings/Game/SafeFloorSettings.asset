@@ -12,16 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22cebfa5883c145258aadddd8c80b424, type: 3}
   m_Name: SafeFloorSettings
   m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
+  environment: {fileID: 0}
   safeFloor: 1
   width: 28
   height: 16
   zoneCount: 3
-  padColumns: 4
-  ventChance: 0.6
-  deskClustersMin: 2
-  deskClustersMax: 3
-  interiorWallsMax: 2
-  glassMin: 0
-  glassMax: 1
+  clearColumns: 4
+  allowedPatterns: []
+  budgetMultiplier: 1
+  budgetBonus: 0
+  roomStamps: []
+  roomsMin: 3
+  roomsMax: 5
+  spawnRoomsMin: 2
   deskHp: 6
   deskShove: 0.06
