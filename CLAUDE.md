@@ -152,8 +152,6 @@ Style:
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
-- `Assets/Scenes/SampleScene.unity` is the old sandbox (random emitters on E). Its time controller has no
-  effectors, so time stays slow there; use `Game.unity`.
 - The Game scene's `Systems > TimeManager` has Slow Time Scale 0.2 (code default 0.1).
 
 ## Project
@@ -161,7 +159,7 @@ Style:
 - Unity Editor: `6000.3.10f1` (Unity 6.3)
 - Render pipeline: URP 2D (`Assets/Settings/UniversalRP.asset`, `Assets/Settings/Renderer2D.asset`)
 - Input: new Input System only (`activeInputHandler: 1`); actions live in `Assets/InputSystem_Actions.inputactions`. Do not use legacy `UnityEngine.Input`.
-- Main scene: `Assets/Scenes/Game.unity` (built by menu SuperBulltHell > Build Game Scene). `SampleScene.unity` is the old sandbox.
+- Main scene: `Assets/Scenes/Game.unity` (built by menu SuperBulltHell > Build Game Scene).
 - Key packages: 2D Animation, Aseprite importer, PSD importer, Tilemap (+extras), Timeline, uGUI, Test Framework.
 
 ## Architecture
@@ -171,7 +169,6 @@ Style:
 - **Scaled vs unscaled time:** the player (`PlayerMovement`, `PlayerHitbox` invulnerability) runs on unscaled time. Everything that should slow down (bullets, emitters, enemies) must use `Time.deltaTime`. Systems treat `timeScale == 0` as paused.
 - **Speed source:** `PlayerMovement` implements `ISpeedSource` (`Speed`, `NormalizedSpeed`, `IsMoving`, `SpeedChanged` event). Access via `PlayerMovement.Instance`.
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
-- **Legacy patterns:** `BulletEmitter` (Fan/Ring, spin, curve) is the original prototype emitter used by `SampleScene`; the game uses `HordeEmitter`.
 
 ### Game systems (one job per component; systems talk through events)
 - **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `ArtSettings` (sprites + palette). Tune here, not in code.
@@ -185,7 +182,7 @@ Style:
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.RateMultiplier/SpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
-`Assets/Scripts/`: `Core/` (time, sprite helpers), `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`, `Enemies/` (legacy sandbox spawner).
+`Assets/Scripts/`: `Core/` (time, sprite helpers), `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
 
