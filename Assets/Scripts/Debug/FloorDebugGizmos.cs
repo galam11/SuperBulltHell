@@ -62,6 +62,22 @@ public static class FloorDebugGizmos
         foreach (var desk in grid.DeskCells)
             Gizmos.DrawWireCube((Vector3)FloorGrid.Center(desk), Vector3.one * 0.85f);
 
+        // Rooms: tinted box + name.
+        foreach (var room in grid.Rooms)
+        {
+            if (room.stamp == null) continue;
+            var rect = room.Rect;
+            var center = new Vector3(rect.x + rect.width * 0.5f, rect.y + rect.height * 0.5f);
+            var color = room.stamp.editorColor;
+            Gizmos.color = new Color(color.r, color.g, color.b, 0.12f);
+            Gizmos.DrawCube(center, new Vector3(rect.width, rect.height));
+            Gizmos.color = color;
+            Gizmos.DrawWireCube(center, new Vector3(rect.width, rect.height));
+#if UNITY_EDITOR
+            Handles.Label(new Vector3(rect.x + 0.1f, rect.yMax - 0.1f), room.Name);
+#endif
+        }
+
         // Entrance and stairwell.
         Gizmos.color = new Color(0.3f, 0.5f, 1f);
         Gizmos.DrawCube((Vector3)FloorGrid.Center(grid.Entrance), Vector3.one * 0.7f);

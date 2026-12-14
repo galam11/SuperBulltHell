@@ -27,7 +27,7 @@ public class SpawnSpec
 }
 
 /// <summary>
-/// A whole floor as plain serializable data: cells, desks, entrance/exit, spawns and their patterns.
+/// A whole floor as plain serializable data: cells, desks, entrance/exit, spawns and their patterns, and the rooms on it.
 /// Locked floors store one of these; <see cref="ToGrid"/> turns it back into a <see cref="FloorGrid"/>.
 /// </summary>
 [Serializable]
@@ -44,6 +44,8 @@ public class FloorLayout
     public Vector2Int entrance;
     public Vector2Int exit;
     public List<SpawnSpec> spawns = new();
+    [Tooltip("Room stamps on this floor (placed by the generator or by hand). Their cells are already in cells/desks/spawns.")]
+    public List<PlacedRoom> rooms = new();
 
     public bool IsValid => width > 0 && height > 0 && cells != null && cells.Length == width * height;
 
@@ -91,6 +93,7 @@ public class FloorLayout
             entrance = grid.Entrance,
             exit = grid.Exit,
         };
+        foreach (var room in grid.Rooms) layout.rooms.Add(room.Copy());
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
                 layout.Set(x, y, grid.Get(x, y));
@@ -129,6 +132,8 @@ public class FloorLayout
         grid.Entrance = entrance;
         grid.Exit = exit;
         grid.DeskCells.AddRange(desks);
+        if (rooms != null)
+            foreach (var room in rooms) grid.Rooms.Add(room.Copy());
         FloorGenerator.AddZones(grid, clearColumns, zoneCount);
 
         foreach (var spec in spawns)
@@ -165,5 +170,88 @@ public class FloorLayout
             if (s.partnerIndex == index) s.partnerIndex = -1;
             else if (s.partnerIndex > index) s.partnerIndex--;
         }
+    }
+
+    /// <summary>Index of the topmost room covering <paramref name="cell"/>, or -1.</summary>
+    public int RoomAt(Vector2Int cell)
+    {
+        for (int i = rooms.Count - 1; i >= 0; i--)
+            if (rooms[i].Contains(cell)) return i;
+        return -1;
+    }
+
+    /// <summary>
+    /// Stamp a room onto this layout by hand: its walls, glass, desks and vents overwrite what is there
+    /// (outer walls, entrance and exit are kept). Its doors / elevators / windows are added only if the room
+    /// touches the top or bottom outer wall. Returns false if the room does not fit inside the outer walls.
+    /// </summary>
+    public bool AddRoom(PlacedRoom room)
+    {
+        if (room?.stamp == null || !room.stamp.IsValid) return false;
+        var rect = room.Rect;
+        if (rect.xMin < 1 || rect.yMin < 1 || rect.xMax > width - 1 || rect.yMax > height - 1) return false;
+        var shape = room.stamp.shape;
+        for (int sy = 0; sy < shape.height; sy++)
+            for (int sx = 0; sx < shape.width; sx++)
+            {
+                var cell = room.ToFloor(sx, sy);
+                if (cell == entrance || cell == exit || !RoomPlacer.IsSolid(shape, sx, sy)) continue;
+                ClearCell(cell);
+                var type = shape.Get(sx, sy);
+                if (type != CellType.Floor) Set(cell.x, cell.y, type);
+            }
+        foreach (var desk in shape.desks)
+        {
+            var cell = room.ToFloor(desk.x, desk.y);
+            if (cell != entrance && cell != exit) desks.Add(cell);
+        }
+        foreach (var spawn in shape.spawns)
+        {
+            if (spawn.kind != SpawnKind.Vent) continue;
+            var cell = room.ToFloor(spawn.cell.x, spawn.cell.y);
+            if (cell != entrance && cell != exit)
+                spawns.Add(new SpawnSpec { kind = SpawnKind.Vent, cell = cell, side = WallSide.Inside });
+        }
+        if (room.stamp.HasWallSpawns)
+            foreach (var spawn in room.stamp.wallSpawns)
+            {
+                if (!room.TryWallSpawn(spawn, height, out var first, out var side)) continue;
+                int width = Mathf.Max(1, spawn.width);
+                if (first.x < 1 || first.x + width - 1 > this.width - 2) continue;
+                for (int k = 0; k < width; k++) RemoveSpawn(SpawnAt(new Vector2Int(first.x + k, first.y)));
+                spawns.Add(new SpawnSpec { kind = spawn.kind, cell = first, width = width, side = side });
+            }
+        rooms.Add(room);
+        return true;
+    }
+
+    /// <summary>Remove a room and turn its walls, glass, desks and vents back into floor.</summary>
+    public void RemoveRoom(int index)
+    {
+        if (index < 0 || index >= rooms.Count) return;
+        var room = rooms[index];
+        rooms.RemoveAt(index);
+        if (room.stamp == null || !room.stamp.IsValid) return;
+        var shape = room.stamp.shape;
+        for (int sy = 0; sy < shape.height; sy++)
+            for (int sx = 0; sx < shape.width; sx++)
+                if (RoomPlacer.IsSolid(shape, sx, sy)) ClearCell(room.ToFloor(sx, sy));
+        if (room.stamp.HasWallSpawns)
+            foreach (var spawn in room.stamp.wallSpawns)
+                if (room.TryWallSpawn(spawn, height, out var first, out _))
+                {
+                    int at = SpawnAt(first);
+                    if (at >= 0 && spawns[at].kind == spawn.kind) RemoveSpawn(at);
+                }
+    }
+
+    // Back to plain floor: no wall/glass, desk or vent. Outer walls are never touched.
+    void ClearCell(Vector2Int cell)
+    {
+        if (!InGrid(cell.x, cell.y) || IsBorder(cell.x, cell.y)) return;
+        Set(cell.x, cell.y, CellType.Floor);
+        desks.Remove(cell);
+        int spawn = SpawnAt(cell);
+        if (spawn >= 0 && spawns[spawn].kind == SpawnKind.Vent) RemoveSpawn(spawn);
     }
 }

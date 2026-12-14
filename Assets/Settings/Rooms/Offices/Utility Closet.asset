@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f10a0f6176ea4b4081a7432c2138775, type: 3}
+  m_Name: Utility Closet
+  m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
+  weight: 0.6
+  anchor: 1
+  canMirror: 1
+  editorColor: {r: 1, g: 0.4, b: 0.45, a: 1}
+  shape:
+    width: 4
+    height: 3
+    zoneCount: 3
+    clearColumns: 4
+    cells: 010000010100000101000001
+    desks: []
+    entrance: {x: -1, y: -1}
+    exit: {x: -1, y: -1}
+    spawns:
+    - kind: 3
+      cell: {x: 1, y: 0}
+      width: 1
+      side: 4
+      pattern: 
+      partnerIndex: -1
+      startDelay: -1
+    rooms: []

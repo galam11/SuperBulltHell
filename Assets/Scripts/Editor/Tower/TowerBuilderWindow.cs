@@ -55,6 +55,7 @@ public class TowerBuilderWindow : EditorWindow
         runSettings ??= FindFirst<RunSettings>();
         directorSettings ??= FindFirst<DirectorSettings>();
         painter.Changing = () => Undo.RecordObject(tower, "Edit floor");
+        wantsMouseMove = true; // Room brush hover preview
         Undo.undoRedoPerformed += OnUndoRedo;
     }
 
@@ -113,6 +114,14 @@ public class TowerBuilderWindow : EditorWindow
         }
 
         painter.EndEvent();
+        if (Event.current.type == EventType.MouseMove && painter.Brush == LayoutBrush.Room) Repaint();
+        if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R && painter.Brush == LayoutBrush.Room
+            && GUIUtility.keyboardControl == 0)
+        {
+            painter.RoomQuarterTurns = (painter.RoomQuarterTurns + 1) & 3;
+            Event.current.Use();
+            Repaint();
+        }
     }
 
     void DrawHeader()
@@ -454,6 +463,9 @@ public class TowerBuilderWindow : EditorWindow
         if (floor == null) return;
         int patterns = floor.Director?.Picks.Count ?? 0;
         string budget = floor.Director != null ? $"   cost {floor.Director.Spent}   density {floor.Director.DensityUsed}/{floor.Director.DensityCap}" : "";
+        if (!floor.IsSafe && floor.Grid != null && floor.Grid.SpawnPoints.Count == 0)
+            EditorGUILayout.HelpBox("No spawn points: no zombies on this floor. Spawns come only from rooms: give the " +
+                                    "template stamps with doors / elevators / windows / vents.", MessageType.Warning);
         if (floor.SafePath == null)
             EditorGUILayout.HelpBox("No safe path from IN to OUT (walls, glass, desks or danger zones block it). " +
                                     "The floor still plays.", MessageType.Warning);
@@ -475,6 +487,9 @@ public class TowerBuilderWindow : EditorWindow
             EditorUtility.SetDirty(tower);
         }
         EditorGUILayout.LabelField($"Size {layout.width} x {layout.height}", EditorStyles.miniLabel);
+
+        EditorGUILayout.Space(8);
+        DrawRoomsPanel(layout);
 
         EditorGUILayout.Space(8);
         int index = painter.SelectedSpawn;
@@ -534,6 +549,55 @@ public class TowerBuilderWindow : EditorWindow
             layout.RemoveSpawn(index);
             painter.SelectedSpawn = -1;
             EditorUtility.SetDirty(tower);
+        }
+    }
+
+    /// <summary>Room brush settings (stamp, flips) and the list of rooms on this floor with Remove buttons.</summary>
+    void DrawRoomsPanel(FloorLayout layout)
+    {
+        EditorGUILayout.LabelField("Rooms", EditorStyles.boldLabel);
+        if (painter.Brush == LayoutBrush.Room)
+        {
+            painter.RoomStamp = (RoomStamp)EditorGUILayout.ObjectField("Stamp", painter.RoomStamp, typeof(RoomStamp), false);
+            painter.RoomMirrored = EditorGUILayout.Toggle("Flip left-right", painter.RoomMirrored);
+            painter.RoomUpsideDown = EditorGUILayout.Toggle("Flip top-bottom", painter.RoomUpsideDown);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                painter.RoomQuarterTurns = EditorGUILayout.IntPopup("Rotation", painter.RoomQuarterTurns,
+                    new[] { "0°", "90°", "180°", "270°" }, new[] { 0, 1, 2, 3 });
+                if (GUILayout.Button(new GUIContent("⟲", "Turn 90 degrees (R)"), GUILayout.Width(26)))
+                    painter.RoomQuarterTurns = (painter.RoomQuarterTurns + 1) & 3;
+            }
+            if (painter.RoomStamp != null && painter.RoomStamp.HasWallSpawns && painter.RoomQuarterTurns != 0)
+                EditorGUILayout.HelpBox("Turned, this room's doors / elevators / windows are not placed (its wall row must face the top or bottom wall).", MessageType.Info);
+            if (painter.RoomStamp == null)
+                EditorGUILayout.HelpBox("Pick a Room Stamp, then click the grid (click = bottom-left corner).", MessageType.None);
+        }
+        else
+            EditorGUILayout.LabelField("Room brush: place a room stamp by hand.", EditorStyles.miniLabel);
+
+        if (layout.rooms == null || layout.rooms.Count == 0)
+        {
+            EditorGUILayout.LabelField("No rooms on this floor.", EditorStyles.miniLabel);
+            return;
+        }
+        for (int i = 0; i < layout.rooms.Count; i++)
+        {
+            var room = layout.rooms[i];
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                var swatch = GUILayoutUtility.GetRect(10, 14, GUILayout.Width(10));
+                EditorGUI.DrawRect(swatch, room.stamp != null ? room.stamp.editorColor : Color.gray);
+                EditorGUILayout.LabelField($"{room.Name}  ({room.origin.x},{room.origin.y})", GUILayout.MinWidth(60));
+                if (GUILayout.Button(new GUIContent("Remove", "Remove the room and its walls, glass, desks and vents"),
+                        EditorStyles.miniButton, GUILayout.Width(56)))
+                {
+                    Undo.RecordObject(tower, "Remove room");
+                    layout.RemoveRoom(i);
+                    EditorUtility.SetDirty(tower);
+                    GUIUtility.ExitGUI();
+                }
+            }
         }
     }
 

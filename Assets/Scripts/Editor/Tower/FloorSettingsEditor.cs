@@ -12,6 +12,7 @@ public class FloorSettingsEditor : Editor
     {
         serializedObject.Update();
         DrawPropertiesExcluding(serializedObject, "m_Script", "allowedPatterns");
+        DrawSpawnWarning((FloorSettings)target);
 
         EditorGUILayout.Space(6);
         EditorGUILayout.LabelField("Allowed patterns (none ticked = all)", EditorStyles.boldLabel);
@@ -48,5 +49,16 @@ public class FloorSettingsEditor : Editor
                 EditorGUILayout.HelpBox($"'{name}' is not in the catalog.", MessageType.Warning);
 
         serializedObject.ApplyModifiedProperties();
+    }
+
+    /// <summary>Spawns come only from room stamps: warn when none of this template's stamps has one.</summary>
+    static void DrawSpawnWarning(FloorSettings settings)
+    {
+        if (settings.safeFloor) return;
+        if (settings.rooms != null)
+            foreach (var room in settings.rooms)
+                if (room != null && room.HasSpawns) return;
+        EditorGUILayout.HelpBox("No room here has a spawn (door, elevator, window or vent), so floors from this " +
+                                "template have no zombies.", MessageType.Warning);
     }
 }
