@@ -21,15 +21,23 @@ MonoBehaviour:
   allowedPatterns: []
   budgetMultiplier: 1
   budgetBonus: 0
-  rooms:
-  - {fileID: 11400000, guid: 1be5a6d03291e49899bc0349e89a2276, type: 2}
-  - {fileID: 11400000, guid: 1bb5f8a25c1b7472aa721373c687371b, type: 2}
-  - {fileID: 11400000, guid: 75dc536922939451586a149056d6ba44, type: 2}
-  - {fileID: 11400000, guid: bfcfb36c6cf3e412dad8a26fb92686c0, type: 2}
-  - {fileID: 11400000, guid: d8286133b22bc4c3b9c5fc76898f4c2c, type: 2}
-  - {fileID: 11400000, guid: 39048617d47314591b03d33ebe17ed79, type: 2}
-  - {fileID: 11400000, guid: fb48e983a24ad4b2e9ad78d625257949, type: 2}
-  - {fileID: 11400000, guid: c7bceed06703e4fd1935faec03022e06, type: 2}
+  roomStamps:
+  - stamp: {fileID: 11400000, guid: 1be5a6d03291e49899bc0349e89a2276, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: 1bb5f8a25c1b7472aa721373c687371b, type: 2}
+    weight: 2
+  - stamp: {fileID: 11400000, guid: 75dc536922939451586a149056d6ba44, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: bfcfb36c6cf3e412dad8a26fb92686c0, type: 2}
+    weight: 0.6
+  - stamp: {fileID: 11400000, guid: d8286133b22bc4c3b9c5fc76898f4c2c, type: 2}
+    weight: 1.2
+  - stamp: {fileID: 11400000, guid: 39048617d47314591b03d33ebe17ed79, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: fb48e983a24ad4b2e9ad78d625257949, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: c7bceed06703e4fd1935faec03022e06, type: 2}
+    weight: 1
   roomsMin: 5
   roomsMax: 8
   spawnRoomsMin: 4

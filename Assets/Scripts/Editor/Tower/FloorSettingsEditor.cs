@@ -55,9 +55,9 @@ public class FloorSettingsEditor : Editor
     static void DrawSpawnWarning(FloorSettings settings)
     {
         if (settings.safeFloor) return;
-        if (settings.rooms != null)
-            foreach (var room in settings.rooms)
-                if (room != null && room.HasSpawns) return;
+        if (settings.roomStamps != null)
+            foreach (var choice in settings.roomStamps)
+                if (choice != null && choice.IsUsable && choice.stamp.HasSpawns) return;
         EditorGUILayout.HelpBox("No room here has a spawn (door, elevator, window or vent), so floors from this " +
                                 "template have no zombies.", MessageType.Warning);
     }

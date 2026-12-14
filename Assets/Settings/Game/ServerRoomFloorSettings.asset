@@ -21,13 +21,19 @@ MonoBehaviour:
   allowedPatterns: []
   budgetMultiplier: 1
   budgetBonus: 0
-  rooms:
-  - {fileID: 11400000, guid: cd21449c7a5d24ef2b9e4b9b54de7fcd, type: 2}
-  - {fileID: 11400000, guid: ee3fd0a7e102d42a1ae296712befe560, type: 2}
-  - {fileID: 11400000, guid: 93e000bb4b6e648aba5936fe8735e075, type: 2}
-  - {fileID: 11400000, guid: e6938cecc879d4c87886543da0bc3732, type: 2}
-  - {fileID: 11400000, guid: 58ffb931a608a405190f3956820fefa6, type: 2}
-  - {fileID: 11400000, guid: 336ef70214a69482bb22a648313cdb60, type: 2}
+  roomStamps:
+  - stamp: {fileID: 11400000, guid: cd21449c7a5d24ef2b9e4b9b54de7fcd, type: 2}
+    weight: 2
+  - stamp: {fileID: 11400000, guid: ee3fd0a7e102d42a1ae296712befe560, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: 93e000bb4b6e648aba5936fe8735e075, type: 2}
+    weight: 0.7
+  - stamp: {fileID: 11400000, guid: e6938cecc879d4c87886543da0bc3732, type: 2}
+    weight: 0.5
+  - stamp: {fileID: 11400000, guid: 58ffb931a608a405190f3956820fefa6, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: 336ef70214a69482bb22a648313cdb60, type: 2}
+    weight: 1
   roomsMin: 6
   roomsMax: 9
   spawnRoomsMin: 4

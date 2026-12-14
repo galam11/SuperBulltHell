@@ -27,7 +27,6 @@ public class RoomStampEditor : Editor
     {
         var stamp = (RoomStamp)target;
         serializedObject.Update();
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("weight"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("anchor"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("canMirror"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("canRotate"));

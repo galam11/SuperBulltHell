@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f10a0f6176ea4b4081a7432c2138775, type: 3}
   m_Name: Elevator Lobby
   m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
-  weight: 1
   anchor: 1
   canMirror: 1
+  canRotate: 1
   editorColor: {r: 0.8, g: 0.55, b: 1, a: 1}
   shape:
     width: 5
