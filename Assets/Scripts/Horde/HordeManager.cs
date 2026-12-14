@@ -45,8 +45,10 @@ public class HordeManager : MonoBehaviour
             var go = new GameObject($"Emitter {pick.Pattern.name}");
             go.transform.SetParent(transform, false);
             var emitter = go.AddComponent<HordeEmitter>();
-            emitter.Init(pick.Pattern, pick.Point, pick.Partner, floor.Grid.Zones[pick.Zone], zombiePrefab,
-                hordeSettings, Random.Range(hordeSettings.startDelay.x, hordeSettings.startDelay.y));
+            emitter.Init(pick.Pattern, pick.Point, pick.Partner, floor.Grid.Zones[Mathf.Clamp(pick.Zone, 0, floor.Grid.Zones.Count - 1)], zombiePrefab,
+                hordeSettings, pick.StartDelay >= 0f
+                    ? pick.StartDelay
+                    : Random.Range(hordeSettings.startDelay.x, hordeSettings.startDelay.y));
             emitters.Add(emitter);
         }
     }

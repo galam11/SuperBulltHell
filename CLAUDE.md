@@ -23,9 +23,10 @@ outbreak started. Each floor must be crossed to the stairwell on the opposite si
 
 ## Where we are (status)
 
-_Last updated: 2026-12-12 (Gal + Claude)._
+_Last updated: 2026-12-14 (Gal + Claude)._
 
 Branch `main` has a playable **endless-descent demo** of the core loop.
+Branch `feat/tower-builder` adds the **Tower Builder** (designed tower, locked/hand-edited floors); not merged yet.
 
 Done:
 - Player movement on real time; time system with effectors (see Architecture).
@@ -41,8 +42,17 @@ Done:
 - Shooting: mouse aim + click (gamepad right stick + trigger), 6 shots per floor, each pierces 3 zombies.
 - HUD, banners, debug panel; Tab debug overlay; Scene-view gizmos; edit-mode floor preview.
 - Code split into single-purpose components with settings as ScriptableObjects (see Architecture).
+- **Tower Builder** (`feat/tower-builder`): menu **SuperBulltHell > Tower Builder**. Structure tab = sections
+  (template `FloorSettings` + any floor count); Floors tab = every floor, Random (preview + seed) or Locked
+  (baked, then edited in a grid: cells, desks, in/out, spawns + pattern/partner/delay per spawn), regenerate,
+  unlock, copy/paste, Play from here. Last floor -> ESCAPED -> new run. `Assets/Settings/Game/Tower.asset`
+  (Offices x4, Survivors x1 safe, Deep offices x6, floor 11 locked as a test room) is wired into Game.unity.
+- Procedural templates now also have: safe flag, allowed patterns (toggles in the inspector), door/window/
+  elevator weights, budget multiplier/bonus, side-wall spawn chance.
 
 Not verified yet:
+- Tower Builder painting by hand (mouse) in the window: drawing, lock, edit view, Play from here and the
+  ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
 - The shot time-pulse (`TimePulseEffector`) compiles and is wired but was not play-tested with a real click.
   Test: Play, stand still, click -> HUD shows `TIME xN (Shot)` and time jumps then fades.
 
@@ -59,6 +69,9 @@ Agreed / likely next:
    patterns (e.g. Crossfire uses two spawn points). Goal: design new patterns in the Inspector.
 2. **Push to GitHub** (`main`, `demo`, all `feat/*`). Cloud sessions cannot push from the connected Mac
    folder; push from a terminal or link GitHub to Claude.
+
+3. Tower Builder follow-ups: resize a locked floor; preview a template from its own inspector; boss floor
+   flag/hook on a locked floor; pattern timing per spawn once `PatternDefinition` exists.
 
 Later (from the design doc):
 - More realistic office layouts (e.g. desks only in proper blocks/rows, rooms).
@@ -81,6 +94,12 @@ Later (from the design doc):
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`), swappable through `ArtSettings`.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
+- **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
+  locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
+  is fixed entirely (layout + patterns, no director); a missing safe path is only a warning (boss arenas).
+  With a tower, safe floors come from `FloorSettings.safeFloor`; `RunSettings.safeEvery` is only for the
+  no-tower endless mode. No tower assigned = the endless demo.
+- **Play from here** restarts on that floor after death/win for the whole Play session (testing a boss room).
 
 ## Working together (parallel work)
 
@@ -143,6 +162,8 @@ Style:
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
    (Player, Zombie, PlayerShot from the settings). Settings assets are created only if missing.
+5. Design the tower: **SuperBulltHell > Tower Builder** (or double-click `Tower.asset`). "Use in scene" assigns
+   it to the open scene's LevelGenerator; "Play from here" starts Play on the selected floor.
 
 ## Workflow notes
 
@@ -152,8 +173,6 @@ Style:
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
-- `Assets/Scenes/SampleScene.unity` is the old sandbox (random emitters on E). Its time controller has no
-  effectors, so time stays slow there; use `Game.unity`.
 - The Game scene's `Systems > TimeManager` has Slow Time Scale 0.2 (code default 0.1).
 
 ## Project
@@ -161,7 +180,7 @@ Style:
 - Unity Editor: `6000.3.10f1` (Unity 6.3)
 - Render pipeline: URP 2D (`Assets/Settings/UniversalRP.asset`, `Assets/Settings/Renderer2D.asset`)
 - Input: new Input System only (`activeInputHandler: 1`); actions live in `Assets/InputSystem_Actions.inputactions`. Do not use legacy `UnityEngine.Input`.
-- Main scene: `Assets/Scenes/Game.unity` (built by menu SuperBulltHell > Build Game Scene). `SampleScene.unity` is the old sandbox.
+- Main scene: `Assets/Scenes/Game.unity` (built by menu SuperBulltHell > Build Game Scene).
 - Key packages: 2D Animation, Aseprite importer, PSD importer, Tilemap (+extras), Timeline, uGUI, Test Framework.
 
 ## Architecture
@@ -171,7 +190,6 @@ Style:
 - **Scaled vs unscaled time:** the player (`PlayerMovement`, `PlayerHitbox` invulnerability) runs on unscaled time. Everything that should slow down (bullets, emitters, enemies) must use `Time.deltaTime`. Systems treat `timeScale == 0` as paused.
 - **Speed source:** `PlayerMovement` implements `ISpeedSource` (`Speed`, `NormalizedSpeed`, `IsMoving`, `SpeedChanged` event). Access via `PlayerMovement.Instance`.
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
-- **Legacy patterns:** `BulletEmitter` (Fan/Ring, spin, curve) is the original prototype emitter used by `SampleScene`; the game uses `HordeEmitter`.
 
 ### Game systems (one job per component; systems talk through events)
 - **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `ArtSettings` (sprites + palette). Tune here, not in code.
@@ -181,11 +199,19 @@ Style:
 - **HordeManager**: spawns/clears `HordeEmitter`s for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
+- **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `LockedFloor` by number), `FloorLayout` (a whole
+  floor as data; `FromGenerated` bakes a pipeline result, `ToGrid` rebuilds it), `TowerPipeline.Generate`
+  (locked -> `FloorPipeline.FromLayout`; section template -> `FloorPipeline.Generate`; no tower -> fallback).
+  `LevelGenerator.tower` selects it. `RunManager.Won` after the last floor; `DevStartFloor` carries the
+  window's start floor into Play. `SpawnPoint.Create` derives mouth/inward from a `WallSide` (top/bottom/left/right/inside).
+- **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (tabs, lock/regenerate/play),
+  `FloorLayoutPainter` (draws + paints a layout, brushes), `TowerAssetEditor` (Open button, double-click),
+  `FloorSettingsEditor` (allowed-pattern toggles).
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.RateMultiplier/SpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
-`Assets/Scripts/`: `Core/` (time, sprite helpers), `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`, `Enemies/` (legacy sandbox spawner).
+`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
 

@@ -752,34 +752,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 814e820f8334246a697f8a62d6366b1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimeSlowController
-  speedSource: {fileID: 0}
   slowTimeScale: 0.2
   fullTimeScale: 1
-  slowWhenStill: 1
-  response:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
   blendSpeed: 12
   scalePhysicsStep: 1
 --- !u!4 &907582154
@@ -919,6 +893,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2fa1ef40263a4bff872eb452afdec81, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelGenerator
+  tower: {fileID: 11400000, guid: 9148b3e4978ca459aa95b4eef3d4f195, type: 2}
   floorSettings: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
   runSettings: {fileID: 11400000, guid: a1ea949742eca432d89072583178633d, type: 2}
   directorSettings: {fileID: 11400000, guid: a7d0f05044f60477988f58ac13251ba8, type: 2}
@@ -1034,6 +1009,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 650290f9b6d9a4d448ffd4ce2755fadd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorPreview
+  tower: {fileID: 0}
   floorSettings: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
   runSettings: {fileID: 11400000, guid: a1ea949742eca432d89072583178633d, type: 2}
   directorSettings: {fileID: 11400000, guid: a7d0f05044f60477988f58ac13251ba8, type: 2}

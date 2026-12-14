@@ -17,9 +17,15 @@ public class HudView : MonoBehaviour
         if (run == null || run.Current == null) return;
         float width = GuiStyles.Begin();
 
-        string floorName = run.Floor == 1 ? "ROOF" : run.Current.IsSafe ? $"FLOOR {run.Floor} (SAFE)" : $"FLOOR {run.Floor}";
         sb.Clear();
-        sb.Append(floorName);
+        if (run.Floor == 1) sb.Append("ROOF");
+        else
+        {
+            sb.Append("FLOOR ").Append(run.Floor);
+            if (run.TotalFloors > 0) sb.Append('/').Append(run.TotalFloors);
+            if (run.Current.IsSafe) sb.Append(" (SAFE)");
+        }
+        if (!string.IsNullOrEmpty(run.Current.SectionName)) sb.Append("  ").Append(run.Current.SectionName);
         if (health != null)
         {
             sb.Append("     HP ");

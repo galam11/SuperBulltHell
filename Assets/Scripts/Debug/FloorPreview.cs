@@ -3,9 +3,12 @@ using UnityEngine;
 /// <summary>
 /// Edit-mode floor preview in the Scene view (no Play needed): runs the same PCG pipeline as the game
 /// and draws it as Gizmos. Use the component menu to step through seeds and floors.
+/// With a tower, the preview floor uses that floor's section template or locked layout.
 /// </summary>
 public class FloorPreview : MonoBehaviour
 {
+    [Tooltip("Optional: preview the tower's floors (templates and locked layouts). Empty = Floor Settings only.")]
+    [SerializeField] TowerAsset tower;
     [SerializeField] FloorSettings floorSettings;
     [SerializeField] RunSettings runSettings;
     [SerializeField] DirectorSettings directorSettings;
@@ -31,7 +34,7 @@ public class FloorPreview : MonoBehaviour
         if (Application.isPlaying || !showPreview) return;
         if (floorSettings == null || runSettings == null || directorSettings == null) return;
         // Regenerated on every repaint (cheap), so edits to the settings assets show up immediately.
-        var preview = FloorPipeline.Generate(previewFloor, previewSeed, floorSettings, runSettings, directorSettings);
+        var preview = TowerPipeline.Generate(tower, previewFloor, previewSeed, floorSettings, runSettings, directorSettings);
         FloorDebugGizmos.Draw(preview.Grid, preview.Danger, preview.Path, preview.Director);
     }
 }

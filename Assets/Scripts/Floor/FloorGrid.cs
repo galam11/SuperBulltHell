@@ -26,12 +26,52 @@ public class SpawnPoint
     /// <summary>Unit direction into the room. Zero for vents.</summary>
     public Vector2 Inward;
     public int Zone;
+    /// <summary>Which wall the spawn sits in (Inside for vents).</summary>
+    public WallSide Side;
     /// <summary>Set by the director when a pattern is assigned here.</summary>
     public bool InUse;
 
     public bool IsVent => Kind == SpawnKind.Vent;
-    public bool IsTop => Inward.y < -0.5f;
-    public bool IsBottom => Inward.y > 0.5f;
+    public bool IsTop => Side == WallSide.Top;
+    public bool IsBottom => Side == WallSide.Bottom;
+    /// <summary>In the left or right wall (Inward is horizontal).</summary>
+    public bool IsSide => Side is WallSide.Left or WallSide.Right;
+
+    /// <summary>
+    /// Build a spawn point and derive its mouth and inward direction from the wall it sits in.
+    /// Zones must already exist on the grid (the spawn joins the nearest zone).
+    /// </summary>
+    public static SpawnPoint Create(SpawnKind kind, Vector2Int cell, int width, WallSide side, FloorGrid grid)
+    {
+        if (kind == SpawnKind.Vent) side = WallSide.Inside;
+        width = Mathf.Max(1, width);
+        var point = new SpawnPoint { Kind = kind, Cell = cell, Width = width, Side = side };
+        switch (side)
+        {
+            case WallSide.Top:
+                point.Inward = Vector2.down;
+                point.Mouth = new Vector2(cell.x + width * 0.5f, cell.y);
+                break;
+            case WallSide.Bottom:
+                point.Inward = Vector2.up;
+                point.Mouth = new Vector2(cell.x + width * 0.5f, cell.y + 1);
+                break;
+            case WallSide.Left:
+                point.Inward = Vector2.right;
+                point.Mouth = new Vector2(cell.x + 1, cell.y + width * 0.5f);
+                break;
+            case WallSide.Right:
+                point.Inward = Vector2.left;
+                point.Mouth = new Vector2(cell.x, cell.y + width * 0.5f);
+                break;
+            default:
+                point.Inward = Vector2.zero;
+                point.Mouth = FloorGrid.Center(cell);
+                break;
+        }
+        point.Zone = grid.NearestZone(cell.x);
+        return point;
+    }
 }
 
 /// <summary>A vertical strip of the floor. The director's density cap is applied per zone.</summary>
@@ -92,6 +132,18 @@ public class FloorGrid
         foreach (var zone in Zones)
             if (x >= zone.MinX && x <= zone.MaxX) return zone.Index;
         return -1;
+    }
+
+    /// <summary>Zone holding column <paramref name="x"/>, or the closest one for pad columns. -1 if there are no zones.</summary>
+    public int NearestZone(int x)
+    {
+        int best = -1, bestDistance = int.MaxValue;
+        foreach (var zone in Zones)
+        {
+            int distance = x < zone.MinX ? zone.MinX - x : x > zone.MaxX ? x - zone.MaxX : 0;
+            if (distance < bestDistance) { bestDistance = distance; best = zone.Index; }
+        }
+        return best;
     }
 
     /// <summary>True if any static cell under the rect blocks the player (wall or glass) or is outside the interior.</summary>

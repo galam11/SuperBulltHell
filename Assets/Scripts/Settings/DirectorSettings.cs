@@ -15,4 +15,13 @@ public class DirectorSettings : ScriptableObject
 
     [Tooltip("Patterns the director can pick from (cost = weight, interest = value, density = second weight).")]
     public HordePattern[] patterns = HordeCatalog.CreateDefault();
+
+    /// <summary>Catalog pattern with this name, or null.</summary>
+    public HordePattern Find(string patternName)
+    {
+        if (string.IsNullOrEmpty(patternName) || patterns == null) return null;
+        foreach (var pattern in patterns)
+            if (pattern != null && pattern.name == patternName) return pattern;
+        return null;
+    }
 }
