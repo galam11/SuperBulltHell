@@ -67,6 +67,7 @@ public class RunManager : MonoBehaviour
     public void StartRun()
     {
         Floor = startFloor;
+        BestFloor = Mathf.Max(BestFloor, Floor);
         runSeed = UnityEngine.Random.Range(1, int.MaxValue);
         regenerations = 0;
         health.Restore();

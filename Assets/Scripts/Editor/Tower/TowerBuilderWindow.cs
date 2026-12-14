@@ -1,0 +1,534 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditorInternal;
+using UnityEngine;
+
+/// <summary>
+/// The Tower Builder (SuperBulltHell > Tower Builder). Two tabs over one <see cref="TowerAsset"/>:
+///   Structure - ordered sections, each a procedural template (FloorSettings) and a floor count;
+///   Floors    - every floor 1..N: preview random floors, lock one (bake the preview), edit a locked floor
+///               in the grid, regenerate or unlock it, and play from it.
+/// All changes go through Undo and mark the asset dirty.
+/// </summary>
+public class TowerBuilderWindow : EditorWindow
+{
+    enum Tab { Structure, Floors }
+
+    const string TowerPrefKey = "SuperBulltHell.TowerBuilder.Tower";
+    const float ListWidth = 230f;
+    const float SidePanelWidth = 240f;
+
+    [SerializeField] TowerAsset tower;
+    [SerializeField] RunSettings runSettings;
+    [SerializeField] DirectorSettings directorSettings;
+    [SerializeField] Tab tab;
+    [SerializeField] int selectedFloor = 1;
+    [SerializeField] Vector2 floorListScroll;
+    [SerializeField] Vector2 structureScroll;
+
+    readonly Dictionary<int, int> previewSeeds = new();
+    readonly FloorLayoutPainter painter = new();
+    ReorderableList sectionList;
+    SerializedObject serializedTower;
+    GeneratedFloor preview;
+    FloorLayout previewLayout;
+    static FloorLayout clipboard;
+
+    [MenuItem("SuperBulltHell/Tower Builder")]
+    public static void Open() => Open(null);
+
+    public static void Open(TowerAsset asset)
+    {
+        var window = GetWindow<TowerBuilderWindow>("Tower Builder");
+        window.minSize = new Vector2(820f, 480f);
+        if (asset != null) window.SetTower(asset);
+        window.Show();
+    }
+
+    void OnEnable()
+    {
+        if (tower == null)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(EditorPrefs.GetString(TowerPrefKey, ""));
+            if (!string.IsNullOrEmpty(path)) tower = AssetDatabase.LoadAssetAtPath<TowerAsset>(path);
+        }
+        runSettings ??= FindFirst<RunSettings>();
+        directorSettings ??= FindFirst<DirectorSettings>();
+        painter.Changing = () => Undo.RecordObject(tower, "Edit floor");
+        Undo.undoRedoPerformed += OnUndoRedo;
+    }
+
+    void OnDisable() => Undo.undoRedoPerformed -= OnUndoRedo;
+
+    void OnUndoRedo()
+    {
+        serializedTower?.Update();
+        Repaint();
+    }
+
+    void SetTower(TowerAsset asset)
+    {
+        tower = asset;
+        sectionList = null;
+        serializedTower = null;
+        if (tower != null)
+            EditorPrefs.SetString(TowerPrefKey, AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(tower)));
+    }
+
+    static T FindFirst<T>() where T : Object
+    {
+        foreach (var guid in AssetDatabase.FindAssets($"t:{typeof(T).Name}"))
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid));
+            if (asset != null) return asset;
+        }
+        return null;
+    }
+
+    // ---------- Header ----------
+
+    void OnGUI()
+    {
+        DrawHeader();
+        if (tower == null)
+        {
+            EditorGUILayout.HelpBox("Pick a Tower asset, or create one.", MessageType.Info);
+            if (GUILayout.Button("Create Tower asset", GUILayout.Width(180))) CreateTower();
+            return;
+        }
+
+        if (serializedTower == null || serializedTower.targetObject != tower) serializedTower = new SerializedObject(tower);
+        serializedTower.Update();
+
+        tab = (Tab)GUILayout.Toolbar((int)tab, new[] { "Structure", "Floors" }, GUILayout.Height(24));
+        EditorGUILayout.Space(4);
+        if (tab == Tab.Structure) DrawStructure();
+        else DrawFloors();
+
+        painter.EndEvent();
+    }
+
+    void DrawHeader()
+    {
+        using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+        {
+            EditorGUI.BeginChangeCheck();
+            var picked = (TowerAsset)EditorGUILayout.ObjectField(tower, typeof(TowerAsset), false, GUILayout.Width(260));
+            if (EditorGUI.EndChangeCheck()) SetTower(picked);
+            GUILayout.Space(8);
+            GUILayout.Label("Run", GUILayout.Width(28));
+            runSettings = (RunSettings)EditorGUILayout.ObjectField(runSettings, typeof(RunSettings), false, GUILayout.Width(150));
+            GUILayout.Label("Director", GUILayout.Width(50));
+            directorSettings = (DirectorSettings)EditorGUILayout.ObjectField(directorSettings, typeof(DirectorSettings), false, GUILayout.Width(150));
+            GUILayout.FlexibleSpace();
+            if (tower != null) DrawSceneLink();
+        }
+    }
+
+    /// <summary>Shows whether the open scene's LevelGenerator plays this tower, with a button to assign it.</summary>
+    void DrawSceneLink()
+    {
+        var level = Object.FindFirstObjectByType<LevelGenerator>();
+        if (level == null)
+        {
+            GUILayout.Label("No LevelGenerator in the open scene", EditorStyles.miniLabel);
+            return;
+        }
+        if (level.Tower == tower)
+        {
+            GUILayout.Label("Scene plays this tower", EditorStyles.miniLabel);
+            return;
+        }
+        if (GUILayout.Button("Use in scene", EditorStyles.toolbarButton, GUILayout.Width(90)))
+        {
+            var so = new SerializedObject(level);
+            so.FindProperty("tower").objectReferenceValue = tower;
+            so.ApplyModifiedProperties();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(level.gameObject.scene);
+        }
+    }
+
+    void CreateTower()
+    {
+        string path = EditorUtility.SaveFilePanelInProject("New Tower", "Tower", "asset", "Save the tower asset",
+            "Assets/Settings/Game");
+        if (string.IsNullOrEmpty(path)) return;
+        var asset = CreateInstance<TowerAsset>();
+        var template = FindFirst<FloorSettings>();
+        asset.sections.Add(new TowerSection { name = "Offices", template = template, count = 5 });
+        AssetDatabase.CreateAsset(asset, path);
+        AssetDatabase.SaveAssets();
+        SetTower(asset);
+    }
+
+    // ---------- Structure tab ----------
+
+    void DrawStructure()
+    {
+        sectionList ??= BuildSectionList();
+        structureScroll = EditorGUILayout.BeginScrollView(structureScroll);
+        sectionList.DoLayoutList();
+        serializedTower.ApplyModifiedProperties();
+
+        EditorGUILayout.LabelField($"Total: {tower.TotalFloors} floors", EditorStyles.boldLabel);
+        int orphans = 0;
+        foreach (var locked in tower.lockedFloors)
+            if (locked.floorNumber > tower.TotalFloors) orphans++;
+        if (orphans > 0)
+            EditorGUILayout.HelpBox($"{orphans} locked floor(s) are past the end of the tower and are not played. " +
+                                    "Add floors, or remove them in the Floors tab.", MessageType.Warning);
+        EditorGUILayout.HelpBox("Locks belong to floor numbers: changing counts or order keeps each locked " +
+                                "floor on its number. The last floor ends the run (ESCAPED).", MessageType.None);
+        EditorGUILayout.EndScrollView();
+    }
+
+    ReorderableList BuildSectionList()
+    {
+        var property = serializedTower.FindProperty("sections");
+        var list = new ReorderableList(serializedTower, property, true, true, true, true)
+        {
+            elementHeight = EditorGUIUtility.singleLineHeight * 2 + 10,
+            drawHeaderCallback = r => EditorGUI.LabelField(r, "Sections (top = first floors under the roof)"),
+        };
+        list.onAddCallback = l =>
+        {
+            int i = property.arraySize;
+            property.InsertArrayElementAtIndex(i);
+            var element = property.GetArrayElementAtIndex(i);
+            element.FindPropertyRelative("name").stringValue = $"Section {i + 1}";
+            element.FindPropertyRelative("count").intValue = 5;
+            if (i == 0) element.FindPropertyRelative("template").objectReferenceValue = FindFirst<FloorSettings>();
+        };
+        list.drawElementCallback = (rect, index, active, focused) =>
+        {
+            var element = property.GetArrayElementAtIndex(index);
+            float line = EditorGUIUtility.singleLineHeight;
+            var row1 = new Rect(rect.x, rect.y + 4, rect.width, line);
+            var row2 = new Rect(rect.x, rect.y + 6 + line, rect.width, line);
+
+            int first = tower.FirstFloorOf(index);
+            int count = Mathf.Max(1, element.FindPropertyRelative("count").intValue);
+            var template = element.FindPropertyRelative("template").objectReferenceValue as FloorSettings;
+            string range = count == 1 ? $"Floor {first}" : $"Floors {first}-{first + count - 1}";
+            if (template != null && template.safeFloor) range += "  SAFE";
+
+            EditorGUI.PropertyField(new Rect(row1.x, row1.y, 170, line), element.FindPropertyRelative("name"), GUIContent.none);
+            EditorGUI.PropertyField(new Rect(row1.x + 176, row1.y, row1.width - 176, line),
+                element.FindPropertyRelative("template"), GUIContent.none);
+
+            EditorGUI.LabelField(new Rect(row2.x, row2.y, 50, line), "Floors");
+            var countProp = element.FindPropertyRelative("count");
+            if (GUI.Button(new Rect(row2.x + 50, row2.y, 22, line), "-")) countProp.intValue = Mathf.Max(1, countProp.intValue - 1);
+            countProp.intValue = Mathf.Max(1, EditorGUI.IntField(new Rect(row2.x + 74, row2.y, 40, line), countProp.intValue));
+            if (GUI.Button(new Rect(row2.x + 116, row2.y, 22, line), "+")) countProp.intValue++;
+            EditorGUI.LabelField(new Rect(row2.x + 150, row2.y, row2.width - 150, line), range,
+                template == null ? EditorStyles.boldLabel : EditorStyles.miniLabel);
+            if (template == null)
+                EditorGUI.LabelField(new Rect(row2.xMax - 160, row2.y, 160, line), "No template: uses fallback", EditorStyles.miniLabel);
+        };
+        return list;
+    }
+
+    // ---------- Floors tab ----------
+
+    void DrawFloors()
+    {
+        int total = tower.TotalFloors;
+        if (total == 0)
+        {
+            EditorGUILayout.HelpBox("The tower has no floors. Add a section in the Structure tab.", MessageType.Info);
+            return;
+        }
+
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            DrawFloorList(total);
+            using (new EditorGUILayout.VerticalScope())
+                DrawSelectedFloor();
+        }
+    }
+
+    void DrawFloorList(int total)
+    {
+        using var scroll = new EditorGUILayout.ScrollViewScope(floorListScroll, GUILayout.Width(ListWidth));
+        floorListScroll = scroll.scrollPosition;
+
+        int lastSection = -1;
+        for (int floor = 1; floor <= total; floor++)
+        {
+            int sectionIndex = tower.SectionIndexFor(floor);
+            if (sectionIndex != lastSection)
+            {
+                lastSection = sectionIndex;
+                EditorGUILayout.LabelField(tower.sections[sectionIndex].name, EditorStyles.boldLabel);
+            }
+            FloorRow(floor, tower.FindLocked(floor) != null, tower.TemplateFor(floor));
+        }
+
+        bool header = false;
+        foreach (var locked in tower.lockedFloors)
+        {
+            if (locked.floorNumber <= total) continue;
+            if (!header)
+            {
+                EditorGUILayout.LabelField("Past the end (not played)", EditorStyles.boldLabel);
+                header = true;
+            }
+            FloorRow(locked.floorNumber, true, null);
+        }
+    }
+
+    void FloorRow(int floor, bool locked, FloorSettings template)
+    {
+        string label = $"{floor,3}   {(locked ? "LOCKED" : "random")}";
+        if (template != null && template.safeFloor) label += "   SAFE";
+        var style = new GUIStyle(EditorStyles.label) { fontStyle = locked ? FontStyle.Bold : FontStyle.Normal };
+        bool selected = floor == selectedFloor;
+        var rect = GUILayoutUtility.GetRect(new GUIContent(label), style);
+        if (selected) EditorGUI.DrawRect(rect, new Color(0.24f, 0.48f, 0.9f, 0.45f));
+        if (GUI.Button(rect, label, style))
+        {
+            selectedFloor = floor;
+            painter.SelectedSpawn = -1;
+            GUI.FocusControl(null);
+        }
+    }
+
+    void DrawSelectedFloor()
+    {
+        if (runSettings == null || directorSettings == null)
+        {
+            EditorGUILayout.HelpBox("Assign Run and Director settings in the toolbar.", MessageType.Warning);
+            return;
+        }
+
+        int floor = selectedFloor;
+        var section = tower.SectionFor(floor);
+        var template = section?.template;
+        var locked = tower.FindLocked(floor);
+        bool safe = template != null && template.safeFloor;
+
+        EditorGUILayout.LabelField(
+            $"Floor {floor}   {(section != null ? section.name : "past the end")}   " +
+            $"{(template != null ? template.name : "")}{(safe ? "   SAFE" : "")}", EditorStyles.boldLabel);
+
+        if (locked == null) DrawRandomFloor(floor, template, safe);
+        else DrawLockedFloor(floor, locked, template, safe);
+    }
+
+    void DrawRandomFloor(int floor, FloorSettings template, bool safe)
+    {
+        if (template == null)
+        {
+            EditorGUILayout.HelpBox("This section has no template.", MessageType.Warning);
+            return;
+        }
+
+        if (!previewSeeds.TryGetValue(floor, out int seed)) previewSeeds[floor] = seed = 1000 + floor * 7919;
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField("Random every run. Preview seed", GUILayout.Width(200));
+            previewSeeds[floor] = seed = EditorGUILayout.IntField(seed, GUILayout.Width(80));
+            if (GUILayout.Button("Reroll", GUILayout.Width(70))) previewSeeds[floor] = seed = Random.Range(1, 999999);
+            if (GUILayout.Button("Lock this floor", GUILayout.Width(120)) && preview != null)
+            {
+                Undo.RecordObject(tower, "Lock floor");
+                tower.lockedFloors.Add(new LockedFloor { floorNumber = floor, layout = FloorLayout.FromGenerated(preview, template) });
+                EditorUtility.SetDirty(tower);
+                return;
+            }
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("Play from here", GUILayout.Width(110))) PlayFrom(floor);
+        }
+
+        if (Event.current.type == EventType.Layout || preview == null)
+        {
+            preview = FloorPipeline.Generate(floor, seed, template, runSettings, directorSettings, safe);
+            previewLayout = FloorLayout.FromGenerated(preview, template);
+        }
+        DrawStatus(preview);
+        var area = GUILayoutUtility.GetRect(10, 10, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+        painter.OnGUI(area, previewLayout, preview, false);
+    }
+
+    void DrawLockedFloor(int floor, LockedFloor locked, FloorSettings template, bool safe)
+    {
+        var layout = locked.layout;
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("Regenerate", GUILayout.Width(100)) && template != null &&
+                EditorUtility.DisplayDialog("Regenerate floor", $"Replace floor {floor}'s layout with a new random one? (Undo works)", "Regenerate", "Cancel"))
+            {
+                var fresh = FloorPipeline.Generate(floor, Random.Range(1, 999999), template, runSettings, directorSettings, safe);
+                Undo.RecordObject(tower, "Regenerate floor");
+                locked.layout = FloorLayout.FromGenerated(fresh, template);
+                EditorUtility.SetDirty(tower);
+                painter.SelectedSpawn = -1;
+                return;
+            }
+            if (GUILayout.Button("Unlock", GUILayout.Width(70)) &&
+                EditorUtility.DisplayDialog("Unlock floor", $"Floor {floor} goes back to random and its edits are dropped. (Undo works)", "Unlock", "Cancel"))
+            {
+                Undo.RecordObject(tower, "Unlock floor");
+                tower.lockedFloors.Remove(locked);
+                EditorUtility.SetDirty(tower);
+                return;
+            }
+            if (GUILayout.Button("Copy", GUILayout.Width(50))) clipboard = layout.Clone();
+            using (new EditorGUI.DisabledScope(clipboard == null))
+                if (GUILayout.Button("Paste", GUILayout.Width(50)))
+                {
+                    Undo.RecordObject(tower, "Paste floor");
+                    locked.layout = clipboard.Clone();
+                    EditorUtility.SetDirty(tower);
+                    return;
+                }
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("Play from here", GUILayout.Width(110))) PlayFrom(floor);
+        }
+
+        DrawBrushBar();
+
+        if (Event.current.type == EventType.Layout || preview == null || preview.Grid == null)
+            preview = FloorPipeline.FromLayout(floor, layout, template, runSettings, directorSettings, safe);
+        DrawStatus(preview);
+
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            var area = GUILayoutUtility.GetRect(10, 10, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            if (painter.OnGUI(area, layout, preview, true))
+            {
+                EditorUtility.SetDirty(tower);
+                Repaint();
+            }
+            using (new EditorGUILayout.VerticalScope(GUILayout.Width(SidePanelWidth)))
+                DrawSidePanel(layout);
+        }
+    }
+
+    void DrawBrushBar()
+    {
+        using (new EditorGUILayout.HorizontalScope())
+            foreach (var (brush, label, tip) in FloorLayoutPainter.Brushes)
+            {
+                var old = GUI.backgroundColor;
+                if (brush is LayoutBrush.Door or LayoutBrush.Elevator or LayoutBrush.Window or LayoutBrush.Vent)
+                    GUI.backgroundColor = FloorLayoutPainter.SpawnColor(brush switch
+                    {
+                        LayoutBrush.Door => SpawnKind.Door,
+                        LayoutBrush.Elevator => SpawnKind.Elevator,
+                        LayoutBrush.Window => SpawnKind.Window,
+                        _ => SpawnKind.Vent,
+                    });
+                if (GUILayout.Toggle(painter.Brush == brush, new GUIContent(label, tip), EditorStyles.miniButton))
+                    painter.Brush = brush;
+                GUI.backgroundColor = old;
+            }
+    }
+
+    void DrawStatus(GeneratedFloor floor)
+    {
+        if (floor == null) return;
+        int patterns = floor.Director?.Picks.Count ?? 0;
+        string budget = floor.Director != null ? $"   cost {floor.Director.Spent}   density {floor.Director.DensityUsed}/{floor.Director.DensityCap}" : "";
+        if (floor.Path == null)
+            EditorGUILayout.HelpBox("No safe path from IN to OUT (walls, glass, desks or danger zones block it). " +
+                                    "The floor still plays.", MessageType.Warning);
+        else
+            EditorGUILayout.LabelField($"Safe path: {floor.Path.Count} cells   patterns {patterns}{budget}", EditorStyles.miniLabel);
+    }
+
+    void DrawSidePanel(FloorLayout layout)
+    {
+        EditorGUILayout.LabelField("Floor", EditorStyles.boldLabel);
+        EditorGUI.BeginChangeCheck();
+        int zones = EditorGUILayout.IntSlider("Zones", layout.zoneCount, 1, 6);
+        int pads = EditorGUILayout.IntSlider("Pad columns", layout.padColumns, 2, Mathf.Max(2, layout.width / 3));
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(tower, "Edit floor zones");
+            layout.zoneCount = zones;
+            layout.padColumns = pads;
+            EditorUtility.SetDirty(tower);
+        }
+        EditorGUILayout.LabelField($"Size {layout.width} x {layout.height}", EditorStyles.miniLabel);
+
+        EditorGUILayout.Space(8);
+        int index = painter.SelectedSpawn;
+        if (index < 0 || index >= layout.spawns.Count)
+        {
+            EditorGUILayout.HelpBox("Select brush: click a spawn to set its pattern.\nDoor / Elevator / Window go in " +
+                                    "outer walls, Vent inside.", MessageType.None);
+            return;
+        }
+
+        var spec = layout.spawns[index];
+        EditorGUILayout.LabelField($"Spawn {index}: {spec.kind} ({spec.side})", EditorStyles.boldLabel);
+
+        var names = new List<string> { "(none)" };
+        foreach (var p in directorSettings.patterns) names.Add(p.name);
+        int current = Mathf.Max(0, names.IndexOf(spec.pattern));
+
+        EditorGUI.BeginChangeCheck();
+        int picked = EditorGUILayout.Popup("Pattern", current, names.ToArray());
+        bool random = EditorGUILayout.Toggle("Random start delay", spec.startDelay < 0f);
+        float delay = random ? -1f : EditorGUILayout.FloatField("Start delay (s)", Mathf.Max(0f, spec.startDelay));
+
+        var pattern = picked > 0 ? directorSettings.patterns[picked - 1] : null;
+        int partner = spec.partner;
+        if (pattern != null && pattern.placement == PatternPlacement.Pair)
+        {
+            var candidates = FloorLayoutPainter.PartnerCandidates(layout, index);
+            var labels = new List<string> { "(none)" };
+            foreach (var c in candidates) labels.Add($"{c}: {layout.spawns[c].kind} ({layout.spawns[c].side})");
+            int at = Mathf.Max(0, candidates.IndexOf(spec.partner) + 1);
+            at = EditorGUILayout.Popup("Partner", at, labels.ToArray());
+            partner = at > 0 ? candidates[at - 1] : -1;
+        }
+        else partner = -1;
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(tower, "Edit spawn");
+            spec.pattern = picked > 0 ? names[picked] : "";
+            spec.startDelay = delay;
+            spec.partner = partner;
+            EditorUtility.SetDirty(tower);
+        }
+
+        if (pattern != null)
+        {
+            EditorGUILayout.LabelField($"cost {pattern.cost}   density {pattern.density}   {pattern.placement}", EditorStyles.miniLabel);
+            if (pattern.placement == PatternPlacement.Vent && spec.kind != SpawnKind.Vent ||
+                pattern.placement == PatternPlacement.Wall && spec.kind == SpawnKind.Vent)
+                EditorGUILayout.HelpBox($"{pattern.name} is meant for a {pattern.placement} spawn.", MessageType.Info);
+        }
+
+        EditorGUILayout.Space(6);
+        if (GUILayout.Button("Delete spawn"))
+        {
+            Undo.RecordObject(tower, "Delete spawn");
+            layout.RemoveSpawn(index);
+            painter.SelectedSpawn = -1;
+            EditorUtility.SetDirty(tower);
+        }
+    }
+
+    // ---------- Play ----------
+
+    void PlayFrom(int floor)
+    {
+        var level = Object.FindFirstObjectByType<LevelGenerator>();
+        if (level == null)
+        {
+            EditorUtility.DisplayDialog("Play from here", "Open the Game scene first (SuperBulltHell > Open Game Scene).", "OK");
+            return;
+        }
+        if (level.Tower != tower &&
+            !EditorUtility.DisplayDialog("Play from here", "The open scene plays a different tower (or none). Play anyway?", "Play", "Cancel"))
+            return;
+        AssetDatabase.SaveAssets();
+        DevStartFloor.Request(floor);
+        EditorApplication.EnterPlaymode();
+    }
+}

@@ -29,6 +29,8 @@ public class LevelGenerator : MonoBehaviour
     public GeneratedFloor Generate(int floorNumber, int seed)
     {
         Current = TowerPipeline.Generate(tower, floorNumber, seed, floorSettings, runSettings, directorSettings);
+        if (Current.Locked && Current.Path == null)
+            Debug.LogWarning($"Floor {floorNumber} (locked): no safe path from entrance to stairwell. Fix it in the Tower Builder.");
         CurrentFloor.Set(Current.Grid);
         Generated?.Invoke(Current);
         return Current;

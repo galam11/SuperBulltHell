@@ -64,11 +64,18 @@ public class SpawnMarkers : MonoBehaviour
             SpawnKind.Window => art.window,
             _ => art.door,
         };
-        Vector2 center = new(point.Cell.x + point.Width * 0.5f, point.Cell.y + 0.5f);
-        var size = new Vector2(point.Width - 0.12f, point.Kind == SpawnKind.Window ? 0.35f : 0.8f);
+        // Markers run along the wall: horizontal in the top/bottom walls, vertical in the side walls.
+        bool side = point.IsSide;
+        Vector2 center = side
+            ? new Vector2(point.Cell.x + 0.5f, point.Cell.y + point.Width * 0.5f)
+            : new Vector2(point.Cell.x + point.Width * 0.5f, point.Cell.y + 0.5f);
+        var along = point.Width - 0.12f;
+        var across = point.Kind == SpawnKind.Window ? 0.35f : 0.8f;
+        var size = side ? new Vector2(across, along) : new Vector2(along, across);
         var sr = SpriteFactory.Make(point.Kind.ToString(), art.square, root, center, size, color, SortingOrders.SpawnMarker);
         if (point.Kind == SpawnKind.Elevator) // door seam
-            SpriteFactory.Make("Seam", art.square, root, center, new Vector2(0.05f, 0.8f), new Color(0.3f, 0.3f, 0.34f), SortingOrders.SpawnMarker + 1);
+            SpriteFactory.Make("Seam", art.square, root, center, side ? new Vector2(0.8f, 0.05f) : new Vector2(0.05f, 0.8f),
+                new Color(0.3f, 0.3f, 0.34f), SortingOrders.SpawnMarker + 1);
         return sr;
     }
 }

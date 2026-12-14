@@ -118,8 +118,6 @@ public static class FloorPipeline
 
         result.Danger = PathValidator.DangerMap(grid, active, run.dangerRadius);
         result.Path = PathValidator.FindSafePath(grid, result.Danger);
-        if (result.Path == null)
-            Debug.LogWarning($"Floor {floor} (locked): no safe path from entrance to stairwell.");
         return result;
     }
 }
