@@ -265,7 +265,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivorGroup
   run: {fileID: 39791268}
-  horde: {fileID: 11400000, guid: cf71146ca47704720a3a7086d77e7000, type: 2}
   count: 5
 --- !u!1001 &454948749
 PrefabInstance:
@@ -636,7 +635,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorDebugOverlay
   level: {fileID: 1351162118}
-  art: {fileID: 11400000, guid: ccdc085b508b34fadb3db6cc527f7e5c, type: 2}
+  prefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
 --- !u!1 &618406796
 GameObject:
   m_ObjectHideFlags: 0
@@ -669,6 +668,7 @@ MonoBehaviour:
   hordeSettings: {fileID: 11400000, guid: cf71146ca47704720a3a7086d77e7000, type: 2}
   runSettings: {fileID: 11400000, guid: a1ea949742eca432d89072583178633d, type: 2}
   zombiePrefab: {fileID: 7692329392783056137, guid: c2226d6acd51a4c6dae6ea55ba1d5fe8, type: 3}
+  emitterPrefab: {fileID: 5706083479749586997, guid: cee82a1a02b564dbf8b1702d32d78a17, type: 3}
 --- !u!4 &618406798
 Transform:
   m_ObjectHideFlags: 0
@@ -816,8 +816,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DecalLayer
   level: {fileID: 1351162118}
-  art: {fileID: 11400000, guid: ccdc085b508b34fadb3db6cc527f7e5c, type: 2}
+  prefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
   maxDecals: 400
+  splatScale: {x: 0.85, y: 1.2}
+  debrisPieces: 5
+  debrisSpread: 0.4
+  debrisScale: {x: 0.6, y: 1.4}
+  debrisShade: {x: 0.45, y: 0.7}
 --- !u!1 &1311715553
 GameObject:
   m_ObjectHideFlags: 0
@@ -863,7 +868,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorView
   level: {fileID: 1351162118}
-  art: {fileID: 11400000, guid: ccdc085b508b34fadb3db6cc527f7e5c, type: 2}
+  prefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
+  outsideBand: 40
 --- !u!1 &1351162117
 GameObject:
   m_ObjectHideFlags: 0
@@ -963,8 +969,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnMarkers
   level: {fileID: 1351162118}
-  art: {fileID: 11400000, guid: ccdc085b508b34fadb3db6cc527f7e5c, type: 2}
-  pulseSpeed: 6
+  prefabs: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
 --- !u!1 &1638794084
 GameObject:
   m_ObjectHideFlags: 0

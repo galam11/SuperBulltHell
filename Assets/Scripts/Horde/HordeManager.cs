@@ -11,6 +11,8 @@ public class HordeManager : MonoBehaviour
     [SerializeField] RunSettings runSettings;
     [Tooltip("Zombie prefab: SpriteRenderer + Bullet + Zombie.")]
     [SerializeField] Bullet zombiePrefab;
+    [Tooltip("One emitter is placed per director pick.")]
+    [SerializeField] HordeEmitter emitterPrefab;
 
     readonly List<HordeEmitter> emitters = new();
     float floorTime;
@@ -42,9 +44,8 @@ public class HordeManager : MonoBehaviour
         foreach (var pick in floor.Director.Picks)
         {
             if (!pick.Placed) continue;
-            var go = new GameObject($"Emitter {pick.Pattern.name}");
-            go.transform.SetParent(transform, false);
-            var emitter = go.AddComponent<HordeEmitter>();
+            var emitter = Instantiate(emitterPrefab, transform);
+            emitter.name = $"Emitter {pick.Pattern.name}";
             emitter.Init(pick.Pattern, pick.Point, pick.Partner, floor.Grid.Zones[Mathf.Clamp(pick.Zone, 0, floor.Grid.Zones.Count - 1)], zombiePrefab,
                 hordeSettings, pick.StartDelay >= 0f
                     ? pick.StartDelay

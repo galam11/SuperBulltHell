@@ -4,13 +4,18 @@ using UnityEngine;
 /// <summary>
 /// A movable obstacle. Blocks the player and zombies. Each zombie (or shot) that hits it
 /// shoves it a little and damages it; at 0 HP it breaks into debris and frees its space.
+/// Lives on the desk prefab; the footprint (<see cref="size"/>) is separate from the art.
 /// </summary>
 public class Desk : MonoBehaviour
 {
     public static readonly List<Desk> All = new();
 
+    [Tooltip("Renderer that darkens with damage and flashes on hits.")]
+    [SerializeField] SpriteRenderer body;
+    [Tooltip("Collision footprint in world units (independent of the sprite).")]
+    [SerializeField] Vector2 size = new(0.9f, 0.9f);
+
     FloorGrid grid;
-    SpriteRenderer body;
     Vector2 halfSize;
     Color baseColor;
     int hp, maxHp;
@@ -27,11 +32,11 @@ public class Desk : MonoBehaviour
         }
     }
 
-    public void Init(FloorGrid floor, SpriteRenderer renderer, Vector2 size, int hitPoints, float shoveDistance)
+    /// <summary>Set up a freshly placed desk for <paramref name="floor"/>.</summary>
+    public void Init(FloorGrid floor, int hitPoints, float shoveDistance)
     {
         grid = floor;
-        body = renderer;
-        baseColor = renderer.color;
+        if (body != null) baseColor = body.color;
         halfSize = size * 0.5f;
         hp = maxHp = Mathf.Max(1, hitPoints);
         shove = shoveDistance;

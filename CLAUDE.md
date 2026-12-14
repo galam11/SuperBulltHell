@@ -27,6 +27,7 @@ _Last updated: 2026-12-14 (Gal + Claude)._
 
 Branch `main` has a playable **endless-descent demo** of the core loop.
 Branch `feat/tower-builder` adds the **Tower Builder** (designed tower, locked/hand-edited floors); not merged yet.
+Branch `feat/env-prefabs` (on top of it) builds every floor object from **prefabs**; not merged yet.
 
 Done:
 - Player movement on real time; time system with effectors (see Architecture).
@@ -92,7 +93,11 @@ Later (from the design doc):
 - **Health**: 3 HP per run; safe floors restore HP; death restarts from the roof.
 - **Ammo**: 6 per floor, pierce 3 -- likely to change, keep it in `PlayerSettings`.
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
-- **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`), swappable through `ArtSettings`.
+- **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
+  (`Assets/Prefabs/`): swap sprites / add textures there. `ArtSettings` only seeds prefabs the editor creates.
+- **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
+  `AddComponent` + sprite setup). Code only `Instantiate`s prefabs and positions/scales/tints them. Empty grouping
+  parents (`Layout`, `Decals`, ...) are the only code-made objects; `BulletPool` keeps a last-resort fallback.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -139,6 +144,8 @@ Structure:
   previewed in the Editor and tested.
 - **Data in ScriptableObjects, not in code.** No magic numbers in gameplay code: tunables go in a
   `Settings` asset (or a `[SerializeField]` with `[Tooltip]` for component-local tuning).
+- **Visuals are prefabs**, never built in code (see Design decisions). A new kind of object = a new prefab
+  + a slot in a settings asset (e.g. `EnvironmentPrefabs`).
 - **References are wired in the scene/prefab** (`[SerializeField] private` fields), not found at runtime
   (`Find`, `FindObjectOfType` only as a last-resort fallback). Keep statics to the documented few.
 
@@ -162,6 +169,7 @@ Style:
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
    (Player, Zombie, PlayerShot from the settings). Settings assets are created only if missing.
+   **SuperBulltHell > Create Missing Environment Prefabs** recreates only deleted environment prefabs.
 5. Design the tower: **SuperBulltHell > Tower Builder** (or double-click `Tower.asset`). "Use in scene" assigns
    it to the open scene's LevelGenerator; "Play from here" starts Play on the selected floor.
 
@@ -192,11 +200,16 @@ Style:
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
 
 ### Game systems (one job per component; systems talk through events)
-- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `ArtSettings` (sprites + palette). Tune here, not in code.
-- **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors), `Zombie` (pooled Bullet + Zombie), `PlayerShot`. Menu SuperBulltHell > Rebuild Prefabs regenerates them from settings.
+- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `ArtSettings` (sprites + character colors used when creating prefabs), `EnvironmentPrefabs` (every floor prefab; one asset per future theme). Tune here, not in code.
+- **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors), `Zombie` (pooled Bullet + Zombie), `PlayerShot`, `HordeEmitter`. Menu SuperBulltHell > Rebuild Prefabs regenerates Player/Zombie/PlayerShot from settings.
+- **Environment prefabs** (`Assets/Prefabs/Environment/`: Tile, Tile Alt, Wall, Glass, Entrance, Stairwell, Outside, Desk;
+  `SpawnPoints/`: Door, Elevator, Window, Vent (`SpawnMarker`: drawn in the top wall, `cells` wide, rotated/stretched in code,
+  pulses when active); `Decals/`: Splat, Debris, Survivor; `Debug/`: Debug Cell, Debug Dot). Listed in `EnvironmentPrefabs`.
+  Menu SuperBulltHell > Create Missing Environment Prefabs (`EnvironmentPrefabBuilder`) only creates missing ones,
+  never overwrites an edited prefab. `Desk` has its own collision `size`, separate from its art.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (layout) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
-- **LevelGenerator**: runs the pipeline, sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
-- **HordeManager**: spawns/clears `HordeEmitter`s for a generated floor; depth speed + linger fire-rate multipliers.
+- **LevelGenerator**: runs the pipeline, sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
+- **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
 - **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `LockedFloor` by number), `FloorLayout` (a whole

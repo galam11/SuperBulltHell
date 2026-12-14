@@ -1,14 +1,16 @@
 using UnityEngine;
 
 /// <summary>
-/// Draws the static layout of the current floor: tiles, walls, glass, entrance, stairwell,
-/// the dark outside band (hides zombies before they pour in) and the desks.
+/// Builds the static layout of the current floor from <see cref="EnvironmentPrefabs"/>: tiles, walls,
+/// glass, entrance, stairwell, the dark outside band (hides zombies before they pour in) and the desks.
 /// Rebuilds itself whenever the <see cref="LevelGenerator"/> generates a floor.
 /// </summary>
 public class FloorView : MonoBehaviour
 {
     [SerializeField] LevelGenerator level;
-    [SerializeField] ArtSettings art;
+    [SerializeField] EnvironmentPrefabs prefabs;
+    [Tooltip("How far the outside band reaches past the floor, in world units.")]
+    [SerializeField, Min(1f)] float outsideBand = 40f;
 
     Transform root;
 
@@ -44,48 +46,53 @@ public class FloorView : MonoBehaviour
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
             {
-                Vector2 c = FloorGrid.Center(new Vector2Int(x, y));
+                var cell = new Vector2Int(x, y);
                 switch (grid.Get(x, y))
                 {
                     case CellType.Wall:
-                        SpriteFactory.Make($"Wall {x},{y}", art.square, walls, c, Vector2.one, art.wall, SortingOrders.Wall);
+                        Place(prefabs.wall, walls, cell);
                         break;
                     case CellType.Glass:
-                        SpriteFactory.Make($"Tile {x},{y}", art.square, tiles, c, Vector2.one, Tile(x, y), SortingOrders.Floor);
-                        SpriteFactory.Make($"Glass {x},{y}", art.square, walls, c, new Vector2(0.86f, 0.86f), art.glass, SortingOrders.Glass);
+                        Place(Tile(x, y), tiles, cell);
+                        Place(prefabs.glass, walls, cell);
                         break;
                     default:
-                        SpriteFactory.Make($"Tile {x},{y}", art.square, tiles, c, Vector2.one, Tile(x, y), SortingOrders.Floor);
+                        Place(Tile(x, y), tiles, cell);
                         break;
                 }
             }
 
-        SpriteFactory.Make("Entrance", art.square, root, FloorGrid.Center(grid.Entrance), new Vector2(0.9f, 0.9f),
-            art.entrance, SortingOrders.Decal);
-        SpriteFactory.Make("Stairwell", art.square, root, FloorGrid.Center(grid.Exit), new Vector2(0.94f, 0.94f),
-            art.exit, SortingOrders.Decal);
-        var arrow = SpriteFactory.Make("Stairwell Arrow", art.triangle, root, FloorGrid.Center(grid.Exit),
-            new Vector2(0.55f, 0.45f), new Color(0.2f, 0.15f, 0.05f), SortingOrders.Decal + 1);
-        arrow.transform.rotation = Quaternion.Euler(0f, 0f, 180f); // stairs go down
+        Place(prefabs.entrance, root, grid.Entrance);
+        Place(prefabs.stairwell, root, grid.Exit);
 
         var settings = floor.Template != null ? floor.Template : level.FloorSettings;
-        foreach (var cell in grid.DeskCells)
-        {
-            var size = new Vector2(0.9f, 0.9f);
-            var sr = SpriteFactory.Make($"Desk {cell.x},{cell.y}", art.square, desks, FloorGrid.Center(cell), size,
-                art.desk, SortingOrders.Desk);
-            sr.gameObject.AddComponent<Desk>().Init(grid, sr, size, settings.deskHp, settings.deskShove);
-        }
+        if (prefabs.desk != null)
+            foreach (var cell in grid.DeskCells)
+            {
+                var desk = Instantiate(prefabs.desk, FloorGrid.Center(cell), Quaternion.identity, desks);
+                desk.Init(grid, settings.deskHp, settings.deskShove);
+            }
     }
 
     void BuildOutside(FloorGrid grid)
     {
-        const float band = 40f;
-        float w = grid.Width, h = grid.Height;
-        SpriteFactory.Make("Outside L", art.square, root, new Vector2(-band * 0.5f, h * 0.5f), new Vector2(band, h + band * 2f), art.outside, SortingOrders.Outside);
-        SpriteFactory.Make("Outside R", art.square, root, new Vector2(w + band * 0.5f, h * 0.5f), new Vector2(band, h + band * 2f), art.outside, SortingOrders.Outside);
-        SpriteFactory.Make("Outside T", art.square, root, new Vector2(w * 0.5f, h + band * 0.5f), new Vector2(w, band), art.outside, SortingOrders.Outside);
-        SpriteFactory.Make("Outside B", art.square, root, new Vector2(w * 0.5f, -band * 0.5f), new Vector2(w, band), art.outside, SortingOrders.Outside);
+        if (prefabs.outside == null) return;
+        float band = outsideBand, w = grid.Width, h = grid.Height;
+        Band(new Vector2(-band * 0.5f, h * 0.5f), new Vector2(band, h + band * 2f));
+        Band(new Vector2(w + band * 0.5f, h * 0.5f), new Vector2(band, h + band * 2f));
+        Band(new Vector2(w * 0.5f, h + band * 0.5f), new Vector2(w, band));
+        Band(new Vector2(w * 0.5f, -band * 0.5f), new Vector2(w, band));
+    }
+
+    void Band(Vector2 center, Vector2 size)
+    {
+        var band = Instantiate(prefabs.outside, center, Quaternion.identity, root);
+        band.transform.localScale = Vector3.Scale(band.transform.localScale, new Vector3(size.x, size.y, 1f));
+    }
+
+    static void Place(GameObject prefab, Transform parent, Vector2Int cell)
+    {
+        if (prefab != null) Instantiate(prefab, FloorGrid.Center(cell), Quaternion.identity, parent);
     }
 
     Transform Child(string name)
@@ -95,5 +102,5 @@ public class FloorView : MonoBehaviour
         return t;
     }
 
-    Color Tile(int x, int y) => ((x + y) & 1) == 0 ? art.tileA : art.tileB;
+    GameObject Tile(int x, int y) => ((x + y) & 1) == 1 && prefabs.tileAlt != null ? prefabs.tileAlt : prefabs.tile;
 }
