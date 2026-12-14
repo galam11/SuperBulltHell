@@ -74,8 +74,8 @@ Not verified yet:
 - The shot time-pulse (`TimePulseEffector`) compiles and is wired but was not play-tested with a real click.
   Test: Play, stand still, click -> HUD shows `TIME xN (Shot)` and time jumps then fades.
 - Room stamp Inspector painting by mouse (drawn and checked in a capture; stamps were made by script).
-  Wide AgainstWall stamps (Meeting Room) are placed rarely: their solid cells must avoid the space in front
-  of wall spawns. Tune weights, or make them narrower.
+  All example stamps use anchor Anywhere (Gal: rooms anywhere on the floor, not only by a wall). AgainstWall
+  stays available; wide AgainstWall stamps fit rarely (solid cells must avoid the space in front of wall spawns).
 - Survivor prefab on a safe floor (`SurvivorGroup`) after the prefab change: not seen in Play yet.
   Floor, desks, debris, splats, spawn markers and the debug overlay were play-tested.
 

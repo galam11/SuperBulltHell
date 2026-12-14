@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Cubicles
   m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
   weight: 1.2
-  anchor: 1
+  anchor: 0
   canMirror: 0
   shape:
     width: 3

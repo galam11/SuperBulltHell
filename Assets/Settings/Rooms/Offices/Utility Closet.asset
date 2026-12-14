@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Utility Closet
   m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
   weight: 0.6
-  anchor: 1
+  anchor: 0
   canMirror: 1
   shape:
     width: 4

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Admin Desk
   m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
   weight: 0.5
-  anchor: 1
+  anchor: 0
   canMirror: 1
   shape:
     width: 2
