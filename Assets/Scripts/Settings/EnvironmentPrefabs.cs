@@ -1,9 +1,11 @@
 using UnityEngine;
 
 /// <summary>
-/// Every prefab a floor is built from: tiles, walls, glass, desks, spawn point markers, decals and
-/// debug cells. Floor views only place these; how they look lives in the prefabs (swap sprites,
-/// add textures, children, animations there). Make another asset to give a floor a different theme.
+/// A floor's look: every prefab a floor is built from (tiles, walls, glass, desks, spawn point markers,
+/// decals, debug cells). Floor views only place these; how they look lives in the prefabs.
+/// One asset per look ("theme"): pick it on a <see cref="FloorSettings"/> template or a tower section.
+/// Empty slots fall back to the scene's default set. New theme: right-click this asset >
+/// SuperBulltHell > New Theme From This Prefab Set (makes prefab variants you can restyle).
 /// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Settings/Environment Prefabs", fileName = "EnvironmentPrefabs")]
 public class EnvironmentPrefabs : ScriptableObject
@@ -41,6 +43,18 @@ public class EnvironmentPrefabs : ScriptableObject
     public SpriteRenderer debugCell;
     [Tooltip("A path dot.")]
     public SpriteRenderer debugDot;
+
+    /// <summary>
+    /// The prefab in one slot of <paramref name="theme"/>, or the same slot of <paramref name="fallback"/>
+    /// when the theme is missing or leaves that slot empty.
+    /// </summary>
+    public static T Pick<T>(EnvironmentPrefabs theme, EnvironmentPrefabs fallback, System.Func<EnvironmentPrefabs, T> slot)
+        where T : Object
+    {
+        T value = theme != null ? slot(theme) : null;
+        if (value == null && fallback != null) value = slot(fallback);
+        return value;
+    }
 
     /// <summary>The marker prefab for a spawn kind.</summary>
     public SpawnMarker MarkerFor(SpawnKind kind) => kind switch

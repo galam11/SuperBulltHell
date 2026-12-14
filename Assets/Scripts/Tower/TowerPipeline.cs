@@ -20,6 +20,7 @@ public static class TowerPipeline
             ? FloorPipeline.FromLayout(floor, layout, template, run, director, safe)
             : FloorPipeline.Generate(floor, seed, template, run, director, safe);
         result.SectionName = section?.name ?? "";
+        if (section?.environmentOverride != null) result.Environment = section.environmentOverride;
         result.TowerFloorCount = tower.TotalFloors;
         return result;
     }

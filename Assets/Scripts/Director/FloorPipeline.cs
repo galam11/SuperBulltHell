@@ -8,6 +8,8 @@ public class GeneratedFloor
     public bool IsSafe;
     /// <summary>Template the floor came from (desk tuning etc.). Locked floors keep their section's template.</summary>
     public FloorSettings Template;
+    /// <summary>Prefab set to build this floor from (section override, else the template's). Null = the scene default.</summary>
+    public EnvironmentPrefabs Environment;
     /// <summary>Tower section name, empty without a tower.</summary>
     public string SectionName = "";
     /// <summary>Floors in the tower, 0 = endless (no tower).</summary>
@@ -34,7 +36,8 @@ public static class FloorPipeline
     public static GeneratedFloor Generate(int floor, int seed, FloorSettings template, RunSettings run,
         DirectorSettings director, bool isSafe)
     {
-        var result = new GeneratedFloor { FloorNumber = floor, IsSafe = isSafe, Seed = seed, Template = template };
+        var result = new GeneratedFloor { FloorNumber = floor, IsSafe = isSafe, Seed = seed, Template = template,
+            Environment = template != null ? template.environment : null };
         int budget = template.AdjustBudget(run.BudgetFor(floor));
 
         for (int attempt = 0; attempt <= run.maxGenerateAttempts; attempt++)
@@ -80,7 +83,7 @@ public static class FloorPipeline
         var grid = layout.ToGrid();
         var result = new GeneratedFloor
         {
-            FloorNumber = floor, IsSafe = isSafe, Template = template, Grid = grid, Attempts = 1, IsLocked = true,
+            FloorNumber = floor, IsSafe = isSafe, Template = template, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsLocked = true,
         };
 
         var active = new List<SpawnPoint>();

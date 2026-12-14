@@ -195,7 +195,7 @@ public class TowerBuilderWindow : EditorWindow
         var property = serializedTower.FindProperty("sections");
         var list = new ReorderableList(serializedTower, property, true, true, true, true)
         {
-            elementHeight = EditorGUIUtility.singleLineHeight * 2 + 10,
+            elementHeight = EditorGUIUtility.singleLineHeight * 3 + 14,
             drawHeaderCallback = r => EditorGUI.LabelField(r, "Structure  (top = first floors)"),
         };
         list.onAddCallback = l =>
@@ -213,6 +213,7 @@ public class TowerBuilderWindow : EditorWindow
             float line = EditorGUIUtility.singleLineHeight;
             var row1 = new Rect(rect.x, rect.y + 4, rect.width, line);
             var row2 = new Rect(rect.x, rect.y + 6 + line, rect.width, line);
+            var row3 = new Rect(rect.x, rect.y + 8 + line * 2, rect.width, line);
 
             int first = tower.FirstFloorOf(index);
             int count = Mathf.Max(1, element.FindPropertyRelative("floorCount").intValue);
@@ -233,6 +234,19 @@ public class TowerBuilderWindow : EditorWindow
             if (template == null) range += "  (no template: fallback)";
             EditorGUI.LabelField(new Rect(row2.x + 144, row2.y, row2.width - 144, line), range,
                 template == null ? EditorStyles.boldLabel : EditorStyles.miniLabel);
+
+            // Look: the section's own prefab set, else the template's.
+            var lookProp = element.FindPropertyRelative("environmentOverride");
+            EditorGUI.LabelField(new Rect(row3.x, row3.y, 50, line), new GUIContent("Look",
+                "Prefab set for this section's floors. Empty = the template's look (or the scene default)."));
+            float lookWidth = row3.width - 50;
+            EditorGUI.PropertyField(new Rect(row3.x + 50, row3.y, lookWidth * 0.55f, line), lookProp, GUIContent.none);
+            if (lookProp.objectReferenceValue == null)
+            {
+                var inherited = template != null ? template.environment : null;
+                EditorGUI.LabelField(new Rect(row3.x + 54 + lookWidth * 0.55f, row3.y, lookWidth * 0.45f - 4, line),
+                    inherited != null ? $"from template: {inherited.name}" : "scene default", EditorStyles.miniLabel);
+            }
         };
         return list;
     }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Places a <see cref="SpawnMarker"/> prefab on every spawn point of the current floor (doors, elevators,
@@ -7,7 +8,9 @@ using UnityEngine;
 public class SpawnMarkers : MonoBehaviour
 {
     [SerializeField] LevelGenerator level;
-    [SerializeField] EnvironmentPrefabs prefabs;
+    [Tooltip("Markers used when the floor's look has none.")]
+    [FormerlySerializedAs("prefabs")]
+    [SerializeField] EnvironmentPrefabs defaultPrefabs;
 
     Transform root;
 
@@ -29,7 +32,8 @@ public class SpawnMarkers : MonoBehaviour
 
         foreach (var point in floor.Grid.SpawnPoints)
         {
-            var prefab = prefabs.MarkerFor(point.Kind);
+            var kind = point.Kind;
+            var prefab = EnvironmentPrefabs.Pick(floor.Environment, defaultPrefabs, p => p.MarkerFor(kind));
             if (prefab == null) continue;
             var marker = Instantiate(prefab, root);
             Place(marker, point);

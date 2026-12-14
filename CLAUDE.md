@@ -45,6 +45,11 @@ Done:
 - **Prefabs for everything** (`feat/env-prefabs`): tiles, walls, glass, entrance, stairwell, outside band, desks,
   spawn markers, splats, debris, survivors, debug marks and horde emitters are prefabs listed in
   `EnvironmentPrefabs`; code only places them. Edit their look in `Assets/Prefabs/`.
+- **Floor looks** (`feat/floor-themes`): each floor can have its own prefab set (`EnvironmentPrefabs`).
+  Pick it on a template (`FloorSettings.environment`) or override per tower section (`environmentOverride`,
+  "Look" row in the Tower Builder). Empty slots fall back to the scene default set. New look: right-click a
+  set > SuperBulltHell > New Theme From This Prefab Set (prefab variants in `Assets/Prefabs/Themes/<name>/`).
+  Example: `Server Room` (dark teal). Not assigned to any section yet.
 - **Naming pass**: unclear names renamed (settings fields, `GeneratedFloor`, `ArtSettings` -> `PrefabDefaults`,
   `LevelGenerator.fallbackFloorSettings`, ...); old serialized names kept via `FormerlySerializedAs`.
 - **Cleanup**: removed the first prototype (SampleScene, `BulletEmitter`, `EnemySpawner`, `Prefabs/Enemies`,
@@ -89,8 +94,8 @@ Agreed / likely next:
 Later (from the design doc):
 - More realistic office layouts (e.g. desks only in proper blocks/rows, rooms).
 - Floor themes: offices (dense walls), cafeteria (fans, bursts), server room (fast streams, narrow aisles),
-  gym (spirals, open), parking garage (crossfire). `FloorSettings`/pattern weights per theme, and an
-  `EnvironmentPrefabs` field on the template so each theme gets its own tiles/walls/desks.
+  gym (spirals, open), parking garage (crossfire). Looks are done (see Floor looks); still to do: pattern
+  weights per theme and real art for each look.
 - Safe-floor survivors offering a choice of upgrades (e.g. slower time when still, more ammo, more HP).
 - Permanent meta-progression from rescued survivors / intel between runs.
 - Boss floor: the super zombie with shifting bullet-hell patterns.
@@ -108,6 +113,9 @@ Later (from the design doc):
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
   (`Assets/Prefabs/`): swap sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.
+- **Look order for a floor**: tower section `environmentOverride` > template `environment` > the view's
+  `defaultPrefabs`, slot by slot (a look may leave slots empty). Locked floors use their section's look.
+  Layout rules (`FloorSettings`) and look (`EnvironmentPrefabs`) stay separate, so one template can wear many looks.
 - **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
   `AddComponent` + sprite setup). Code only `Instantiate`s prefabs and positions/scales/tints them. Empty grouping
   parents (`Layout`, `Decals`, ...) are the only code-made objects; `BulletPool` keeps a last-resort fallback.
@@ -220,13 +228,16 @@ Style:
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
 
 ### Game systems (one job per component; systems talk through events)
-- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `PrefabDefaults` (was `ArtSettings`: sprites + character colors used only when creating prefabs), `EnvironmentPrefabs` (every floor prefab; one asset per future theme). Tune here, not in code.
+- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `PrefabDefaults` (was `ArtSettings`: sprites + character colors used only when creating prefabs), `EnvironmentPrefabs` (a **look**: every floor prefab; one asset per look, e.g. `Server Room.asset`). Tune here, not in code.
 - **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors), `Zombie` (pooled Bullet + Zombie), `PlayerShot`, `HordeEmitter`. Menu SuperBulltHell > Rebuild Prefabs regenerates Player/Zombie/PlayerShot from settings.
 - **Environment prefabs** (`Assets/Prefabs/Environment/`: Tile, Tile Alt, Wall, Glass, Entrance, Stairwell, Outside, Desk;
   `SpawnPoints/`: Door, Elevator, Window, Vent (`SpawnMarker`: drawn in the top wall, `cells` wide, rotated/stretched in code,
   pulses when active); `Decals/`: Splat, Debris, Survivor; `Debug/`: Debug Cell, Debug Dot). Listed in `EnvironmentPrefabs`.
   Menu SuperBulltHell > Create Missing Environment Prefabs (`EnvironmentPrefabBuilder`) only creates missing ones,
   never overwrites an edited prefab. `Desk` has its own collision `size`, separate from its art.
+- **Floor looks**: `GeneratedFloor.Environment` (set in `FloorPipeline` from the template, overridden in
+  `TowerPipeline` by the section). `FloorView`, `SpawnMarkers`, `DecalLayer` read slots through
+  `EnvironmentPrefabs.Pick(look, defaultPrefabs, slot)`. `EnvironmentThemeCreator` (editor) clones a set as variants.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (layout) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
 - **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when there is no tower / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
