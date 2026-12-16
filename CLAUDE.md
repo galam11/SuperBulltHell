@@ -21,6 +21,29 @@ outbreak started. Each floor must be crossed to the stairwell on the opposite si
 - **Roguelike loop.** Death sends the cop back to the roof (helicopter extraction). Every 5th floor is a
   safe survivors floor. The final floor holds the boss (the source of the infection).
 
+## The story (draft)
+
+Full text: `Docs/Story.md` (Word version for submission: `Docs/Story.docx`). Draft by Gal + Claude, not yet reviewed by
+Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe floor / death banners.
+
+- **The lab**: a secret lab in the tower's basement worked on a serum that stretches a second, so a person can think
+  and react while the world almost stops.
+- **The zombies**: on most test subjects it did the opposite: the body kept running, the mind was left behind. They
+  only know how to move forward, and they climb up from the basement.
+- **The cop**: the only test that worked. He signed up for a "sleep study", was told it failed, and does not know what
+  he was given. *Explains the time mechanic: when he stands still, the world stands still.*
+- **The mission**: the tower is sealed and the lobby is lost, so a helicopter drops him on the roof with a pistol and a
+  few bullets. *Explains limited ammo and reaching stairwells instead of killing.*
+- **Subject Zero (the boss)**: the first person the serum broke. Waits in the basement and moves the whole horde like
+  fingers of one hand. *Explains the patterns, and why deeper floors are denser.*
+- **The survivors**: trapped employees on the safe floors. They heal him and reveal the truth in pieces: a locked floor
+  on the elevator panel, white coats at night, a list of names that includes his.
+- **Death**: the helicopter pulls him out and returns him to the roof; by then Subject Zero has moved its pieces.
+  *Explains why floors regenerate.*
+- **Why he goes back**: only he can stand still in front of the horde and live, and the answer to what he is waits below.
+- **Music ideas**: follows time (still = drone and heartbeat, moving = drums and bass); heavier with depth; a warm
+  melody only on survivor floors, and Subject Zero's theme is the same melody, broken.
+
 ## Where we are (status)
 
 _Last updated: 2026-12-16 (Gal + Claude)._
@@ -149,6 +172,10 @@ Agreed / likely next:
    flag/hook on a locked floor.
 4. Real art: replace the placeholder shapes inside the prefabs (`Assets/Prefabs/Environment`, `SpawnPoints`,
    `Decals`). The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
+
+6. **Assignment 8 - Storytelling** (whole team, due Sunday 2026-12-20, 12:00): the story document is drafted. Still to do:
+   pick the game's name (working title: Zombie Tower Descent), put story elements in the prototype, record a
+   prototype video and add its link to the document, submit.
 
 Later (from the design doc):
 - Room stamps follow-ups: rules between rooms (e.g. no two closets side by side), stamps that may hold a wall
