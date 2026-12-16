@@ -94,6 +94,30 @@ Not verified yet:
 - Survivor prefab on a safe floor (`SurvivorGroup`) after the prefab change: not seen in Play yet.
   Floor, desks, debris, splats, spawn markers and the debug overlay were play-tested.
 
+## Five-week plan (2026-12-16 to 2027-01-19)
+
+_Agreed with Gal 2026-12-16. The end date is an assumption (no confirmed submission date), and so is the team size._
+
+| Week | Goal | Work | Done when |
+|---|---|---|---|
+| 1 (Dec 16-22) | Stable base | Finish and merge `feat/pattern-definitions`; per-zone knapsack fix; tests for director, BFS and rooms; safe floor back in the tower | Same seed gives the same floor, tests pass |
+| 2 (Dec 23-29) | Difficulty and PCG | Density cap that grows with depth; patterns per floor type; tool that runs hundreds of seeds and charts difficulty, variety and failures | Difficulty rises to the last floor; charts ready for the presentation |
+| 3 (Dec 30-Jan 5) | Content, replayability | Server Room in the tower plus one more floor type; choice of 3 upgrades on safe floors; saved best floor | Full run with 3 different areas and choices |
+| 4 (Jan 6-12) | Ending and feel | One boss with 2-3 phases built from existing patterns; sound; screen shake and hit effects; start of real art | Boss can be beaten; every action is heard and seen |
+| 5 (Jan 13-19) | Submission, no new features | Menu, pause, real HUD; dev keys off; balancing with 5 outside players; build and presentation | Stable build a stranger understands alone |
+
+Why this order (found by reading the code, game not run):
+- **Difficulty seems to plateau around floor 6-7.** The budget keeps growing, but the density cap (5 per zone, 3 zones)
+  blocks it: on floor 10 about 18 of 35 budget is placed. Estimate from a simplified simulation with the 6 old
+  patterns and 4-9 random spawns; confirm with the week 2 tool.
+- **The knapsack picks patterns that cannot be placed**: it checks total density, but `Place` caps density per zone and
+  drops what does not fit without picking a replacement. Fix after `feat/pattern-definitions` is merged (both edit
+  `KnapsackDirector.cs`).
+- **The tower has no safe floor** (one section, Offices x10), so 3 HP must last the whole run.
+
+If time runs short: cut the extra floor type, the third boss phase and story first. Keep the director fix, charts,
+safe floor, basic sound and the build. After submission: permanent meta-progression and more floor types.
+
 ## Next steps (backlog)
 
 Claim an item by writing your name next to it (and your branch) before you start, so two people don't take
