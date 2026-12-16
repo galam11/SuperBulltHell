@@ -23,7 +23,7 @@ outbreak started. Each floor must be crossed to the stairwell on the opposite si
 
 ## Where we are (status)
 
-_Last updated: 2026-12-14 (Gal + Claude)._
+_Last updated: 2026-12-16 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
 floors; no tower = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -78,6 +78,8 @@ Done:
   `SafeFloorSettings` has no rooms (open floor). New stamp: Create > SuperBulltHell > Room Stamp.
 - Procedural templates now also have: safe flag, allowed patterns (toggles in the inspector), door/window/
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
+- **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
+  kind; see `CREDITS.md` there for contents and sources. Imported without errors, **not used by any prefab yet**.
 
 Not verified yet:
 - Tower Builder painting by hand (mouse) in the window: drawing, lock, edit view, Play from here and the
@@ -111,7 +113,8 @@ Agreed / likely next:
 3. Tower Builder follow-ups: resize a locked floor; preview a template from its own inspector; boss floor
    flag/hook on a locked floor; pattern timing per spawn once `PatternDefinition` exists.
 4. Real art: replace the placeholder shapes inside the prefabs (`Assets/Prefabs/Environment`, `SpawnPoints`,
-   `Decals`). The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
+   `Decals`) using `Assets/ThirdParty`. Its FBX models need rendering to top-down sprites first; its sprites are ready.
+   Still missing: zombie voices, gunshot, music, server racks, elevator. The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
 5. Small debt: `KnapsackDirector.cs` holds three classes (`DirectorPick`, `DirectorResult`, `KnapsackDirector`)
    against the one-class-per-file rule; split when touching it next.
 
@@ -294,6 +297,7 @@ Style:
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
+`Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 only, each with its license; list new packs in `CREDITS.md`.
 `Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
