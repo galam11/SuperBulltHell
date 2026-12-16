@@ -270,7 +270,7 @@ Style:
   `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`, `shooting`,
   `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
   `feat/tower-builder` (+ `feat/remove-prototype`), `feat/env-prefabs`, `feat/naming-pass`,
-  `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor` -> `main`; `feat/pattern-definitions`.
+  `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions` -> `main`.
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
