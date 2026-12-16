@@ -166,6 +166,9 @@ Later (from the design doc):
   straight line and keep walking (not single file, no stop). They overlap on purpose until the line is open, so
   `ZombieSeparation` skips them (`Bullet.IsEntering`). A door inside a small room: the row opens further in, where
   walls and desks stop the fewest zombies.
+- **A spawn's Pattern list shows only what its floor type allows** (Gal): `FloorSettings.allowedPatterns` (none ticked =
+  all) limits both random floors and the list in the Tower Builder, and can be ticked there. A pattern picked before it
+  was disallowed keeps playing on the locked floor, with a warning.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -304,7 +307,7 @@ Style:
   window's start floor into Play. `SpawnPoint.Create` derives mouth/inward from a `WallSide` (top/bottom/left/right/inside).
 - **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (Structure side panel, floor list, lock/regenerate/play),
   `FloorLayoutPainter` (draws + paints a layout, brushes), `TowerAssetEditor` (Open button, double-click),
-  `FloorSettingsEditor` (allowed-pattern toggles), `RoomStampEditor` (size + paint grid; painter `StampMode`).
+  `FloorSettingsEditor`, `AllowedPatternsGUI` (allowed-pattern ticks, shared by that Inspector and the builder), `RoomStampEditor` (size + paint grid; painter `StampMode`).
   `FloorLayout.AddRoom/RemoveRoom/RoomAt` back the Room brush (a hand-placed AgainstWall room adds its wall
   spawns only when it touches the top/bottom wall). `PlacedRoom.TryWallSpawn` maps a stamp wall spawn to the floor.
   `PlacedRoom.ToFloor`: flips, then `quarterTurns` (counter-clockwise), then origin; a turned room never places

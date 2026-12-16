@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -23,30 +22,7 @@ public class FloorSettingsEditor : Editor
         }
         catalog = (DirectorSettings)EditorGUILayout.ObjectField("Catalog", catalog, typeof(DirectorSettings), false);
 
-        var property = serializedObject.FindProperty("allowedPatterns");
-        var current = new List<PatternDefinition>();
-        for (int i = 0; i < property.arraySize; i++)
-            if (property.GetArrayElementAtIndex(i).objectReferenceValue is PatternDefinition allowed) current.Add(allowed);
-
-        bool changed = false;
-        if (catalog != null)
-            foreach (var pattern in catalog.patterns)
-            {
-                if (pattern == null) continue;
-                bool on = current.Contains(pattern);
-                bool now = EditorGUILayout.ToggleLeft($"{pattern.name}   (cost {pattern.cost}, density {pattern.density}, {pattern.placement})", on);
-                if (now == on) continue;
-                if (now) current.Add(pattern); else current.Remove(pattern);
-                changed = true;
-            }
-        if (changed)
-        {
-            property.arraySize = current.Count;
-            for (int i = 0; i < current.Count; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = current[i];
-        }
-        foreach (var pattern in current)
-            if (catalog != null && System.Array.IndexOf(catalog.patterns, pattern) < 0)
-                EditorGUILayout.HelpBox($"'{pattern.name}' is not in the director's list, so it is never picked.", MessageType.Warning);
+        AllowedPatternsGUI.Draw(serializedObject, catalog, true);
 
         serializedObject.ApplyModifiedProperties();
     }

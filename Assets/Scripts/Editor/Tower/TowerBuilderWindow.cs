@@ -25,6 +25,8 @@ public class TowerBuilderWindow : EditorWindow
     [SerializeField] int selectedFloor = 1;
     [SerializeField] Vector2 floorListScroll;
     [SerializeField] Vector2 structureScroll;
+    [SerializeField] Vector2 sideScroll;
+    [SerializeField] bool showAllowedPatterns;
 
     readonly Dictionary<int, int> previewSeeds = new();
     readonly FloorLayoutPainter painter = new();
@@ -434,7 +436,11 @@ public class TowerBuilderWindow : EditorWindow
                 Repaint();
             }
             using (new EditorGUILayout.VerticalScope(GUILayout.Width(SidePanelWidth)))
-                DrawSidePanel(layout);
+            using (var scroll = new EditorGUILayout.ScrollViewScope(sideScroll))
+            {
+                sideScroll = scroll.scrollPosition;
+                DrawSidePanel(layout, template);
+            }
         }
     }
 
@@ -473,7 +479,7 @@ public class TowerBuilderWindow : EditorWindow
             EditorGUILayout.LabelField($"Safe path: {floor.SafePath.Count} cells   patterns {patterns}{budget}", EditorStyles.miniLabel);
     }
 
-    void DrawSidePanel(FloorLayout layout)
+    void DrawSidePanel(FloorLayout layout, FloorSettings template)
     {
         EditorGUILayout.LabelField("Floor", EditorStyles.boldLabel);
         EditorGUI.BeginChangeCheck();
@@ -492,6 +498,9 @@ public class TowerBuilderWindow : EditorWindow
         DrawRoomsPanel(layout);
 
         EditorGUILayout.Space(8);
+        DrawAllowedPatterns(template);
+
+        EditorGUILayout.Space(8);
         int index = painter.SelectedSpawn;
         if (index < 0 || index >= layout.spawns.Count)
         {
@@ -505,9 +514,9 @@ public class TowerBuilderWindow : EditorWindow
 
         var choices = new List<PatternDefinition> { null };
         foreach (var p in directorSettings.patterns)
-            if (p != null) choices.Add(p);
+            if (p != null && (template == null || template.Allows(p))) choices.Add(p);
         var currentPattern = spec.FindPattern(directorSettings);
-        if (!choices.Contains(currentPattern)) choices.Add(currentPattern); // hand-picked, not in the director's list
+        if (!choices.Contains(currentPattern)) choices.Add(currentPattern); // picked earlier, not allowed here any more
         int current = choices.IndexOf(currentPattern);
 
         EditorGUI.BeginChangeCheck();
@@ -539,6 +548,8 @@ public class TowerBuilderWindow : EditorWindow
 
         if (pattern != null)
         {
+            if (template != null && !template.Allows(pattern))
+                EditorGUILayout.HelpBox($"{pattern.name} is not allowed on {template.name}. It still plays here.", MessageType.Warning);
             EditorGUILayout.LabelField($"cost {pattern.cost}   density {pattern.density}   {pattern.placement}", EditorStyles.miniLabel);
             if (pattern.placement == PatternPlacement.Vent && spec.kind != SpawnKind.Vent ||
                 pattern.placement == PatternPlacement.Wall && spec.kind == SpawnKind.Vent)
@@ -553,6 +564,18 @@ public class TowerBuilderWindow : EditorWindow
             painter.SelectedSpawn = -1;
             EditorUtility.SetDirty(tower);
         }
+    }
+
+    /// <summary>Ticks for the patterns this floor type allows: they fill the spawn's Pattern list and limit random floors.</summary>
+    void DrawAllowedPatterns(FloorSettings template)
+    {
+        if (template == null) return;
+        showAllowedPatterns = EditorGUILayout.Foldout(showAllowedPatterns, $"Patterns on {template.name}", true);
+        if (!showAllowedPatterns) return;
+        EditorGUILayout.LabelField("For every floor of this type. None ticked = all.", EditorStyles.miniLabel);
+        var settings = new SerializedObject(template);
+        AllowedPatternsGUI.Draw(settings, directorSettings, false);
+        settings.ApplyModifiedProperties();
     }
 
     /// <summary>Room brush settings (stamp, flips) and the list of rooms on this floor with Remove buttons.</summary>
