@@ -13,8 +13,9 @@ public class DirectorSettings : ScriptableObject
     [Tooltip("Random +/- fraction on interest so every floor differs.")]
     [Range(0f, 1f)] public float interestJitter = 0.25f;
 
-    [Tooltip("Patterns the director can pick from (cost = weight, interest = value, density = second weight).")]
-    public HordePattern[] patterns = HordeCatalog.CreateDefault();
+    [Tooltip("Patterns the director can pick from (cost = weight, interest = value, density = second weight). " +
+             "Menu SuperBulltHell > Create Missing Horde Patterns adds the standard ones.")]
+    public HordePattern[] patterns = System.Array.Empty<HordePattern>();
 
     /// <summary>Catalog pattern with this name, or null.</summary>
     public HordePattern Find(string patternName)

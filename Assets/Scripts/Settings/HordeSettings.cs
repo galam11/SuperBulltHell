@@ -12,7 +12,7 @@ public class HordeSettings : ScriptableObject
     [Min(0f)] public float zombieGap = 0.15f;
     [Tooltip("Base zombie speed (units / game second). Patterns scale this.")]
     [Min(0.1f)] public float baseSpeed = 2.4f;
-    [Tooltip("Width of the opening in Wall-with-zombieGap rows.")]
+    [Tooltip("Width of the openings in marching rows (a pattern step can set its own).")]
     [Min(0.5f)] public float wallGapWidth = 1.5f;
     [Tooltip("Game seconds before a new floor's emitters start (random in range).")]
     public Vector2 startDelay = new(0.4f, 1.2f);

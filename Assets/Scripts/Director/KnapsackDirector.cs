@@ -1,35 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>One chosen pattern instance.</summary>
-public class DirectorPick
-{
-    public HordePattern Pattern;
-    /// <summary>0 for the first copy of a pattern, 1 for the second...</summary>
-    public int Copy;
-    /// <summary>Interest after jitter and repeat decay (the knapsack value).</summary>
-    public float Value;
-    public bool Placed;
-    public int Zone = -1;
-    public SpawnPoint Point;
-    public SpawnPoint Partner;
-    /// <summary>Game seconds before the first zombie. Negative = random (HordeSettings.startDelay).</summary>
-    public float StartDelay = -1f;
-}
-
-/// <summary>What the director chose for one floor: every pick, the budget it spent and the zone densities.</summary>
-public class DirectorResult
-{
-    public int Budget;
-    public int Spent;
-    public int DensityCap;
-    public int DensityUsed;
-    public float TotalValue;
-    public readonly List<DirectorPick> Picks = new();
-    /// <summary>Patterns the director considered this floor and their jittered interest.</summary>
-    public readonly List<(HordePattern pattern, float value)> Candidates = new();
-}
-
 /// <summary>
 /// The PCG director. Chooses which horde patterns a floor gets with a 0/1 knapsack:
 ///   - capacity 1: the floor's budget (pattern cost),
@@ -63,6 +34,7 @@ public static class KnapsackDirector
         var items = new List<DirectorPick>();
         foreach (var pattern in settings.patterns)
         {
+            if (pattern.definition == null) continue;
             if (template != null && !template.Allows(pattern.name)) continue;
             int available = pattern.placement switch
             {

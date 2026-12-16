@@ -166,6 +166,8 @@ public static class GameSceneBuilder
             art = LoadOrCreate<PrefabDefaults>("PrefabDefaults"),
         };
 
+        HordePatternBuilder.AddMissingTo(set.director);
+
         // Default to Unity's built-in shapes for any missing sprite.
         var art = set.art;
         bool changed = false;

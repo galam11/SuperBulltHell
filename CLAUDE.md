@@ -23,7 +23,7 @@ outbreak started. Each floor must be crossed to the stairwell on the opposite si
 
 ## Where we are (status)
 
-_Last updated: 2026-12-14 (Gal + Claude)._
+_Last updated: 2026-12-16 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
 floors; no tower = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -32,8 +32,12 @@ Done:
 - Player movement on real time; time system with effectors (see Architecture).
 - Floor generation: 28x16 grid, 3 zones, entrance/stairwell, interior walls, glass, desks, spawn points
   (door / elevator / window in top+bottom walls, optional side walls per template, optional vent per zone).
-- 6 horde patterns: Line, Fan, Wall with gap, Spiral, Burst, Crossfire. Zombies are pooled `Bullet`s,
-  **same size as the player**, spaced so they never overlap (plus a separation pass).
+- **Horde patterns are assets** (`feat/pattern-definitions`): `PatternDefinition` in `Assets/Settings/Patterns/` =
+  layers (play together) of steps (Fan / Ring / Row, aim, spin, swing, curve, repeats, pauses). The Inspector plays the
+  pattern live; drag in it to move the player. 12 patterns: Line, Fan, Wall with gap, Spiral, Burst, Crossfire +
+  Sweeper, Curtain, Pinwheel, Double spiral, Bloom, Pincer. New one: Create > SuperBulltHell > Horde Pattern, then add
+  an entry (name, definition, cost, interest, density, placement) in `DirectorSettings.patterns`.
+  Zombies are pooled `Bullet`s, **same size as the player**, spaced so they never overlap (plus a separation pass).
 - Knapsack director (budget + density, variety via decaying value of repeated copies) and BFS validator
   with danger cells in front of active spawns.
 - Obstacles: walls kill zombies, zombies pass through glass, desks get shoved/damaged and break into debris.
@@ -80,6 +84,7 @@ Done:
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
 
 Not verified yet:
+- Difficulty of the 6 new patterns: drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
 - Tower Builder painting by hand (mouse) in the window: drawing, lock, edit view, Play from here and the
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
 - The shot time-pulse (`TimePulseEffector`) compiles and is wired but was not play-tested with a real click.
@@ -100,20 +105,15 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
-1. **Data-driven horde patterns.** Today all 6 patterns are a `switch` in `HordeEmitter.FireStep`.
-   Plan: a `PatternDefinition` ScriptableObject made of steps (shape: line / fan / ring / row-with-gap,
-   count, spread, speed, aim at player, spin, interval, repeats). `HordePattern` in the director catalog
-   points to a definition (cost/interest/density stay with the director). Keep a code hook for special
-   patterns (e.g. Crossfire uses two spawn points). Goal: design new patterns in the Inspector.
-2. **Push to GitHub** (`main`, `demo`, all `feat/*`). Cloud sessions cannot push from the connected Mac
-   folder; push from a terminal or link GitHub to Claude.
-
+1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
+   Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
+2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
+   between random and fully hand-made. Gal is still thinking about the shape of this; ask before starting.
+   Also for Gal: a demo video and the story.
 3. Tower Builder follow-ups: resize a locked floor; preview a template from its own inspector; boss floor
-   flag/hook on a locked floor; pattern timing per spawn once `PatternDefinition` exists.
+   flag/hook on a locked floor.
 4. Real art: replace the placeholder shapes inside the prefabs (`Assets/Prefabs/Environment`, `SpawnPoints`,
    `Decals`). The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
-5. Small debt: `KnapsackDirector.cs` holds three classes (`DirectorPick`, `DirectorResult`, `KnapsackDirector`)
-   against the one-class-per-file rule; split when touching it next.
 
 Later (from the design doc):
 - Room stamps follow-ups: rules between rooms (e.g. no two closets side by side), stamps that may hold a wall
@@ -153,6 +153,11 @@ Later (from the design doc):
   cells never touch the entrance/exit columns or the space in front of spawns; the BFS retry loop still applies.
 - **Room weight belongs to the floor template, not the stamp** (Gal): the stamp is what a room looks like,
   the template decides how often it appears. Migrated from `RoomStamp.weight` / `FloorSettings.rooms` by script.
+- **Pattern movement and director numbers are separate**: `PatternDefinition` says how zombies move; cost, interest,
+  density and placement stay in the catalog (`HordePattern`), so one movement can be listed twice with other numbers.
+  Catalog names are the link from locked floors and templates: do not rename casually. No code hook for special
+  patterns: layers + "Partner Spawn" cover Crossfire. A ring fired from a wall keeps only the half facing the room
+  (Burst from a door is 4-5 zombies, was 6).
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -240,7 +245,7 @@ Style:
   `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`, `shooting`,
   `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
   `feat/tower-builder` (+ `feat/remove-prototype`), `feat/env-prefabs`, `feat/naming-pass`,
-  `feat/floor-themes`, `feat/room-stamps` -> `main`; `feat/room-weights-per-floor`.
+  `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor` -> `main`; `feat/pattern-definitions`.
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
@@ -275,6 +280,11 @@ Style:
   `EnvironmentPrefabs.Pick(look, defaultPrefabs, slot)`. `EnvironmentThemeCreator` (editor) clones a set as variants.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (walls, entrance/exit, zones, spawns; `RoomPlacer` stamps the template's `RoomStamp`s) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
 - **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when there is no tower / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
+- **Patterns (`Assets/Scripts/Horde/Patterns/`)**: `PatternDefinition` > `PatternLayer` > `PatternStep` (data),
+  `PatternStage` (spawn, partner, zone, grid, tuning), `PatternPlayer` (plain C#: when and where each zombie comes out).
+  `HordeEmitter` feeds it game time and spawns from the pool; the Inspector preview (`PatternPreview`) uses the same player.
+  Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `PatternStepDrawer` (shows only fields the shape uses),
+  `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
