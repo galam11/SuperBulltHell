@@ -136,5 +136,48 @@ public static class HordePatternBuilder
             Layer(new PatternStep { source = PatternSource.PartnerSpawn, zombies = 3, spread = 40f, angle = 30f, curve = -22f,
                 repeats = new(3, 3), repeatDelay = 0.6f, pauseAfter = 1.8f }),
         });
+
+        // Zombies creep toward the player, then break into a run.
+        yield return ("Charge", 3, 3.7f, 2, PatternPlacement.Wall, new[]
+        {
+            Layer(new PatternStep { zombies = 3, spread = 36f, aim = PatternAim.AtPlayer, maxAimAngle = 65f, speed = 0.45f, acceleration = 2.2f,
+                repeats = new(3, 3), repeatDelay = 0.8f, pauseAfter = 2.2f }),
+        });
+        // A flying wedge: one fast leader, a wider and slower rank behind it, then another.
+        yield return ("Arrowhead", 4, 4.9f, 2, PatternPlacement.Wall, new[]
+        {
+            Layer(
+                new PatternStep { aim = PatternAim.AtPlayer, maxAimAngle = 55f, speed = 1.3f, pauseAfter = 0.25f },
+                new PatternStep { zombies = 2, spread = 20f, aim = PatternAim.AtPlayer, maxAimAngle = 55f, speed = 1.2f, pauseAfter = 0.25f },
+                new PatternStep { zombies = 3, spread = 40f, aim = PatternAim.AtPlayer, maxAimAngle = 55f, speed = 1.1f, pauseAfter = 2f }),
+        });
+        // Four quick rows whose opening keeps moving over, so the player zigzags through them.
+        yield return ("Slalom", 7, 8.1f, 3, PatternPlacement.Wall, new[]
+        {
+            Layer(new PatternStep { shape = PatternShape.Row, speed = 0.75f, openingWidth = 1.9f, openingShift = 2f,
+                repeats = new(4, 4), repeatDelay = 1.5f, pauseAfter = 4.5f }),
+        });
+        // A row with one opening, and a group behind it that aims at whoever waits there.
+        yield return ("Ambush", 6, 7.0f, 3, PatternPlacement.Wall, new[]
+        {
+            Layer(
+                new PatternStep { shape = PatternShape.Row, speed = 0.7f, openingWidth = 1.8f, pauseAfter = 1.3f },
+                new PatternStep { zombies = 3, spread = 30f, aim = PatternAim.AtPlayer, maxAimAngle = 65f, speed = 0.75f,
+                    repeats = new(2, 2), repeatDelay = 0.6f, pauseAfter = 2.4f }),
+        });
+        // Arms that turn one way, then back: the safe lanes bend.
+        yield return ("Zigzag", 5, 6.0f, 3, PatternPlacement.Vent, new[]
+        {
+            SpiralLayer(
+                new PatternStep { shape = PatternShape.Ring, zombies = 4, speed = 0.9f, spin = 50f, repeats = new(5, 5), repeatDelay = 0.36f, pauseAfter = 0.36f },
+                new PatternStep { shape = PatternShape.Ring, zombies = 4, speed = 0.9f, spin = -50f, repeats = new(5, 5), repeatDelay = 0.36f, pauseAfter = 0.36f }),
+        });
+        // Two swaying streams from the top and bottom walls that open and close like blades.
+        yield return ("Scissors", 6, 7.0f, 3, PatternPlacement.Pair, new[]
+        {
+            Layer(new PatternStep { speed = 1f, swing = 45f, swingPeriod = 4.5f, repeats = new(16, 16), repeatDelay = 0.32f, pauseAfter = 1f }),
+            Layer(new PatternStep { source = PatternSource.PartnerSpawn, speed = 1f, swing = 45f, swingPeriod = 4.5f, repeats = new(16, 16),
+                repeatDelay = 0.32f, pauseAfter = 1f }),
+        });
     }
 }

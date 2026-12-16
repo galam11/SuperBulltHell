@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c2a71ad7cd0842b38741ac18dea38fc, type: 3}
+  m_Name: Slalom
+  m_EditorClassIdentifier: Assembly-CSharp::PatternDefinition
+  cost: 7
+  interest: 8.1
+  density: 3
+  placement: 0
+  layers:
+  - startDelay: 0
+    randomStartAngle: 0
+    steps:
+    - shape: 2
+      source: 0
+      zombies: 1
+      spread: 60
+      openings: 1
+      openingWidth: 1.9
+      openingShift: 2
+      aim: 0
+      maxAimAngle: 60
+      angle: 0
+      randomAngle: 0
+      turnPerRepeat: 0
+      spin: 0
+      swing: 0
+      swingPeriod: 3
+      speed: 0.75
+      curve: 0
+      acceleration: 0
+      repeats: {x: 4, y: 4}
+      repeatDelay: 1.5
+      pauseAfter: 4.5

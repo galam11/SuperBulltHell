@@ -34,8 +34,8 @@ Done:
   (door / elevator / window in top+bottom walls, optional side walls per template, optional vent per zone).
 - **Horde patterns are assets** (`feat/pattern-definitions`): `PatternDefinition` in `Assets/Settings/Patterns/` =
   layers (play together) of steps (Fan / Ring / Row, aim, spin, swing, curve, repeats, pauses). The Inspector plays the
-  pattern live; drag in it to move the player. 12 patterns: Line, Fan, Wall with gap, Spiral, Burst, Crossfire +
-  Sweeper, Curtain, Pinwheel, Double spiral, Bloom, Pincer. New one: Create > SuperBulltHell > Horde Pattern, then tick
+  pattern live; drag in it to move the player. 18 patterns: Line, Fan, Wall with gap, Spiral, Burst, Crossfire +
+  Sweeper, Curtain, Pinwheel, Double spiral, Bloom, Pincer + Charge, Arrowhead, Slalom, Ambush, Zigzag, Scissors. New one: Create > SuperBulltHell > Horde Pattern, then tick
   "In the game". Cost, interest, density and placement are stored in the pattern asset and can be edited there or in
   the table in the `DirectorSettings` Inspector (same values).
   Rows (Wall with gap, Curtain) leave the spawn point together as one point and open into a straight line while
@@ -87,7 +87,7 @@ Done:
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
 
 Not verified yet:
-- Difficulty of the 6 new patterns: drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
+- Difficulty of the 12 newer patterns (all but the first 6): drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
 - Tower Builder painting by hand (mouse) in the window: drawing, lock, edit view, Play from here and the
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
 - The shot time-pulse (`TimePulseEffector`) compiles and is wired but was not play-tested with a real click.
@@ -108,6 +108,9 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
+0. **Difficulty stops rising after floor 5.** Measured over 60 seeds per floor: the budget grows 8 to 35 (floors 1-10) but
+   only ~17-18 is placed from floor 6 on (3-4 patterns), because the density cap is fixed (5 per zone). Let the cap
+   grow with depth and make the knapsack respect the per-zone cap. Only zombie speed keeps growing (+1.5% per floor).
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
    Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
