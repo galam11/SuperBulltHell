@@ -26,7 +26,6 @@ public class TowerBuilderWindow : EditorWindow
     [SerializeField] Vector2 floorListScroll;
     [SerializeField] Vector2 structureScroll;
     [SerializeField] Vector2 sideScroll;
-    [SerializeField] bool showAllowedPatterns;
 
     readonly Dictionary<int, int> previewSeeds = new();
     readonly FloorLayoutPainter painter = new();
@@ -498,9 +497,6 @@ public class TowerBuilderWindow : EditorWindow
         DrawRoomsPanel(layout);
 
         EditorGUILayout.Space(8);
-        DrawAllowedPatterns(template);
-
-        EditorGUILayout.Space(8);
         int index = painter.SelectedSpawn;
         if (index < 0 || index >= layout.spawns.Count)
         {
@@ -513,8 +509,10 @@ public class TowerBuilderWindow : EditorWindow
         EditorGUILayout.LabelField($"Spawn {index}: {spec.kind} ({spec.side})", EditorStyles.boldLabel);
 
         var choices = new List<PatternDefinition> { null };
-        foreach (var p in directorSettings.patterns)
-            if (p != null && (template == null || template.Allows(p))) choices.Add(p);
+        // The floor type's own list, or every pattern in the game when that list is empty.
+        bool ownList = template != null && template.allowedPatterns != null && template.allowedPatterns.Length > 0;
+        foreach (var p in ownList ? template.allowedPatterns : directorSettings.patterns)
+            if (p != null && !choices.Contains(p)) choices.Add(p);
         var currentPattern = spec.FindPattern(directorSettings);
         if (!choices.Contains(currentPattern)) choices.Add(currentPattern); // picked earlier, not allowed here any more
         int current = choices.IndexOf(currentPattern);
@@ -546,6 +544,9 @@ public class TowerBuilderWindow : EditorWindow
             EditorUtility.SetDirty(tower);
         }
 
+        if (template != null && GUILayout.Button(new GUIContent($"Choose patterns for {template.name}",
+                "Opens the floor type. Its Allowed patterns list is what this Pattern list offers."), EditorStyles.miniButton))
+            EditorUtility.OpenPropertyEditor(template); // its own window, so pattern assets can be dragged in from the Project
         if (pattern != null)
         {
             if (template != null && !template.Allows(pattern))
@@ -564,18 +565,6 @@ public class TowerBuilderWindow : EditorWindow
             painter.SelectedSpawn = -1;
             EditorUtility.SetDirty(tower);
         }
-    }
-
-    /// <summary>Ticks for the patterns this floor type allows: they fill the spawn's Pattern list and limit random floors.</summary>
-    void DrawAllowedPatterns(FloorSettings template)
-    {
-        if (template == null) return;
-        showAllowedPatterns = EditorGUILayout.Foldout(showAllowedPatterns, $"Patterns on {template.name}", true);
-        if (!showAllowedPatterns) return;
-        EditorGUILayout.LabelField("For every floor of this type. None ticked = all.", EditorStyles.miniLabel);
-        var settings = new SerializedObject(template);
-        AllowedPatternsGUI.Draw(settings, directorSettings, false);
-        settings.ApplyModifiedProperties();
     }
 
     /// <summary>Room brush settings (stamp, flips) and the list of rooms on this floor with Remove buttons.</summary>

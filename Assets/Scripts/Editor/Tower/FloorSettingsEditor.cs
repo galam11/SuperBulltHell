@@ -1,11 +1,11 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Inspector for <see cref="FloorSettings"/>: allowed horde patterns as toggles from the director's list.</summary>
+/// <summary>Inspector for <see cref="FloorSettings"/>: the template fields, then the list of allowed horde patterns with notes.</summary>
 [CustomEditor(typeof(FloorSettings))]
 public class FloorSettingsEditor : Editor
 {
-    DirectorSettings catalog;
+    DirectorSettings director;
 
     public override void OnInspectorGUI()
     {
@@ -14,17 +14,29 @@ public class FloorSettingsEditor : Editor
         DrawSpawnWarning((FloorSettings)target);
 
         EditorGUILayout.Space(6);
-        EditorGUILayout.LabelField("Allowed patterns (none ticked = all)", EditorStyles.boldLabel);
-        if (catalog == null)
-        {
-            var guids = AssetDatabase.FindAssets("t:DirectorSettings");
-            if (guids.Length > 0) catalog = AssetDatabase.LoadAssetAtPath<DirectorSettings>(AssetDatabase.GUIDToAssetPath(guids[0]));
-        }
-        catalog = (DirectorSettings)EditorGUILayout.ObjectField("Catalog", catalog, typeof(DirectorSettings), false);
-
-        AllowedPatternsGUI.Draw(serializedObject, catalog, true);
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("allowedPatterns"), new GUIContent("Allowed patterns"));
+        DrawPatternNotes((FloorSettings)target);
 
         serializedObject.ApplyModifiedProperties();
+    }
+
+    void DrawPatternNotes(FloorSettings settings)
+    {
+        if (settings.allowedPatterns == null || settings.allowedPatterns.Length == 0)
+        {
+            EditorGUILayout.HelpBox("Empty = every pattern in the game. Drag pattern assets here to allow only those.", MessageType.Info);
+            return;
+        }
+        if (director == null)
+        {
+            var guids = AssetDatabase.FindAssets("t:DirectorSettings");
+            if (guids.Length == 0) return;
+            director = AssetDatabase.LoadAssetAtPath<DirectorSettings>(AssetDatabase.GUIDToAssetPath(guids[0]));
+        }
+        foreach (var pattern in settings.allowedPatterns)
+            if (pattern != null && System.Array.IndexOf(director.patterns, pattern) < 0)
+                EditorGUILayout.HelpBox($"'{pattern.name}' is not ticked \"In the game\": random floors never pick it, " +
+                                        "but you can give it to a spawn on a locked floor.", MessageType.Info);
     }
 
     /// <summary>Spawns come only from room stamps: warn when none of this template's stamps has one.</summary>
