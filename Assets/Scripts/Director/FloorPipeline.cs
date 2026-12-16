@@ -47,7 +47,7 @@ public static class FloorPipeline
         {
             bool fallback = attempt == run.maxGenerateAttempts;
             var rng = new System.Random(unchecked(seed * 486187739 + attempt * 16777619));
-            var grid = FloorGenerator.Generate(template, rng, obstacles: !fallback);
+            var grid = FloorGenerator.Generate(template, rng, obstacles: !fallback, extraSpawnRooms: rules.ExtraSpawnRoomsFor(floor));
 
             DirectorResult picks = null;
             var active = new List<SpawnPoint>();

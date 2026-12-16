@@ -18,6 +18,7 @@ MonoBehaviour:
     maxBudget: 60
     zoneDensityCap: 5
     zoneDensityPerFloor: 0.5
+    spawnRoomsPerFloor: 1
     maxCopies: 3
     repeatDecay: 0.5
     interestJitter: 0.25

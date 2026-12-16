@@ -84,7 +84,7 @@ Done:
   `ServerRoomFloorSettings` (Server Room look) and the tower's `FloorSettings` (4-9 spawns per floor over 100 seeds).
   `SafeFloorSettings` has no rooms (open floor). New stamp: Create > SuperBulltHell > Room Stamp.
 - **Every tower has its own rules** (`TowerRules` inside `TowerAsset`): pattern list, budget curve, density cap per zone
-  and its growth per floor, variety, zombie speed, lingering. `DirectorSettings` is gone. Each section can add or remove
+  and its growth per floor, extra rooms with spawns per floor (`spawnRoomsPerFloor`, 1 in the main tower), variety, zombie speed, lingering. `DirectorSettings` is gone. Each section can add or remove
   density / budget for its floors (`extraDensity`, `extraBudget`). Edit in the Tower Builder side panel ("Structure" and
   "Difficulty & patterns" tabs) or in the tower Inspector; both show the **Density per floor** graph
   (bars = density really placed, line = the most that fits, colors = sections).
@@ -113,10 +113,9 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
-0. **Density still goes flat after floor 5** (about 12, see the graph). The cap now grows (+0.5 per zone per floor), and
-   what stops it is **spawn points**: server room floors have ~5.5 and nearly all are used (6-7 patterns picked, ~4.3
-   placed). Deep floors need more rooms with doors (`spawnRoomsMin` / stamps with several doors), maybe growing with depth.
-   The knapsack also does not know the per-zone cap or the free points, so it picks patterns it cannot place.
+0. **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
+   checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
+   knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
    Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
@@ -182,6 +181,8 @@ Later (from the design doc):
 - **Difficulty and patterns belong to the tower, not to the game** (Gal): one tower can be hard from floor 1 and another
   easy. `RunSettings` keeps only what every tower shares (path validation, transition times, safe floors of a tower without
   sections). Density is set per tower + per section, not per floor; a single special floor is a locked floor.
+- **Deeper floors get more rooms with doors** (Gal): on top of the template's `spawnRoomsMin`, set per tower. Without more
+  places to come out of, a higher budget and density cap change nothing.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor

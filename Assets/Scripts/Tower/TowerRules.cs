@@ -22,6 +22,10 @@ public class TowerRules
              "run out of room before they run out of budget.")]
     [Min(0f)] public float zoneDensityPerFloor;
 
+    [Tooltip("Extra rooms with doors, elevators, windows or vents per floor down, on top of the template's own (0.5 = one " +
+             "more every second floor). Without more places to come out of, deep floors cannot get more crowded.")]
+    [Min(0f)] public float spawnRoomsPerFloor;
+
     [Header("Variety")]
     [Tooltip("How many copies of one pattern a floor may get.")]
     [Min(1)] public int maxCopies = 3;
@@ -52,6 +56,9 @@ public class TowerRules
     /// <summary>Most density one zone may hold on a floor, with the extra of the tower section it is in (may be null).</summary>
     public int ZoneDensityCapFor(int floor, TowerSection section) =>
         Mathf.Max(0, zoneDensityCap + Mathf.FloorToInt(zoneDensityPerFloor * Mathf.Max(0, floor - 1) + 1e-4f) + (section?.extraDensity ?? 0));
+
+    /// <summary>Rooms with spawns a random floor gets on top of its template's own.</summary>
+    public int ExtraSpawnRoomsFor(int floor) => Mathf.FloorToInt(spawnRoomsPerFloor * Mathf.Max(0, floor - 1) + 1e-4f);
 
     public float SpeedMultiplierFor(int floor) => Mathf.Min(maxZombieSpeedMultiplier, 1f + zombieSpeedPerFloor * Mathf.Max(0, floor - 1));
 

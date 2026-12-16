@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public static class FloorGenerator
 {
-    public static FloorGrid Generate(FloorSettings template, System.Random rng, bool obstacles = true)
+    public static FloorGrid Generate(FloorSettings template, System.Random rng, bool obstacles = true, int extraSpawnRooms = 0)
     {
         int w = template.width, h = template.height;
         var grid = new FloorGrid(w, h);
@@ -33,7 +33,7 @@ public static class FloorGenerator
         AddZones(grid, pad, template.zoneCount);
 
         if (obstacles)
-            RoomPlacer.Place(grid, template, rng, reserved, occupied);
+            RoomPlacer.Place(grid, template, rng, reserved, occupied, extraSpawnRooms);
 
         return grid;
     }
