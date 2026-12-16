@@ -16,8 +16,9 @@ public class PatternPreview
 
     struct Walker
     {
-        public Vector2 Position, Velocity;
-        public float Curve, Acceleration, Age;
+        public Vector2 Position;
+        public ZombieLaunch Launch;
+        public float Age;
         public bool Entered;
     }
 
@@ -64,8 +65,8 @@ public class PatternPreview
             Partner = at == Spawn.Pair
                 ? SpawnPoint.Create(SpawnKind.Door, new Vector2Int(RoomWidth / 2, 0), 1, WallSide.Bottom, grid) : null,
         };
-        player = new PatternPlayer(definition, stage, 0.2f, (position, velocity, curve, acceleration) =>
-            walkers.Add(new Walker { Position = position, Velocity = velocity, Curve = curve, Acceleration = acceleration }));
+        player = new PatternPlayer(definition, stage, 0.2f, launch =>
+            walkers.Add(new Walker { Position = launch.Position, Launch = launch }));
     }
 
     /// <summary>Run the simulation for <paramref name="seconds"/> of game time.</summary>
@@ -73,14 +74,19 @@ public class PatternPreview
     {
         for (float t = 0f; t < seconds; t += StepSeconds)
         {
-            player.Advance(StepSeconds, Target);
+            player.Advance(StepSeconds, StepSeconds, Target);
             for (int i = walkers.Count - 1; i >= 0; i--)
             {
                 var w = walkers[i];
                 w.Age += StepSeconds;
-                if (w.Curve != 0f) w.Velocity = Quaternion.Euler(0f, 0f, w.Curve * StepSeconds) * w.Velocity;
-                w.Velocity += w.Velocity.normalized * (w.Acceleration * StepSeconds);
-                w.Position += w.Velocity * StepSeconds;
+                if (w.Age < w.Launch.Entry.Seconds) w.Position = w.Launch.Entry.At(w.Age, out _);
+                else
+                {
+                    ref var velocity = ref w.Launch.Velocity;
+                    if (w.Launch.Curve != 0f) velocity = Quaternion.Euler(0f, 0f, w.Launch.Curve * StepSeconds) * velocity;
+                    velocity += velocity.normalized * (w.Launch.Acceleration * StepSeconds);
+                    w.Position += velocity * StepSeconds;
+                }
                 var cell = FloorGrid.CellOf(w.Position);
                 bool inside = grid.IsInterior(cell.x, cell.y);
                 w.Entered |= inside;

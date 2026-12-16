@@ -29,6 +29,7 @@ public class Bullet : MonoBehaviour
 
     float age;
     bool despawned;
+    EntryPath entry;
 
     internal void Launch(Vector2 position, Vector2 velocity, float angularVelocity, float acceleration)
     {
@@ -38,13 +39,37 @@ public class Bullet : MonoBehaviour
         Acceleration = acceleration;
         age = 0f;
         despawned = false;
-        FaceVelocity();
+        entry = default;
+        Face(Velocity);
+    }
+
+    /// <summary>Follow <paramref name="path"/> first, then fly on with <see cref="Velocity"/>. Call right after spawning.</summary>
+    public void EnterAlong(EntryPath path)
+    {
+        entry = path;
+        if (entry.Seconds <= 0f) return;
+        entry.At(0f, out var direction);
+        Face(direction);
     }
 
     void Update()
     {
         float dt = Time.deltaTime;
         age += dt;
+        if (age < entry.Seconds)
+        {
+            var position = entry.At(age, out var direction);
+            MoveTo(position, direction == Vector2.zero ? Velocity : direction); // standing: look where it will go
+            return;
+        }
+        Vector2 from = transform.position;
+        if (entry.Seconds > 0f)
+        {
+            // The walk ended during this frame: only the rest of the frame is normal flight.
+            from = entry.To;
+            dt = age - entry.Seconds;
+            entry = default;
+        }
 
         if (AngularVelocity != 0f)
             Velocity = Quaternion.Euler(0f, 0f, AngularVelocity * dt) * Velocity;
@@ -55,9 +80,13 @@ public class Bullet : MonoBehaviour
             Velocity = Velocity.normalized * speed;
         }
 
-        Vector2 position = (Vector2)transform.position + Velocity * dt;
+        MoveTo(from + Velocity * dt, Velocity);
+    }
+
+    void MoveTo(Vector2 position, Vector2 direction)
+    {
         transform.position = position;
-        FaceVelocity();
+        Face(direction);
 
         var hitbox = PlayerHitbox.Instance;
         if (hitbox != null && hitbox.Overlaps(position, hitRadius) && hitbox.TakeHit())
@@ -70,10 +99,10 @@ public class Bullet : MonoBehaviour
             Despawn();
     }
 
-    void FaceVelocity()
+    void Face(Vector2 direction)
     {
-        if (!rotateToVelocity || Velocity.sqrMagnitude < 1e-6f) return;
-        float angle = Mathf.Atan2(Velocity.y, Velocity.x) * Mathf.Rad2Deg - 90f;
+        if (!rotateToVelocity || direction.sqrMagnitude < 1e-6f) return;
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
     }
 

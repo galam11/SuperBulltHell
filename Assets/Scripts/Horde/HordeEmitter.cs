@@ -33,14 +33,19 @@ public class HordeEmitter : MonoBehaviour
     {
         if (player == null || zombiePrefab == null) return;
         var target = PlayerMovement.Instance;
-        player.Advance(Time.deltaTime * FireRateMultiplier, target != null ? (Vector2?)target.transform.position : null);
+        player.Advance(Time.deltaTime * FireRateMultiplier, Time.deltaTime * ZombieSpeedMultiplier,
+            target != null ? (Vector2?)target.transform.position : null);
     }
 
-    void SpawnZombie(Vector2 position, Vector2 velocity, float curve, float acceleration)
+    void SpawnZombie(ZombieLaunch launch)
     {
         // Curve and acceleration scale with the speed, so a pattern keeps its shape on deeper floors.
         float m = ZombieSpeedMultiplier;
-        BulletPool.Spawn(zombiePrefab, position, velocity * m, curve * m, acceleration * m * m);
+        var zombie = BulletPool.Spawn(zombiePrefab, launch.Position, launch.Velocity * m, launch.Curve * m, launch.Acceleration * m * m);
+        if (launch.Entry.Seconds <= 0f || zombie == null) return;
+        launch.Entry.Seconds /= m;
+        launch.Entry.Speed *= m;
+        zombie.EnterAlong(launch.Entry);
     }
 
     void OnDrawGizmos()

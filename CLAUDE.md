@@ -38,6 +38,8 @@ Done:
   Sweeper, Curtain, Pinwheel, Double spiral, Bloom, Pincer. New one: Create > SuperBulltHell > Horde Pattern, then tick
   "In the game". Cost, interest, density and placement are stored in the pattern asset and can be edited there or in
   the table in the `DirectorSettings` Inspector (same values).
+  Rows (Wall with gap, Curtain) run out of the spawn point in single file, line up along the wall, then march together
+  (`HordeSettings.rowFormDistance` / `rowFormSpeed`).
   Zombies are pooled `Bullet`s, **same size as the player**, spaced so they never overlap (plus a separation pass).
 - Knapsack director (budget + density, variety via decaying value of repeated copies) and BFS validator
   with danger cells in front of active spawns.
@@ -160,6 +162,9 @@ Later (from the design doc):
   locked by name). No `[Header]` on the numbers: it would be drawn inside the table rows.
 - **No code hook for special patterns**: layers + "Partner Spawn" cover Crossfire. A ring fired from a wall keeps only
   the half facing the room (Burst from a door is 4-5 zombies, was 6).
+- **Rows never appear out of the wall** (Gal): every zombie comes out of its spawn point. A row lines up in the closest
+  lane (up to 4 cells in) where most places can be reached, so a door inside a small room still makes a full row.
+  The next row waits until the last one has marched off, so Curtain's rows are further apart than its repeat delay.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -283,7 +288,8 @@ Style:
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (walls, entrance/exit, zones, spawns; `RoomPlacer` stamps the template's `RoomStamp`s) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
 - **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when there is no tower / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **Patterns (`Assets/Scripts/Horde/Patterns/`)**: `PatternDefinition` > `PatternLayer` > `PatternStep` (data),
-  `PatternStage` (spawn, partner, zone, grid, tuning), `PatternPlayer` (plain C#: when and where each zombie comes out).
+  `PatternStage` (spawn, partner, zone, grid, tuning), `PatternPlayer` (plain C#: when and where each zombie comes out;
+  hands out a `ZombieLaunch`, optionally with an `EntryPath` the `Bullet` walks before its normal flight).
   `HordeEmitter` feeds it game time and spawns from the pool; the Inspector preview (`PatternPreview`) uses the same player.
   Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `DirectorSettingsEditor` (pattern table), `PatternStepDrawer` (shows only fields the shape uses),
   `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
