@@ -8,13 +8,13 @@ using UnityEngine;
 public class HordeManager : MonoBehaviour
 {
     [SerializeField] HordeSettings hordeSettings;
-    [SerializeField] RunSettings runSettings;
     [Tooltip("Zombie prefab: SpriteRenderer + Bullet + Zombie.")]
     [SerializeField] Bullet zombiePrefab;
     [Tooltip("One emitter is placed per director pick.")]
     [SerializeField] HordeEmitter emitterPrefab;
 
     readonly List<HordeEmitter> emitters = new();
+    TowerRules rules;
     float floorTime;
     bool active;
 
@@ -35,7 +35,8 @@ public class HordeManager : MonoBehaviour
     public void Spawn(GeneratedFloor floor)
     {
         Clear();
-        HordeEmitter.ZombieSpeedMultiplier = runSettings.SpeedMultiplierFor(floor.FloorNumber);
+        rules = floor.Rules;
+        HordeEmitter.ZombieSpeedMultiplier = rules.SpeedMultiplierFor(floor.FloorNumber);
         HordeEmitter.FireRateMultiplier = 1f;
         floorTime = 0f;
         active = true;
@@ -77,6 +78,6 @@ public class HordeManager : MonoBehaviour
         if (!active) return;
         // Linger speed-up runs on real time: standing still to wait it out is never safe.
         floorTime += Time.unscaledDeltaTime;
-        HordeEmitter.FireRateMultiplier = runSettings.LingerMultiplier(floorTime);
+        HordeEmitter.FireRateMultiplier = rules.LingerMultiplier(floorTime);
     }
 }

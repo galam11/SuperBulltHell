@@ -4,53 +4,52 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Creates the standard horde patterns (<see cref="PatternDefinition"/> assets) and lists them in
-/// <see cref="DirectorSettings.patterns"/>. Only creates what is missing, so patterns you edited are never
-/// overwritten. After that, edit the assets in the Inspector.
+/// Creates the standard horde patterns (<see cref="PatternDefinition"/> assets). Only creates what is missing, so
+/// patterns you edited are never overwritten. After that, edit the assets in the Inspector.
 /// </summary>
 public static class HordePatternBuilder
 {
     const string PatternDir = "Assets/Settings/Patterns";
-    const string DirectorPath = "Assets/Settings/Game/DirectorSettings.asset";
 
     [MenuItem("SuperBulltHell/Create Missing Horde Patterns")]
-    static void CreateMissing()
+    static void CreateMissingMenu()
     {
-        var director = AssetDatabase.LoadAssetAtPath<DirectorSettings>(DirectorPath);
-        if (director == null)
-        {
-            Debug.LogError($"HordePatternBuilder: {DirectorPath} not found.");
-            return;
-        }
-        AddMissingTo(director);
-        Selection.activeObject = director;
+        int created = CreateMissing();
+        AssetDatabase.SaveAssets();
+        Debug.Log($"Created {created} horde patterns in {PatternDir}. Tick them in a tower (pattern Inspector or Tower Builder) to use them.");
     }
 
-    /// <summary>Create missing pattern assets and list them. Existing patterns are kept as they are.</summary>
-    public static void AddMissingTo(DirectorSettings director)
+    /// <summary>Create the standard patterns that have no asset yet. Existing ones are kept as they are.</summary>
+    static int CreateMissing()
     {
-        var listed = new List<PatternDefinition>(director.patterns);
-        listed.RemoveAll(pattern => pattern == null);
+        int created = 0;
         foreach (var (name, cost, interest, density, placement, layers) in Standard())
         {
             string path = $"{PatternDir}/{name}.asset";
-            var pattern = AssetDatabase.LoadAssetAtPath<PatternDefinition>(path);
-            if (pattern == null)
-            {
-                pattern = ScriptableObject.CreateInstance<PatternDefinition>();
-                pattern.cost = cost;
-                pattern.interest = interest;
-                pattern.density = density;
-                pattern.placement = placement;
-                pattern.layers = new List<PatternLayer>(layers);
-                EnsureFolder();
-                AssetDatabase.CreateAsset(pattern, path);
-            }
-            if (!listed.Contains(pattern)) listed.Add(pattern);
+            if (AssetDatabase.LoadAssetAtPath<PatternDefinition>(path) != null) continue;
+            var pattern = ScriptableObject.CreateInstance<PatternDefinition>();
+            pattern.cost = cost;
+            pattern.interest = interest;
+            pattern.density = density;
+            pattern.placement = placement;
+            pattern.layers = new List<PatternLayer>(layers);
+            EnsureFolder();
+            AssetDatabase.CreateAsset(pattern, path);
+            created++;
         }
-        director.patterns = listed.ToArray();
-        EditorUtility.SetDirty(director);
-        AssetDatabase.SaveAssets();
+        return created;
+    }
+
+    /// <summary>Fill a new tower with every pattern in the project. A tower that already lists patterns is left alone.</summary>
+    public static void AddAllTo(TowerAsset tower)
+    {
+        if (tower.rules.patterns.Length > 0) return;
+        CreateMissing();
+        var all = new List<PatternDefinition>();
+        foreach (var guid in AssetDatabase.FindAssets("t:PatternDefinition"))
+            all.Add(AssetDatabase.LoadAssetAtPath<PatternDefinition>(AssetDatabase.GUIDToAssetPath(guid)));
+        tower.rules.patterns = all.ToArray();
+        EditorUtility.SetDirty(tower);
     }
 
     static void EnsureFolder()

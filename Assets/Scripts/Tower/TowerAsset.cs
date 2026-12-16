@@ -15,6 +15,10 @@ public class TowerSection
     public EnvironmentPrefabs environmentOverride;
     [FormerlySerializedAs("count")]
     [Min(1)] public int floorCount = 5;
+    [Tooltip("Added to the tower's density cap per zone on these floors: more (or fewer) patterns fit. May be negative.")]
+    public int extraDensity;
+    [Tooltip("Added to the tower's budget on these floors: the director may spend more (or less). May be negative.")]
+    public int extraBudget;
 }
 
 /// <summary>A floor number whose layout and hordes are fixed (baked from a preview, then hand-edited).</summary>
@@ -27,11 +31,13 @@ public class LockedFloor
 
 /// <summary>
 /// The tower, designed in the Editor (SuperBulltHell > Tower Builder): an ordered list of sections
-/// (template + floor floorCount) and the floors locked by number. Pure data, no generation here.
+/// (template + floor count), the floors locked by number, and its horde rules. Pure data, no generation here.
 /// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Tower", fileName = "Tower")]
 public class TowerAsset : ScriptableObject
 {
+    [Tooltip("Patterns and difficulty of this tower.")]
+    public TowerRules rules = new();
     public List<TowerSection> sections = new();
     [Tooltip("Locked floors, by floor number. Locks stay on their number when sections change.")]
     public List<LockedFloor> lockedFloors = new();

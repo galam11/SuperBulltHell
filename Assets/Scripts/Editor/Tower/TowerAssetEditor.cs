@@ -2,10 +2,21 @@ using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEngine;
 
-/// <summary>Inspector for <see cref="TowerAsset"/>: a summary and a button that opens the Tower Builder (double-click works too).</summary>
+/// <summary>Inspector for <see cref="TowerAsset"/>: opens the Tower Builder (double-click works too) and edits the tower's rules.</summary>
 [CustomEditor(typeof(TowerAsset))]
 public class TowerAssetEditor : Editor
 {
+    readonly TowerDensityGraph graph = new();
+    TowerRulesGUI rules;
+    RunSettings run;
+
+    void OnEnable()
+    {
+        rules = new TowerRulesGUI(serializedObject);
+        foreach (var guid in AssetDatabase.FindAssets("t:RunSettings"))
+            run = AssetDatabase.LoadAssetAtPath<RunSettings>(AssetDatabase.GUIDToAssetPath(guid));
+    }
+
     public override void OnInspectorGUI()
     {
         var tower = (TowerAsset)target;
@@ -13,7 +24,11 @@ public class TowerAssetEditor : Editor
                                    $"{tower.lockedFloors.Count} locked", EditorStyles.boldLabel);
         if (GUILayout.Button("Open Tower Builder", GUILayout.Height(28))) TowerBuilderWindow.Open(tower);
         EditorGUILayout.Space(6);
-        EditorGUILayout.HelpBox("Edit sections and floors in the Tower Builder.", MessageType.None);
+        EditorGUILayout.LabelField(TowerBuilderWindow.GraphTitle, EditorStyles.boldLabel);
+        if (graph.Draw(tower, run, 120f)) Repaint();
+        serializedObject.Update();
+        rules.Draw();
+        serializedObject.ApplyModifiedProperties();
     }
 
     [OnOpenAsset]

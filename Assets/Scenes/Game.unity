@@ -666,7 +666,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HordeManager
   hordeSettings: {fileID: 11400000, guid: cf71146ca47704720a3a7086d77e7000, type: 2}
-  runSettings: {fileID: 11400000, guid: a1ea949742eca432d89072583178633d, type: 2}
   zombiePrefab: {fileID: 7692329392783056137, guid: c2226d6acd51a4c6dae6ea55ba1d5fe8, type: 3}
   emitterPrefab: {fileID: 5706083479749586997, guid: cee82a1a02b564dbf8b1702d32d78a17, type: 3}
 --- !u!4 &618406798
@@ -901,7 +900,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelGenerator
   tower: {fileID: 11400000, guid: 9148b3e4978ca459aa95b4eef3d4f195, type: 2}
   runSettings: {fileID: 11400000, guid: a1ea949742eca432d89072583178633d, type: 2}
-  directorSettings: {fileID: 11400000, guid: a7d0f05044f60477988f58ac13251ba8, type: 2}
   fallbackFloorSettings: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
 --- !u!4 &1351162119
 Transform:
@@ -1017,7 +1015,6 @@ MonoBehaviour:
   tower: {fileID: 0}
   fallbackFloorSettings: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
   runSettings: {fileID: 11400000, guid: a1ea949742eca432d89072583178633d, type: 2}
-  directorSettings: {fileID: 11400000, guid: a7d0f05044f60477988f58ac13251ba8, type: 2}
   showPreview: 1
   previewFloor: 3
   previewSeed: 12464

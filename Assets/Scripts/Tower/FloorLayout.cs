@@ -30,8 +30,8 @@ public class SpawnSpec
     public string PatternName => hordePattern != null ? hordePattern.name : oldPatternName;
 
     /// <summary>The pattern to play, looking up an old name in the director's list. Null = idle.</summary>
-    public PatternDefinition FindPattern(DirectorSettings director) =>
-        hordePattern != null ? hordePattern : director.Find(oldPatternName);
+    public PatternDefinition FindPattern(TowerRules rules) =>
+        hordePattern != null ? hordePattern : rules.Find(oldPatternName);
 
     public void SetPattern(PatternDefinition pattern)
     {

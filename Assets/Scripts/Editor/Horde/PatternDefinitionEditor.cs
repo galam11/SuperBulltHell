@@ -10,7 +10,7 @@ public class PatternDefinitionEditor : Editor
 
     PatternPreview preview;
     HordeSettings settings;
-    DirectorSettings director;
+    readonly System.Collections.Generic.List<TowerAsset> towers = new();
     bool playing = true;
     double lastTime;
 
@@ -18,8 +18,9 @@ public class PatternDefinitionEditor : Editor
     {
         foreach (var guid in AssetDatabase.FindAssets("t:HordeSettings"))
             settings = AssetDatabase.LoadAssetAtPath<HordeSettings>(AssetDatabase.GUIDToAssetPath(guid));
-        foreach (var guid in AssetDatabase.FindAssets("t:DirectorSettings"))
-            director = AssetDatabase.LoadAssetAtPath<DirectorSettings>(AssetDatabase.GUIDToAssetPath(guid));
+        towers.Clear();
+        foreach (var guid in AssetDatabase.FindAssets("t:TowerAsset"))
+            towers.Add(AssetDatabase.LoadAssetAtPath<TowerAsset>(AssetDatabase.GUIDToAssetPath(guid)));
         if (settings != null)
         {
             preview = new PatternPreview((PatternDefinition)target, settings);
@@ -64,9 +65,9 @@ public class PatternDefinitionEditor : Editor
         serializedObject.Update();
         var placement = serializedObject.FindProperty("placement");
         int oldPlacement = placement.enumValueIndex;
-        // Headers are drawn here, not as [Header]: those would also show up in the director's table rows.
+        // Headers are drawn here, not as [Header]: those would also show up in the tower's table rows.
         EditorGUILayout.LabelField("Director", EditorStyles.boldLabel);
-        DrawInGame();
+        DrawInTowers();
         EditorGUILayout.PropertyField(serializedObject.FindProperty("cost"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("interest"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("density"));
@@ -81,19 +82,22 @@ public class PatternDefinitionEditor : Editor
         if (serializedObject.ApplyModifiedProperties()) Restart();
     }
 
-    /// <summary>Tick = the director's list has this pattern, so floors can get it.</summary>
-    void DrawInGame()
+    /// <summary>One tick per tower: its random floors may get this pattern.</summary>
+    void DrawInTowers()
     {
-        if (director == null) return;
         var pattern = (PatternDefinition)target;
-        bool listed = System.Array.IndexOf(director.patterns, pattern) >= 0;
-        bool now = EditorGUILayout.Toggle(new GUIContent("In the game",
-            "Listed in DirectorSettings. The numbers below can be changed there too."), listed);
-        if (now == listed) return;
-        Undo.RecordObject(director, now ? "Add pattern to the game" : "Remove pattern from the game");
-        if (now) ArrayUtility.Add(ref director.patterns, pattern);
-        else ArrayUtility.Remove(ref director.patterns, pattern);
-        EditorUtility.SetDirty(director);
+        foreach (var tower in towers)
+        {
+            if (tower == null) continue;
+            bool listed = System.Array.IndexOf(tower.rules.patterns, pattern) >= 0;
+            bool now = EditorGUILayout.Toggle(new GUIContent($"In {tower.name}",
+                "Random floors of this tower may get this pattern."), listed);
+            if (now == listed) continue;
+            Undo.RecordObject(tower, now ? "Add pattern to the tower" : "Remove pattern from the tower");
+            if (now) ArrayUtility.Add(ref tower.rules.patterns, pattern);
+            else ArrayUtility.Remove(ref tower.rules.patterns, pattern);
+            EditorUtility.SetDirty(tower);
+        }
     }
 
     void DrawPreview()

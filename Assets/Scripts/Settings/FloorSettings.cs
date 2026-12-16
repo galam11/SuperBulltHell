@@ -27,10 +27,10 @@ public class FloorSettings : ScriptableObject
     [FormerlySerializedAs("padColumns")]
     [Min(2)] public int clearColumns = 4;
 
-    [Tooltip("Patterns the director may pick on this template. Empty = every pattern in DirectorSettings.")]
+    [Tooltip("Patterns the director may pick on this template. Empty = every pattern in the tower.")]
     public PatternDefinition[] allowedPatterns = System.Array.Empty<PatternDefinition>();
     [Header("Hordes")]
-    [Tooltip("Knapsack budget = RunSettings budget for the floor x multiplier + bonus.")]
+    [Tooltip("Knapsack budget = the tower's budget for the floor x multiplier + bonus.")]
     [Min(0f)] public float budgetMultiplier = 1f;
     public int budgetBonus;
 

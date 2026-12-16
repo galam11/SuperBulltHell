@@ -26,7 +26,7 @@ outbreak started. Each floor must be crossed to the stairwell on the opposite si
 _Last updated: 2026-12-16 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
-floors; no tower = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
+floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
 
 Done:
 - Player movement on real time; time system with effectors (see Architecture).
@@ -36,8 +36,8 @@ Done:
   layers (play together) of steps (Fan / Ring / Row, aim, spin, swing, curve, repeats, pauses). The Inspector plays the
   pattern live; drag in it to move the player. 18 patterns: Line, Fan, Wall with gap, Spiral, Burst, Crossfire +
   Sweeper, Curtain, Pinwheel, Double spiral, Bloom, Pincer + Charge, Arrowhead, Slalom, Ambush, Zigzag, Scissors. New one: Create > SuperBulltHell > Horde Pattern, then tick
-  "In the game". Cost, interest, density and placement are stored in the pattern asset and can be edited there or in
-  the table in the `DirectorSettings` Inspector (same values).
+  "In <tower>" for each tower that should use it. Cost, interest, density and placement are stored in the pattern asset and can be edited there or in
+  the pattern table of a tower (same values).
   Rows (Wall with gap, Curtain) leave the spawn point together as one point and open into a straight line while
   walking (`HordeSettings.rowOpenDistance`).
   Zombies are pooled `Bullet`s, **same size as the player**, spaced so they never overlap (plus a separation pass).
@@ -83,6 +83,11 @@ Done:
   Window Bay), `Rooms/Server Room` (Freight Elevator, Service Door), used by `OfficeFloorSettings`,
   `ServerRoomFloorSettings` (Server Room look) and the tower's `FloorSettings` (4-9 spawns per floor over 100 seeds).
   `SafeFloorSettings` has no rooms (open floor). New stamp: Create > SuperBulltHell > Room Stamp.
+- **Every tower has its own rules** (`TowerRules` inside `TowerAsset`): pattern list, budget curve, density cap per zone
+  and its growth per floor, variety, zombie speed, lingering. `DirectorSettings` is gone. Each section can add or remove
+  density / budget for its floors (`extraDensity`, `extraBudget`). Edit in the Tower Builder side panel ("Structure" and
+  "Difficulty & patterns" tabs) or in the tower Inspector; both show the **Density per floor** graph
+  (bars = density really placed, line = the most that fits, colors = sections).
 - Procedural templates now also have: safe flag, allowed patterns, door/window/
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
 
@@ -108,9 +113,10 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
-0. **Difficulty stops rising after floor 5.** Measured over 60 seeds per floor: the budget grows 8 to 35 (floors 1-10) but
-   only ~17-18 is placed from floor 6 on (3-4 patterns), because the density cap is fixed (5 per zone). Let the cap
-   grow with depth and make the knapsack respect the per-zone cap. Only zombie speed keeps growing (+1.5% per floor).
+0. **Density still goes flat after floor 5** (about 12, see the graph). The cap now grows (+0.5 per zone per floor), and
+   what stops it is **spawn points**: server room floors have ~5.5 and nearly all are used (6-7 patterns picked, ~4.3
+   placed). Deep floors need more rooms with doors (`spawnRoomsMin` / stamps with several doors), maybe growing with depth.
+   The knapsack also does not know the per-zone cap or the free points, so it picks patterns it cannot place.
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
    Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
@@ -160,7 +166,8 @@ Later (from the design doc):
 - **Room weight belongs to the floor template, not the stamp** (Gal): the stamp is what a room looks like,
   the template decides how often it appears. Migrated from `RoomStamp.weight` / `FloorSettings.rooms` by script.
 - **A pattern is one asset** (Gal): movement and director numbers sit together in `PatternDefinition`;
-  `DirectorSettings.patterns` is only the list of patterns in the game, with a table that edits the assets' numbers.
+  a tower's `rules.patterns` is only the list of patterns in that tower, with a table that edits the assets' numbers
+  (so a pattern's cost is the same in every tower).
   Templates and locked floors point to the asset, so renaming is safe (`SpawnSpec.oldPatternName` still reads floors
   locked by name). No `[Header]` on the numbers: it would be drawn inside the table rows.
 - **No code hook for special patterns**: layers + "Partner Spawn" cover Crossfire. A ring fired from a wall keeps only
@@ -172,14 +179,17 @@ Later (from the design doc):
 - **A spawn's Pattern list shows only what its floor type allows** (Gal): `FloorSettings.allowedPatterns` (empty =
   all) limits both random floors and the list in the Tower Builder. It is a plain list you drag pattern assets into, not
   ticks for every pattern (Gal). A pattern picked before it was disallowed keeps playing on the locked floor, with a warning.
+- **Difficulty and patterns belong to the tower, not to the game** (Gal): one tower can be hard from floor 1 and another
+  easy. `RunSettings` keeps only what every tower shares (path validation, transition times, safe floors of a tower without
+  sections). Density is set per tower + per section, not per floor; a single special floor is a locked floor.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
   is fixed entirely (layout + patterns, no director); a missing safe path is only a warning (boss arenas).
-  With a tower, safe floors come from `FloorSettings.safeFloor`; `RunSettings.safeFloorEvery` is only for the
-  no-tower endless mode. No tower assigned = the endless demo.
+  With a tower, safe floors come from `FloorSettings.safeFloor`; `RunSettings.safeFloorEvery` is only for a
+  tower without sections (the endless demo). The game always needs a tower: it holds the patterns.
 - **`LevelGenerator.fallbackFloorSettings` is kept** (renamed from `floorSettings`, under a "Fallback" header) as a
-  safety net: the endless demo without a tower, and sections with an empty template. With a full tower it is unused.
+  safety net: a tower without sections, and sections with an empty template. With a full tower it is unused.
 - **Play from here** restarts on that floor after death/win for the whole Play session (testing a boss room).
 
 ## Working together (parallel work)
@@ -282,7 +292,7 @@ Style:
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
 
 ### Game systems (one job per component; systems talk through events)
-- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (rules + list of patterns in the game), `HordeSettings` (zombie/player body size), `PlayerSettings`, `PrefabDefaults` (was `ArtSettings`: sprites + character colors used only when creating prefabs), `EnvironmentPrefabs` (a **look**: every floor prefab; one asset per look, e.g. `Server Room.asset`). Tune here, not in code.
+- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `HordeSettings` (zombie/player body size), `PlayerSettings`, `PrefabDefaults` (was `ArtSettings`: sprites + character colors used only when creating prefabs), `EnvironmentPrefabs` (a **look**: every floor prefab; one asset per look, e.g. `Server Room.asset`). Tune here, not in code.
 - **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors), `Zombie` (pooled Bullet + Zombie), `PlayerShot`, `HordeEmitter`. Menu SuperBulltHell > Rebuild Prefabs regenerates Player/Zombie/PlayerShot from settings.
 - **Environment prefabs** (`Assets/Prefabs/Environment/`: Tile, Tile Alt, Wall, Glass, Entrance, Stairwell, Outside, Desk;
   `SpawnPoints/`: Door, Elevator, Window, Vent (`SpawnMarker`: drawn in the top wall, `cells` wide, rotated/stretched in code,
@@ -293,21 +303,23 @@ Style:
   `TowerPipeline` by the section). `FloorView`, `SpawnMarkers`, `DecalLayer` read slots through
   `EnvironmentPrefabs.Pick(look, defaultPrefabs, slot)`. `EnvironmentThemeCreator` (editor) clones a set as variants.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (walls, entrance/exit, zones, spawns; `RoomPlacer` stamps the template's `RoomStamp`s) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
-- **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when there is no tower / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
+- **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when the tower has no sections / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **Patterns (`Assets/Scripts/Horde/Patterns/`)**: `PatternDefinition` > `PatternLayer` > `PatternStep` (data),
   `PatternStage` (spawn, partner, zone, grid, tuning), `PatternPlayer` (plain C#: when and where each zombie comes out;
   hands out a `ZombieLaunch`, optionally with an `EntryPath` the `Bullet` walks before its normal flight).
   `HordeEmitter` feeds it game time and spawns from the pool; the Inspector preview (`PatternPreview`) uses the same player.
-  Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `DirectorSettingsEditor` (pattern table), `PatternStepDrawer` (shows only fields the shape uses),
+  Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `PatternStepDrawer` (shows only fields the shape uses),
   `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
 - **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `LockedFloor` by number), `FloorLayout` (a whole
   floor as data; `FromGenerated` bakes a pipeline result, `ToGrid` rebuilds it), `TowerPipeline.Generate`
-  (locked -> `FloorPipeline.FromLayout`; section template -> `FloorPipeline.Generate`; no tower -> fallback).
+  (locked -> `FloorPipeline.FromLayout`; section template -> `FloorPipeline.Generate`; tower without sections -> fallback).
   `LevelGenerator.tower` selects it. `RunManager.Won` after the last floor; `DevStartFloor` carries the
   window's start floor into Play. `SpawnPoint.Create` derives mouth/inward from a `WallSide` (top/bottom/left/right/inside).
+- **Tower rules UI**: `TowerRulesGUI` (fields + pattern table) and `TowerDensityGraph` (generates 10 seeds per floor, a little per
+  repaint) are shared by `TowerAssetEditor` and `TowerBuilderWindow`. `GeneratedFloor.Rules` carries the rules to `HordeManager`.
 - **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (Structure side panel, floor list, lock/regenerate/play),
   `FloorLayoutPainter` (draws + paints a layout, brushes), `TowerAssetEditor` (Open button, double-click),
   `FloorSettingsEditor` (template fields + allowed patterns), `RoomStampEditor` (size + paint grid; painter `StampMode`).
