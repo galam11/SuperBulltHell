@@ -1020,7 +1020,7 @@ MonoBehaviour:
   directorSettings: {fileID: 11400000, guid: a7d0f05044f60477988f58ac13251ba8, type: 2}
   showPreview: 1
   previewFloor: 3
-  previewSeed: 12345
+  previewSeed: 12464
 --- !u!1 &1759792925
 GameObject:
   m_ObjectHideFlags: 0
