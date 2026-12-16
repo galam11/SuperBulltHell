@@ -1,7 +1,7 @@
 /// <summary>One chosen pattern instance.</summary>
 public class DirectorPick
 {
-    public HordePattern Pattern;
+    public PatternDefinition Pattern;
     /// <summary>0 for the first copy of a pattern, 1 for the second...</summary>
     public int Copy;
     /// <summary>Interest after jitter and repeat decay (the knapsack value).</summary>

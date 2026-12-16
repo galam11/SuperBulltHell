@@ -75,7 +75,7 @@ public static class FloorPipeline
 
     /// <summary>
     /// A fixed floor: the layout's own cells and spawns, and the patterns written on each spawn
-    /// (resolved by name in the director catalog). No director, no retries; a missing safe path is only warned.
+    /// (whether or not the director lists them). No director, no retries; a missing safe path is only warned.
     /// </summary>
     public static GeneratedFloor FromLayout(int floor, FloorLayout layout, FloorSettings template, RunSettings run,
         DirectorSettings director, bool isSafe)
@@ -93,7 +93,7 @@ public static class FloorPipeline
             for (int i = 0; i < layout.spawns.Count; i++)
             {
                 var spec = layout.spawns[i];
-                var pattern = director.Find(spec.pattern);
+                var pattern = spec.FindPattern(director);
                 if (pattern == null) continue;
 
                 var point = grid.SpawnPoints[i];

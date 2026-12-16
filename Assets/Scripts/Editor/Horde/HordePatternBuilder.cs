@@ -4,8 +4,8 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Creates the standard horde patterns (<see cref="PatternDefinition"/> assets) and lists them in the director
-/// catalog. Only creates what is missing and only fills empty definitions, so patterns you edited are never
+/// Creates the standard horde patterns (<see cref="PatternDefinition"/> assets) and lists them in
+/// <see cref="DirectorSettings.patterns"/>. Only creates what is missing, so patterns you edited are never
 /// overwritten. After that, edit the assets in the Inspector.
 /// </summary>
 public static class HordePatternBuilder
@@ -26,33 +26,37 @@ public static class HordePatternBuilder
         Selection.activeObject = director;
     }
 
-    /// <summary>Create missing pattern assets and catalog entries. Existing numbers are kept.</summary>
+    /// <summary>Create missing pattern assets and list them. Existing patterns are kept as they are.</summary>
     public static void AddMissingTo(DirectorSettings director)
     {
-        var catalog = new List<HordePattern>(director.patterns);
+        var listed = new List<PatternDefinition>(director.patterns);
+        listed.RemoveAll(pattern => pattern == null);
         foreach (var (name, cost, interest, density, placement, layers) in Standard())
         {
-            var entry = catalog.Find(p => p.name == name);
-            if (entry == null)
-                catalog.Add(entry = new HordePattern { name = name, cost = cost, interest = interest, density = density, placement = placement });
-            if (entry.definition == null) entry.definition = LoadOrCreate(name, layers);
+            string path = $"{PatternDir}/{name}.asset";
+            var pattern = AssetDatabase.LoadAssetAtPath<PatternDefinition>(path);
+            if (pattern == null)
+            {
+                pattern = ScriptableObject.CreateInstance<PatternDefinition>();
+                pattern.cost = cost;
+                pattern.interest = interest;
+                pattern.density = density;
+                pattern.placement = placement;
+                pattern.layers = new List<PatternLayer>(layers);
+                EnsureFolder();
+                AssetDatabase.CreateAsset(pattern, path);
+            }
+            if (!listed.Contains(pattern)) listed.Add(pattern);
         }
-        director.patterns = catalog.ToArray();
+        director.patterns = listed.ToArray();
         EditorUtility.SetDirty(director);
         AssetDatabase.SaveAssets();
     }
 
-    static PatternDefinition LoadOrCreate(string name, PatternLayer[] layers)
+    static void EnsureFolder()
     {
-        string path = $"{PatternDir}/{name}.asset";
-        var existing = AssetDatabase.LoadAssetAtPath<PatternDefinition>(path);
-        if (existing != null) return existing;
         if (!AssetDatabase.IsValidFolder(PatternDir))
             AssetDatabase.CreateFolder(Path.GetDirectoryName(PatternDir), Path.GetFileName(PatternDir));
-        var definition = ScriptableObject.CreateInstance<PatternDefinition>();
-        definition.layers = new List<PatternLayer>(layers);
-        AssetDatabase.CreateAsset(definition, path);
-        return definition;
     }
 
     static PatternLayer Layer(params PatternStep[] steps) => new() { steps = new List<PatternStep>(steps) };

@@ -17,75 +17,15 @@ MonoBehaviour:
   repeatDecay: 0.5
   interestJitter: 0.25
   patterns:
-  - name: Line
-    definition: {fileID: 11400000, guid: 37c4178725a5c450cb998dc07c778b94, type: 2}
-    cost: 2
-    interest: 2
-    density: 1
-    placement: 0
-  - name: Fan
-    definition: {fileID: 11400000, guid: eb90321af42994e0280dded3b6458d03, type: 2}
-    cost: 3
-    interest: 3.2
-    density: 2
-    placement: 0
-  - name: Burst
-    definition: {fileID: 11400000, guid: 02d184cb44b1a4bc499ddfb8897e2e4b, type: 2}
-    cost: 3
-    interest: 3
-    density: 2
-    placement: 2
-  - name: Spiral
-    definition: {fileID: 11400000, guid: 0ddb94ba309c64e5b9b088c52b9ed9ca, type: 2}
-    cost: 4
-    interest: 4.6
-    density: 3
-    placement: 1
-  - name: Wall with gap
-    definition: {fileID: 11400000, guid: cdb95b4f9b28849e0a5350ec2d49eefb, type: 2}
-    cost: 5
-    interest: 5.5
-    density: 3
-    placement: 0
-  - name: Crossfire
-    definition: {fileID: 11400000, guid: 3c67aba1d40334db4a7b355a949c920d, type: 2}
-    cost: 6
-    interest: 6.8
-    density: 3
-    placement: 3
-  - name: Sweeper
-    definition: {fileID: 11400000, guid: 3372e42975b814e9da972df1a991d92a, type: 2}
-    cost: 4
-    interest: 4.8
-    density: 2
-    placement: 0
-  - name: Curtain
-    definition: {fileID: 11400000, guid: 61c1d6d3684c04789abed0cf1b88d6b6, type: 2}
-    cost: 6
-    interest: 6.9
-    density: 3
-    placement: 0
-  - name: Pinwheel
-    definition: {fileID: 11400000, guid: 5a0256140aea94d3dbcdc92b8de25121, type: 2}
-    cost: 5
-    interest: 5.9
-    density: 3
-    placement: 1
-  - name: Double spiral
-    definition: {fileID: 11400000, guid: 3967fc1b427d94aa1aca1df5c2d26f22, type: 2}
-    cost: 6
-    interest: 7
-    density: 3
-    placement: 1
-  - name: Bloom
-    definition: {fileID: 11400000, guid: f55043296d0fd4b3ca5cb3b7c8f56b97, type: 2}
-    cost: 5
-    interest: 6
-    density: 3
-    placement: 1
-  - name: Pincer
-    definition: {fileID: 11400000, guid: f4f0ece853cfd473da8a0a2fa3a64f50, type: 2}
-    cost: 6
-    interest: 6.9
-    density: 3
-    placement: 3
+  - {fileID: 11400000, guid: 37c4178725a5c450cb998dc07c778b94, type: 2}
+  - {fileID: 11400000, guid: eb90321af42994e0280dded3b6458d03, type: 2}
+  - {fileID: 11400000, guid: 02d184cb44b1a4bc499ddfb8897e2e4b, type: 2}
+  - {fileID: 11400000, guid: 0ddb94ba309c64e5b9b088c52b9ed9ca, type: 2}
+  - {fileID: 11400000, guid: cdb95b4f9b28849e0a5350ec2d49eefb, type: 2}
+  - {fileID: 11400000, guid: 3c67aba1d40334db4a7b355a949c920d, type: 2}
+  - {fileID: 11400000, guid: 3372e42975b814e9da972df1a991d92a, type: 2}
+  - {fileID: 11400000, guid: 61c1d6d3684c04789abed0cf1b88d6b6, type: 2}
+  - {fileID: 11400000, guid: 5a0256140aea94d3dbcdc92b8de25121, type: 2}
+  - {fileID: 11400000, guid: 3967fc1b427d94aa1aca1df5c2d26f22, type: 2}
+  - {fileID: 11400000, guid: f55043296d0fd4b3ca5cb3b7c8f56b97, type: 2}
+  - {fileID: 11400000, guid: f4f0ece853cfd473da8a0a2fa3a64f50, type: 2}

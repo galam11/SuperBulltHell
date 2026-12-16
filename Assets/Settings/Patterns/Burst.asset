@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c2a71ad7cd0842b38741ac18dea38fc, type: 3}
   m_Name: Burst
   m_EditorClassIdentifier: Assembly-CSharp::PatternDefinition
+  cost: 3
+  interest: 3
+  density: 2
+  placement: 2
   layers:
   - startDelay: 0
     randomStartAngle: 0

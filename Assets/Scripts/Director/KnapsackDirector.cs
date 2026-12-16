@@ -34,8 +34,8 @@ public static class KnapsackDirector
         var items = new List<DirectorPick>();
         foreach (var pattern in settings.patterns)
         {
-            if (pattern.definition == null) continue;
-            if (template != null && !template.Allows(pattern.name)) continue;
+            if (pattern == null) continue;
+            if (template != null && !template.Allows(pattern)) continue;
             int available = pattern.placement switch
             {
                 PatternPlacement.Wall => wallPoints,

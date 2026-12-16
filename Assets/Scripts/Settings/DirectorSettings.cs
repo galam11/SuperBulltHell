@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Rules for the knapsack director and the pattern catalog it picks from.</summary>
+/// <summary>Rules for the knapsack director and the list of patterns it picks from.</summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Settings/Director", fileName = "DirectorSettings")]
 public class DirectorSettings : ScriptableObject
 {
@@ -13,12 +13,11 @@ public class DirectorSettings : ScriptableObject
     [Tooltip("Random +/- fraction on interest so every floor differs.")]
     [Range(0f, 1f)] public float interestJitter = 0.25f;
 
-    [Tooltip("Patterns the director can pick from (cost = weight, interest = value, density = second weight). " +
-             "Menu SuperBulltHell > Create Missing Horde Patterns adds the standard ones.")]
-    public HordePattern[] patterns = System.Array.Empty<HordePattern>();
+    [Tooltip("Patterns that are in the game. Their numbers live in each pattern asset.")]
+    public PatternDefinition[] patterns = System.Array.Empty<PatternDefinition>();
 
-    /// <summary>Catalog pattern with this name, or null.</summary>
-    public HordePattern Find(string patternName)
+    /// <summary>The pattern with this asset name, or null.</summary>
+    public PatternDefinition Find(string patternName)
     {
         if (string.IsNullOrEmpty(patternName) || patterns == null) return null;
         foreach (var pattern in patterns)

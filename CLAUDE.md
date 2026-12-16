@@ -35,8 +35,9 @@ Done:
 - **Horde patterns are assets** (`feat/pattern-definitions`): `PatternDefinition` in `Assets/Settings/Patterns/` =
   layers (play together) of steps (Fan / Ring / Row, aim, spin, swing, curve, repeats, pauses). The Inspector plays the
   pattern live; drag in it to move the player. 12 patterns: Line, Fan, Wall with gap, Spiral, Burst, Crossfire +
-  Sweeper, Curtain, Pinwheel, Double spiral, Bloom, Pincer. New one: Create > SuperBulltHell > Horde Pattern, then add
-  an entry (name, definition, cost, interest, density, placement) in `DirectorSettings.patterns`.
+  Sweeper, Curtain, Pinwheel, Double spiral, Bloom, Pincer. New one: Create > SuperBulltHell > Horde Pattern, then tick
+  "In the game". Cost, interest, density and placement are stored in the pattern asset and can be edited there or in
+  the table in the `DirectorSettings` Inspector (same values).
   Zombies are pooled `Bullet`s, **same size as the player**, spaced so they never overlap (plus a separation pass).
 - Knapsack director (budget + density, variety via decaying value of repeated copies) and BFS validator
   with danger cells in front of active spawns.
@@ -153,11 +154,12 @@ Later (from the design doc):
   cells never touch the entrance/exit columns or the space in front of spawns; the BFS retry loop still applies.
 - **Room weight belongs to the floor template, not the stamp** (Gal): the stamp is what a room looks like,
   the template decides how often it appears. Migrated from `RoomStamp.weight` / `FloorSettings.rooms` by script.
-- **Pattern movement and director numbers are separate**: `PatternDefinition` says how zombies move; cost, interest,
-  density and placement stay in the catalog (`HordePattern`), so one movement can be listed twice with other numbers.
-  Catalog names are the link from locked floors and templates: do not rename casually. No code hook for special
-  patterns: layers + "Partner Spawn" cover Crossfire. A ring fired from a wall keeps only the half facing the room
-  (Burst from a door is 4-5 zombies, was 6).
+- **A pattern is one asset** (Gal): movement and director numbers sit together in `PatternDefinition`;
+  `DirectorSettings.patterns` is only the list of patterns in the game, with a table that edits the assets' numbers.
+  Templates and locked floors point to the asset, so renaming is safe (`SpawnSpec.oldPatternName` still reads floors
+  locked by name). No `[Header]` on the numbers: it would be drawn inside the table rows.
+- **No code hook for special patterns**: layers + "Partner Spawn" cover Crossfire. A ring fired from a wall keeps only
+  the half facing the room (Burst from a door is 4-5 zombies, was 6).
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -268,7 +270,7 @@ Style:
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
 
 ### Game systems (one job per component; systems talk through events)
-- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (incl. pattern catalog), `HordeSettings` (zombie/player body size), `PlayerSettings`, `PrefabDefaults` (was `ArtSettings`: sprites + character colors used only when creating prefabs), `EnvironmentPrefabs` (a **look**: every floor prefab; one asset per look, e.g. `Server Room.asset`). Tune here, not in code.
+- **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `DirectorSettings` (rules + list of patterns in the game), `HordeSettings` (zombie/player body size), `PlayerSettings`, `PrefabDefaults` (was `ArtSettings`: sprites + character colors used only when creating prefabs), `EnvironmentPrefabs` (a **look**: every floor prefab; one asset per look, e.g. `Server Room.asset`). Tune here, not in code.
 - **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors), `Zombie` (pooled Bullet + Zombie), `PlayerShot`, `HordeEmitter`. Menu SuperBulltHell > Rebuild Prefabs regenerates Player/Zombie/PlayerShot from settings.
 - **Environment prefabs** (`Assets/Prefabs/Environment/`: Tile, Tile Alt, Wall, Glass, Entrance, Stairwell, Outside, Desk;
   `SpawnPoints/`: Door, Elevator, Window, Vent (`SpawnMarker`: drawn in the top wall, `cells` wide, rotated/stretched in code,
@@ -283,7 +285,7 @@ Style:
 - **Patterns (`Assets/Scripts/Horde/Patterns/`)**: `PatternDefinition` > `PatternLayer` > `PatternStep` (data),
   `PatternStage` (spawn, partner, zone, grid, tuning), `PatternPlayer` (plain C#: when and where each zombie comes out).
   `HordeEmitter` feeds it game time and spawns from the pool; the Inspector preview (`PatternPreview`) uses the same player.
-  Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `PatternStepDrawer` (shows only fields the shape uses),
+  Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `DirectorSettingsEditor` (pattern table), `PatternStepDrawer` (shows only fields the shape uses),
   `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.

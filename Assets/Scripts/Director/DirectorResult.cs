@@ -10,5 +10,5 @@ public class DirectorResult
     public float TotalValue;
     public readonly List<DirectorPick> Picks = new();
     /// <summary>Patterns the director considered this floor and their jittered interest.</summary>
-    public readonly List<(HordePattern pattern, float value)> Candidates = new();
+    public readonly List<(PatternDefinition pattern, float value)> Candidates = new();
 }

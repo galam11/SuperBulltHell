@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c2a71ad7cd0842b38741ac18dea38fc, type: 3}
   m_Name: Sweeper
   m_EditorClassIdentifier: Assembly-CSharp::PatternDefinition
+  cost: 4
+  interest: 4.8
+  density: 2
+  placement: 0
   layers:
   - startDelay: 0
     randomStartAngle: 0

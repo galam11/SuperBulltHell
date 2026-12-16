@@ -503,16 +503,19 @@ public class TowerBuilderWindow : EditorWindow
         var spec = layout.spawns[index];
         EditorGUILayout.LabelField($"Spawn {index}: {spec.kind} ({spec.side})", EditorStyles.boldLabel);
 
-        var names = new List<string> { "(none)" };
-        foreach (var p in directorSettings.patterns) names.Add(p.name);
-        int current = Mathf.Max(0, names.IndexOf(spec.pattern));
+        var choices = new List<PatternDefinition> { null };
+        foreach (var p in directorSettings.patterns)
+            if (p != null) choices.Add(p);
+        var currentPattern = spec.FindPattern(directorSettings);
+        if (!choices.Contains(currentPattern)) choices.Add(currentPattern); // hand-picked, not in the director's list
+        int current = choices.IndexOf(currentPattern);
 
         EditorGUI.BeginChangeCheck();
-        int picked = EditorGUILayout.Popup("Pattern", current, names.ToArray());
+        int picked = EditorGUILayout.Popup("Pattern", current, choices.ConvertAll(p => p != null ? p.name : "(none)").ToArray());
         bool random = EditorGUILayout.Toggle("Random start delay", spec.startDelay < 0f);
         float delay = random ? -1f : EditorGUILayout.FloatField("Start delay (s)", Mathf.Max(0f, spec.startDelay));
 
-        var pattern = picked > 0 ? directorSettings.patterns[picked - 1] : null;
+        var pattern = choices[picked];
         int partner = spec.partnerIndex;
         if (pattern != null && pattern.placement == PatternPlacement.Pair)
         {
@@ -528,7 +531,7 @@ public class TowerBuilderWindow : EditorWindow
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(tower, "Edit spawn");
-            spec.pattern = picked > 0 ? names[picked] : "";
+            spec.SetPattern(pattern);
             spec.startDelay = delay;
             spec.partnerIndex = partner;
             EditorUtility.SetDirty(tower);

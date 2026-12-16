@@ -133,7 +133,7 @@ public class FloorLayoutPainter
             if (s.HasPattern)
             {
                 Outline(r, new Color(0.9f, 0.1f, 0.1f), 2f);
-                GUI.Label(r, Initials(s.pattern), labelStyle);
+                GUI.Label(r, Initials(s.PatternName), labelStyle);
             }
             if (i == SelectedSpawn) Outline(r, Color.white, 2f);
             if (s.partnerIndex >= 0 && s.partnerIndex < layout.spawns.Count)

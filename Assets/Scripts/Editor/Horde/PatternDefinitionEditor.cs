@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Inspector for <see cref="PatternDefinition"/>: plays the pattern live above its layers and steps.</summary>
+/// <summary>Inspector for <see cref="PatternDefinition"/>: plays the pattern live above its director numbers and steps.</summary>
 [CustomEditor(typeof(PatternDefinition))]
 public class PatternDefinitionEditor : Editor
 {
@@ -10,6 +10,7 @@ public class PatternDefinitionEditor : Editor
 
     PatternPreview preview;
     HordeSettings settings;
+    DirectorSettings director;
     bool playing = true;
     double lastTime;
 
@@ -17,6 +18,8 @@ public class PatternDefinitionEditor : Editor
     {
         foreach (var guid in AssetDatabase.FindAssets("t:HordeSettings"))
             settings = AssetDatabase.LoadAssetAtPath<HordeSettings>(AssetDatabase.GUIDToAssetPath(guid));
+        foreach (var guid in AssetDatabase.FindAssets("t:DirectorSettings"))
+            director = AssetDatabase.LoadAssetAtPath<DirectorSettings>(AssetDatabase.GUIDToAssetPath(guid));
         if (settings != null)
         {
             preview = new PatternPreview((PatternDefinition)target, settings);
@@ -45,20 +48,13 @@ public class PatternDefinitionEditor : Editor
         Repaint();
     }
 
-    /// <summary>The spawn the director would use for this pattern, from its catalog entry.</summary>
-    PatternPreview.Spawn BestSpawn()
+    /// <summary>The spawn the director would use for this pattern.</summary>
+    PatternPreview.Spawn BestSpawn() => ((PatternDefinition)target).placement switch
     {
-        foreach (var guid in AssetDatabase.FindAssets("t:DirectorSettings"))
-            foreach (var pattern in AssetDatabase.LoadAssetAtPath<DirectorSettings>(AssetDatabase.GUIDToAssetPath(guid)).patterns)
-                if (pattern.definition == target)
-                    return pattern.placement switch
-                    {
-                        PatternPlacement.Vent => PatternPreview.Spawn.Vent,
-                        PatternPlacement.Pair => PatternPreview.Spawn.Pair,
-                        _ => PatternPreview.Spawn.Door,
-                    };
-        return PatternPreview.Spawn.Door;
-    }
+        PatternPlacement.Vent => PatternPreview.Spawn.Vent,
+        PatternPlacement.Pair => PatternPreview.Spawn.Pair,
+        _ => PatternPreview.Spawn.Door,
+    };
 
     public override void OnInspectorGUI()
     {
@@ -66,8 +62,38 @@ public class PatternDefinitionEditor : Editor
         else DrawPreview();
 
         serializedObject.Update();
+        var placement = serializedObject.FindProperty("placement");
+        int oldPlacement = placement.enumValueIndex;
+        // Headers are drawn here, not as [Header]: those would also show up in the director's table rows.
+        EditorGUILayout.LabelField("Director", EditorStyles.boldLabel);
+        DrawInGame();
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("cost"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("interest"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("density"));
+        EditorGUILayout.PropertyField(placement);
+        bool moved = placement.enumValueIndex != oldPlacement;
+        serializedObject.ApplyModifiedProperties();
+        if (moved) preview?.Restart(BestSpawn());
+
+        EditorGUILayout.Space(6);
+        EditorGUILayout.LabelField("Movement", EditorStyles.boldLabel);
         EditorGUILayout.PropertyField(serializedObject.FindProperty("layers"));
         if (serializedObject.ApplyModifiedProperties()) Restart();
+    }
+
+    /// <summary>Tick = the director's list has this pattern, so floors can get it.</summary>
+    void DrawInGame()
+    {
+        if (director == null) return;
+        var pattern = (PatternDefinition)target;
+        bool listed = System.Array.IndexOf(director.patterns, pattern) >= 0;
+        bool now = EditorGUILayout.Toggle(new GUIContent("In the game",
+            "Listed in DirectorSettings. The numbers below can be changed there too."), listed);
+        if (now == listed) return;
+        Undo.RecordObject(director, now ? "Add pattern to the game" : "Remove pattern from the game");
+        if (now) ArrayUtility.Add(ref director.patterns, pattern);
+        else ArrayUtility.Remove(ref director.patterns, pattern);
+        EditorUtility.SetDirty(director);
     }
 
     void DrawPreview()

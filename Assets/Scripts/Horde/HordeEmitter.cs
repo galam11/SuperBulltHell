@@ -12,26 +12,21 @@ public class HordeEmitter : MonoBehaviour
     /// <summary>Depth speed-up for zombie movement, set by the HordeManager.</summary>
     public static float ZombieSpeedMultiplier = 1f;
 
-    HordePattern pattern;
+    PatternDefinition pattern;
     SpawnPoint point;
     Bullet zombiePrefab;
     PatternPlayer player;
 
-    public HordePattern Pattern => pattern;
+    public PatternDefinition Pattern => pattern;
     public SpawnPoint Point => point;
 
-    public void Init(HordePattern horde, PatternStage stage, Bullet prefab, float startDelay)
+    public void Init(PatternDefinition horde, PatternStage stage, Bullet prefab, float startDelay)
     {
         pattern = horde;
         point = stage.Point;
         zombiePrefab = prefab;
         transform.position = point.Mouth;
-        if (horde.definition == null)
-        {
-            Debug.LogWarning($"Horde pattern '{horde.name}' has no definition in the director catalog: nothing spawns.", this);
-            return;
-        }
-        player = new PatternPlayer(horde.definition, stage, startDelay, SpawnZombie);
+        player = new PatternPlayer(horde, stage, startDelay, SpawnZombie);
     }
 
     void Update()
