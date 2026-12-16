@@ -50,146 +50,51 @@ MonoBehaviour:
   - name: Offices
     template: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
     environmentOverride: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
-    floorCount: 10
+    floorCount: 5
+    extraDensity: 0
+    extraBudget: 0
+  - name: ServerRoom
+    template: {fileID: 11400000, guid: 46d912bdb2000402b988b8fb11ebca80, type: 2}
+    environmentOverride: {fileID: 11400000, guid: 75de84387471741e5998637837bffd7b, type: 2}
+    floorCount: 5
+    extraDensity: 0
+    extraBudget: 0
   lockedFloors:
-  - floorNumber: 1
+  - floorNumber: 2
     layout:
       width: 28
       height: 16
       zoneCount: 3
       clearColumns: 3
-      cells: 01010101010101010101010101010101010101010101010101010101010000000000000000000000000000000000000100000000010000010100000000000000000000000000000000000002000000000200000101000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000010100000000000001010101010101010101000000000000000000000101000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000001010000000000000000020000000002000000000000000000000000010100000000000000000100000000010000000000000000000000000101010101010101010101010101010101010101010101010101010101
-      desks:
-      - {x: 15, y: 7}
-      - {x: 15, y: 9}
-      - {x: 16, y: 7}
-      - {x: 16, y: 9}
-      - {x: 13, y: 7}
-      - {x: 13, y: 9}
-      - {x: 14, y: 7}
-      - {x: 14, y: 9}
-      - {x: 11, y: 7}
-      - {x: 11, y: 9}
-      - {x: 12, y: 7}
-      - {x: 12, y: 9}
-      - {x: 9, y: 7}
-      - {x: 9, y: 9}
-      - {x: 10, y: 7}
-      - {x: 10, y: 9}
-      - {x: 7, y: 7}
-      - {x: 7, y: 9}
-      - {x: 8, y: 7}
-      - {x: 8, y: 9}
-      entrance: {x: 1, y: 4}
-      exit: {x: 26, y: 4}
+      cells: 01010101010101010101010101010101010101010101010101010101010000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000100010000000000000101000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000101010101010101010101010101010101010101010101010101010101
+      desks: []
+      entrance: {x: 1, y: 12}
+      exit: {x: 26, y: 8}
       spawns:
-      - kind: 2
-        cell: {x: 7, y: 0}
+      - kind: 0
+        cell: {x: 19, y: 0}
         width: 1
         side: 1
-        pattern: Fan
-        partnerIndex: -1
-        startDelay: -1
-      - kind: 2
-        cell: {x: 10, y: 0}
-        width: 1
-        side: 1
-        pattern: 
+        hordePattern: {fileID: 11400000, guid: cdb95b4f9b28849e0a5350ec2d49eefb, type: 2}
+        oldPatternName: 
         partnerIndex: -1
         startDelay: -1
       - kind: 0
-        cell: {x: 20, y: 15}
+        cell: {x: 15, y: 0}
         width: 1
-        side: 0
-        pattern: Wall with gap
-        partnerIndex: -1
-        startDelay: -1
-      - kind: 1
-        cell: {x: 11, y: 15}
-        width: 2
-        side: 0
-        pattern: 
-        partnerIndex: -1
-        startDelay: -1
-      - kind: 1
-        cell: {x: 21, y: 0}
-        width: 2
         side: 1
-        pattern: 
-        partnerIndex: -1
-        startDelay: -1
-      - kind: 2
-        cell: {x: 7, y: 15}
-        width: 1
-        side: 0
-        pattern: 
-        partnerIndex: -1
-        startDelay: -1
-      - kind: 2
-        cell: {x: 4, y: 15}
-        width: 1
-        side: 0
-        pattern: 
+        hordePattern: {fileID: 11400000, guid: cdb95b4f9b28849e0a5350ec2d49eefb, type: 2}
+        oldPatternName: 
         partnerIndex: -1
         startDelay: -1
       rooms:
-      - stamp: {fileID: 11400000, guid: c7bceed06703e4fd1935faec03022e06, type: 2}
-        origin: {x: 7, y: 1}
-        mirrored: 1
+      - stamp: {fileID: 11400000, guid: 336ef70214a69482bb22a648313cdb60, type: 2}
+        origin: {x: 18, y: 1}
+        mirrored: 0
         upsideDown: 0
         quarterTurns: 0
       - stamp: {fileID: 11400000, guid: fb48e983a24ad4b2e9ad78d625257949, type: 2}
-        origin: {x: 19, y: 13}
+        origin: {x: 14, y: 1}
         mirrored: 0
-        upsideDown: 1
-        quarterTurns: 0
-      - stamp: {fileID: 11400000, guid: 39048617d47314591b03d33ebe17ed79, type: 2}
-        origin: {x: 9, y: 13}
-        mirrored: 1
-        upsideDown: 1
-        quarterTurns: 0
-      - stamp: {fileID: 11400000, guid: 39048617d47314591b03d33ebe17ed79, type: 2}
-        origin: {x: 19, y: 1}
-        mirrored: 1
         upsideDown: 0
         quarterTurns: 0
-      - stamp: {fileID: 11400000, guid: c7bceed06703e4fd1935faec03022e06, type: 2}
-        origin: {x: 4, y: 14}
-        mirrored: 0
-        upsideDown: 1
-        quarterTurns: 0
-      - stamp: {fileID: 11400000, guid: d8286133b22bc4c3b9c5fc76898f4c2c, type: 2}
-        origin: {x: 15, y: 7}
-        mirrored: 0
-        upsideDown: 0
-        quarterTurns: 1
-      - stamp: {fileID: 11400000, guid: d8286133b22bc4c3b9c5fc76898f4c2c, type: 2}
-        origin: {x: 13, y: 7}
-        mirrored: 0
-        upsideDown: 0
-        quarterTurns: 1
-      - stamp: {fileID: 11400000, guid: d8286133b22bc4c3b9c5fc76898f4c2c, type: 2}
-        origin: {x: 11, y: 7}
-        mirrored: 0
-        upsideDown: 0
-        quarterTurns: 1
-      - stamp: {fileID: 11400000, guid: d8286133b22bc4c3b9c5fc76898f4c2c, type: 2}
-        origin: {x: 11, y: 7}
-        mirrored: 0
-        upsideDown: 0
-        quarterTurns: 1
-      - stamp: {fileID: 11400000, guid: d8286133b22bc4c3b9c5fc76898f4c2c, type: 2}
-        origin: {x: 11, y: 7}
-        mirrored: 0
-        upsideDown: 0
-        quarterTurns: 1
-      - stamp: {fileID: 11400000, guid: d8286133b22bc4c3b9c5fc76898f4c2c, type: 2}
-        origin: {x: 9, y: 7}
-        mirrored: 0
-        upsideDown: 0
-        quarterTurns: 1
-      - stamp: {fileID: 11400000, guid: d8286133b22bc4c3b9c5fc76898f4c2c, type: 2}
-        origin: {x: 7, y: 7}
-        mirrored: 0
-        upsideDown: 0
-        quarterTurns: 1
