@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// Puts copies of a template's hand-painted <see cref="RoomStamp"/>s on a floor.
 /// For each room: pick a stamp by the template's weight (another one if it does not fit; the first
-/// <see cref="FloorSettings.spawnRoomsMin"/> rooms only from stamps with spawns), try random spots (against the
+/// <see cref="FloorSettings.spawnRoomsMin"/> rooms, plus the tower's extra ones, only from stamps with spawns), try random spots (against the
 /// top/bottom wall or anywhere, optionally mirrored, Anywhere stamps also turned 90/180/270 degrees) and keep the first spot where
 ///   - every wall, glass, desk and vent cell lands inside the floor on a free, non-reserved cell
 ///     (reserved = entrance/exit columns and the space around vents),
@@ -20,20 +20,23 @@ public static class RoomPlacer
     const int StampsPerRoom = 3;
 
     /// <summary>Place the rooms. Returns how many were placed.</summary>
-    public static int Place(FloorGrid grid, FloorSettings template, System.Random rng, bool[] reserved, bool[] occupied)
+    /// <param name="extraSpawnRooms">Rooms with spawns on top of the template's numbers (deeper floors get more).</param>
+    public static int Place(FloorGrid grid, FloorSettings template, System.Random rng, bool[] reserved, bool[] occupied,
+        int extraSpawnRooms = 0)
     {
         int w = grid.Width, h = grid.Height;
         int clear = Mathf.Clamp(template.clearColumns, 2, w / 3);
         int firstColumn = clear, lastColumn = w - 1 - clear;
         var roomCells = new bool[w * h]; // every cell covered by an already placed room
-        int roomCount = FloorGenerator.Range(rng, template.roomsMin, Mathf.Max(template.roomsMin, template.roomsMax));
+        int roomCount = FloorGenerator.Range(rng, template.roomsMin, Mathf.Max(template.roomsMin, template.roomsMax)) + extraSpawnRooms;
+        int spawnRooms = template.spawnRoomsMin + extraSpawnRooms;
         int placed = 0;
 
         for (int i = 0; i < roomCount; i++)
         {
             for (int pick = 0; pick < StampsPerRoom; pick++)
             {
-                var stamp = PickStamp(template.roomStamps, rng, mustHaveSpawns: i < template.spawnRoomsMin);
+                var stamp = PickStamp(template.roomStamps, rng, mustHaveSpawns: i < spawnRooms);
                 if (stamp == null) return placed;
                 if (TryPlace(grid, stamp, rng, firstColumn, lastColumn, reserved, occupied, roomCells))
                 {

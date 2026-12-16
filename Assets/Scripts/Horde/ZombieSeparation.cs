@@ -75,6 +75,11 @@ public class ZombieSeparation : MonoBehaviour
         {
             Vector2 p = zombies[i].transform.position;
             positions[i] = p;
+            if (zombies[i].Body.IsEntering)
+            {
+                cellOf[i] = -1; // a row still opening: its zombies overlap on purpose and follow a fixed path
+                continue;
+            }
             int cx = Mathf.FloorToInt((p.x - area.xMin) / cellSize);
             int cy = Mathf.FloorToInt((p.y - area.yMin) / cellSize);
             if (cx < 0 || cy < 0 || cx >= columns || cy >= rows)

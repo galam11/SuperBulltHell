@@ -6,7 +6,7 @@ using UnityEngine.Serialization;
 /// <summary>Which wall a spawn point sits in (or Inside for vents).</summary>
 public enum WallSide { Top, Bottom, Left, Right, Inside }
 
-/// <summary>A spawn point on a fixed floor and the horde pattern it fires (by catalog name).</summary>
+/// <summary>A spawn point on a fixed floor and the horde pattern it fires .</summary>
 [Serializable]
 public class SpawnSpec
 {
@@ -15,15 +15,29 @@ public class SpawnSpec
     public Vector2Int cell;
     [Min(1)] public int width = 1;
     public WallSide side = WallSide.Top;
-    [Tooltip("Horde pattern name from the DirectorSettings catalog. Empty = this spawn stays idle.")]
-    public string pattern = "";
+    [Tooltip("Horde pattern that comes out here. Empty = this spawn stays idle.")]
+    public PatternDefinition hordePattern;
+    [Tooltip("Floors locked before patterns were assets stored a name; used only while Horde Pattern is empty.")]
+    [FormerlySerializedAs("pattern")]
+    [HideInInspector] public string oldPatternName = "";
     [Tooltip("Index of the second spawn for two-point patterns (Crossfire). -1 = none.")]
     [FormerlySerializedAs("partner")]
     public int partnerIndex = -1;
     [Tooltip("Game seconds before the first zombie. Negative = random (HordeSettings.startDelay).")]
     public float startDelay = -1f;
 
-    public bool HasPattern => !string.IsNullOrEmpty(pattern);
+    public bool HasPattern => !string.IsNullOrEmpty(PatternName);
+    public string PatternName => hordePattern != null ? hordePattern.name : oldPatternName;
+
+    /// <summary>The pattern to play, looking up an old name in the director's list. Null = idle.</summary>
+    public PatternDefinition FindPattern(TowerRules rules) =>
+        hordePattern != null ? hordePattern : rules.Find(oldPatternName);
+
+    public void SetPattern(PatternDefinition pattern)
+    {
+        hordePattern = pattern;
+        oldPatternName = "";
+    }
 }
 
 /// <summary>
@@ -116,7 +130,7 @@ public class FloorLayout
             {
                 if (!pick.Placed || pick.Point == null) continue;
                 var spec = layout.spawns[index[pick.Point]];
-                spec.pattern = pick.Pattern.name;
+                spec.SetPattern(pick.Pattern);
                 if (pick.Partner != null) spec.partnerIndex = index[pick.Partner];
             }
         return layout;

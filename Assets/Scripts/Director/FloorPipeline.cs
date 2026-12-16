@@ -8,6 +8,8 @@ public class GeneratedFloor
     public bool IsSafe;
     /// <summary>Template the floor came from (desk tuning etc.). Locked floors keep their section's template.</summary>
     public FloorSettings Template;
+    /// <summary>Horde rules of the tower this floor belongs to.</summary>
+    public TowerRules Rules;
     /// <summary>Prefab set to build this floor from (section override, else the template's). Null = the scene default.</summary>
     public EnvironmentPrefabs Environment;
     /// <summary>Tower section name, empty without a tower.</summary>
@@ -34,24 +36,25 @@ public class GeneratedFloor
 public static class FloorPipeline
 {
     public static GeneratedFloor Generate(int floor, int seed, FloorSettings template, RunSettings run,
-        DirectorSettings director, bool isSafe)
+        TowerRules rules, TowerSection section, bool isSafe)
     {
-        var result = new GeneratedFloor { FloorNumber = floor, IsSafe = isSafe, Seed = seed, Template = template,
+        var result = new GeneratedFloor { FloorNumber = floor, IsSafe = isSafe, Seed = seed, Template = template, Rules = rules,
             Environment = template != null ? template.environment : null };
-        int budget = template.AdjustBudget(run.BudgetFor(floor));
+        int zoneDensityCap = rules.ZoneDensityCapFor(floor, section);
+        int budget = template.AdjustBudget(rules.BudgetFor(floor, section));
 
         for (int attempt = 0; attempt <= run.maxGenerateAttempts; attempt++)
         {
             bool fallback = attempt == run.maxGenerateAttempts;
             var rng = new System.Random(unchecked(seed * 486187739 + attempt * 16777619));
-            var grid = FloorGenerator.Generate(template, rng, obstacles: !fallback);
+            var grid = FloorGenerator.Generate(template, rng, obstacles: !fallback, extraSpawnRooms: rules.ExtraSpawnRoomsFor(floor));
 
             DirectorResult picks = null;
             var active = new List<SpawnPoint>();
             if (!result.IsSafe)
             {
-                picks = KnapsackDirector.Choose(grid, budget, director, rng, template);
-                KnapsackDirector.Place(picks, grid, director, rng);
+                picks = KnapsackDirector.Choose(grid, budget, zoneDensityCap, rules, rng, template);
+                KnapsackDirector.Place(picks, grid, zoneDensityCap, rng);
                 foreach (var point in grid.SpawnPoints)
                     if (point.InUse) active.Add(point);
             }
@@ -75,25 +78,25 @@ public static class FloorPipeline
 
     /// <summary>
     /// A fixed floor: the layout's own cells and spawns, and the patterns written on each spawn
-    /// (resolved by name in the director catalog). No director, no retries; a missing safe path is only warned.
+    /// (whether or not the tower lists them). No director, no retries; a missing safe path is only warned.
     /// </summary>
     public static GeneratedFloor FromLayout(int floor, FloorLayout layout, FloorSettings template, RunSettings run,
-        DirectorSettings director, bool isSafe)
+        TowerRules rules, TowerSection section, bool isSafe)
     {
         var grid = layout.ToGrid();
         var result = new GeneratedFloor
         {
-            FloorNumber = floor, IsSafe = isSafe, Template = template, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsLocked = true,
+            FloorNumber = floor, IsSafe = isSafe, Template = template, Rules = rules, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsLocked = true,
         };
 
         var active = new List<SpawnPoint>();
         if (!isSafe)
         {
-            var picks = new DirectorResult { DensityCap = grid.Zones.Count * director.zoneDensityCap };
+            var picks = new DirectorResult { DensityCap = grid.Zones.Count * rules.ZoneDensityCapFor(floor, section) };
             for (int i = 0; i < layout.spawns.Count; i++)
             {
                 var spec = layout.spawns[i];
-                var pattern = director.Find(spec.pattern);
+                var pattern = spec.FindPattern(rules);
                 if (pattern == null) continue;
 
                 var point = grid.SpawnPoints[i];

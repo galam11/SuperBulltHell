@@ -64,7 +64,7 @@ public static class GameSceneBuilder
         var level = levelGo.AddComponent<LevelGenerator>();
         Set(level, "fallbackFloorSettings", s.floor);
         Set(level, "runSettings", s.run);
-        Set(level, "directorSettings", s.director);
+        Set(level, "tower", s.tower);
         Wire(Child(levelGo, "Floor View").AddComponent<FloorView>(), level, env);
         Wire(Child(levelGo, "Spawn Markers").AddComponent<SpawnMarkers>(), level, env);
         Wire(Child(levelGo, "Decals").AddComponent<DecalLayer>(), level, env);
@@ -72,12 +72,10 @@ public static class GameSceneBuilder
         var preview = Child(levelGo, "Floor Preview (edit mode)").AddComponent<FloorPreview>();
         Set(preview, "fallbackFloorSettings", s.floor);
         Set(preview, "runSettings", s.run);
-        Set(preview, "directorSettings", s.director);
 
         // Horde.
         var horde = new GameObject("Horde").AddComponent<HordeManager>();
         Set(horde, "hordeSettings", s.horde);
-        Set(horde, "runSettings", s.run);
         Set(horde, "zombiePrefab", prefabs.zombie.GetComponent<Bullet>());
         Set(horde, "emitterPrefab", prefabs.emitter.GetComponent<HordeEmitter>());
 
@@ -147,7 +145,7 @@ public static class GameSceneBuilder
     {
         public FloorSettings floor;
         public RunSettings run;
-        public DirectorSettings director;
+        public TowerAsset tower;
         public HordeSettings horde;
         public PlayerSettings player;
         public PrefabDefaults art;
@@ -160,11 +158,13 @@ public static class GameSceneBuilder
         {
             floor = LoadOrCreate<FloorSettings>("FloorSettings"),
             run = LoadOrCreate<RunSettings>("RunSettings"),
-            director = LoadOrCreate<DirectorSettings>("DirectorSettings"),
+            tower = LoadOrCreate<TowerAsset>("Tower"),
             horde = LoadOrCreate<HordeSettings>("HordeSettings"),
             player = LoadOrCreate<PlayerSettings>("PlayerSettings"),
             art = LoadOrCreate<PrefabDefaults>("PrefabDefaults"),
         };
+
+        HordePatternBuilder.AddAllTo(set.tower);
 
         // Default to Unity's built-in shapes for any missing sprite.
         var art = set.art;

@@ -18,7 +18,11 @@ MonoBehaviour:
   height: 16
   zoneCount: 3
   clearColumns: 3
-  allowedPatterns: []
+  allowedPatterns:
+  - {fileID: 11400000, guid: 02d184cb44b1a4bc499ddfb8897e2e4b, type: 2}
+  - {fileID: 11400000, guid: f55043296d0fd4b3ca5cb3b7c8f56b97, type: 2}
+  - {fileID: 11400000, guid: 37c4178725a5c450cb998dc07c778b94, type: 2}
+  - {fileID: 11400000, guid: cdb95b4f9b28849e0a5350ec2d49eefb, type: 2}
   budgetMultiplier: 1
   budgetBonus: 0
   roomStamps:

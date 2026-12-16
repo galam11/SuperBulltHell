@@ -14,21 +14,27 @@ using UnityEngine;
 public class TowerBuilderWindow : EditorWindow
 {
     const string TowerPrefKey = "SuperBulltHell.TowerBuilder.Tower";
-    const float StructureWidth = 330f;
+    public static readonly GUIContent GraphTitle = new("Density per floor", "Bars: pattern density that really gets placed " +
+        "(average of 10 random floors). Line: the most that fits. * = locked floor.");
+
+    const float StructureWidth = 360f;
     const float ListWidth = 170f;
     const float SidePanelWidth = 240f;
 
     [SerializeField] TowerAsset tower;
     [SerializeField] RunSettings runSettings;
-    [SerializeField] DirectorSettings directorSettings;
     [SerializeField] bool showStructure = true;
+    [SerializeField] int structureTab;
     [SerializeField] int selectedFloor = 1;
     [SerializeField] Vector2 floorListScroll;
     [SerializeField] Vector2 structureScroll;
+    [SerializeField] Vector2 sideScroll;
 
     readonly Dictionary<int, int> previewSeeds = new();
     readonly FloorLayoutPainter painter = new();
+    readonly TowerDensityGraph densityGraph = new();
     ReorderableList sectionList;
+    TowerRulesGUI rulesGUI;
     SerializedObject serializedTower;
     GeneratedFloor preview;
     FloorLayout previewLayout;
@@ -53,7 +59,6 @@ public class TowerBuilderWindow : EditorWindow
             if (!string.IsNullOrEmpty(path)) tower = AssetDatabase.LoadAssetAtPath<TowerAsset>(path);
         }
         runSettings ??= FindFirst<RunSettings>();
-        directorSettings ??= FindFirst<DirectorSettings>();
         painter.Changing = () => Undo.RecordObject(tower, "Edit floor");
         wantsMouseMove = true; // Room brush hover preview
         Undo.undoRedoPerformed += OnUndoRedo;
@@ -71,6 +76,7 @@ public class TowerBuilderWindow : EditorWindow
     {
         tower = asset;
         sectionList = null;
+        rulesGUI = null;
         serializedTower = null;
         if (tower != null)
             EditorPrefs.SetString(TowerPrefKey, AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(tower)));
@@ -98,7 +104,12 @@ public class TowerBuilderWindow : EditorWindow
             return;
         }
 
-        if (serializedTower == null || serializedTower.targetObject != tower) serializedTower = new SerializedObject(tower);
+        if (serializedTower == null || serializedTower.targetObject != tower)
+        {
+            serializedTower = new SerializedObject(tower);
+            sectionList = null;
+            rulesGUI = null;
+        }
         serializedTower.Update();
 
         using (new EditorGUILayout.HorizontalScope())
@@ -135,8 +146,6 @@ public class TowerBuilderWindow : EditorWindow
             GUILayout.Space(8);
             GUILayout.Label("Run", GUILayout.Width(28));
             runSettings = (RunSettings)EditorGUILayout.ObjectField(runSettings, typeof(RunSettings), false, GUILayout.Width(150));
-            GUILayout.Label("Director", GUILayout.Width(50));
-            directorSettings = (DirectorSettings)EditorGUILayout.ObjectField(directorSettings, typeof(DirectorSettings), false, GUILayout.Width(150));
             GUILayout.FlexibleSpace();
             if (tower != null) DrawSceneLink();
         }
@@ -173,6 +182,7 @@ public class TowerBuilderWindow : EditorWindow
         var asset = CreateInstance<TowerAsset>();
         var template = FindFirst<FloorSettings>();
         asset.sections.Add(new TowerSection { name = "Offices", template = template, floorCount = 5 });
+        HordePatternBuilder.AddAllTo(asset);
         AssetDatabase.CreateAsset(asset, path);
         AssetDatabase.SaveAssets();
         SetTower(asset);
@@ -182,8 +192,20 @@ public class TowerBuilderWindow : EditorWindow
 
     void DrawStructure()
     {
-        sectionList ??= BuildSectionList();
+        structureTab = GUILayout.Toolbar(structureTab, new[] { "Structure", "Difficulty & patterns" });
+        EditorGUILayout.LabelField(GraphTitle, EditorStyles.boldLabel);
+        if (densityGraph.Draw(tower, runSettings, 110f)) Repaint();
+
         structureScroll = EditorGUILayout.BeginScrollView(structureScroll);
+        if (structureTab == 1)
+        {
+            rulesGUI ??= new TowerRulesGUI(serializedTower);
+            rulesGUI.Draw();
+            serializedTower.ApplyModifiedProperties();
+            EditorGUILayout.EndScrollView();
+            return;
+        }
+        sectionList ??= BuildSectionList();
         sectionList.DoLayoutList();
         serializedTower.ApplyModifiedProperties();
 
@@ -204,7 +226,7 @@ public class TowerBuilderWindow : EditorWindow
         var property = serializedTower.FindProperty("sections");
         var list = new ReorderableList(serializedTower, property, true, true, true, true)
         {
-            elementHeight = EditorGUIUtility.singleLineHeight * 3 + 14,
+            elementHeight = EditorGUIUtility.singleLineHeight * 4 + 16,
             drawHeaderCallback = r => EditorGUI.LabelField(r, "Structure  (top = first floors)"),
         };
         list.onAddCallback = l =>
@@ -243,6 +265,16 @@ public class TowerBuilderWindow : EditorWindow
             if (template == null) range += "  (no template: fallback)";
             EditorGUI.LabelField(new Rect(row2.x + 144, row2.y, row2.width - 144, line), range,
                 template == null ? EditorStyles.boldLabel : EditorStyles.miniLabel);
+
+            // How much more (or less) these floors hold than the tower's own rules give them.
+            var row4 = new Rect(rect.x, rect.y + 10 + line * 3, rect.width, line);
+            float half = row4.width * 0.5f;
+            EditorGUI.LabelField(new Rect(row4.x, row4.y, 80, line), new GUIContent("Extra density",
+                "Added to the density cap per zone on these floors: more patterns fit. May be negative."));
+            EditorGUI.PropertyField(new Rect(row4.x + 84, row4.y, 40, line), element.FindPropertyRelative("extraDensity"), GUIContent.none);
+            EditorGUI.LabelField(new Rect(row4.x + half, row4.y, 80, line), new GUIContent("Extra budget",
+                "Added to the director's budget on these floors. Raise it with the density when a floor is not full. May be negative."));
+            EditorGUI.PropertyField(new Rect(row4.x + half + 84, row4.y, 40, line), element.FindPropertyRelative("extraBudget"), GUIContent.none);
 
             // Look: the section's own prefab set, else the template's.
             var lookProp = element.FindPropertyRelative("environmentOverride");
@@ -328,9 +360,9 @@ public class TowerBuilderWindow : EditorWindow
 
     void DrawSelectedFloor()
     {
-        if (runSettings == null || directorSettings == null)
+        if (runSettings == null)
         {
-            EditorGUILayout.HelpBox("Assign Run and Director settings in the toolbar.", MessageType.Warning);
+            EditorGUILayout.HelpBox("Assign Run settings in the toolbar.", MessageType.Warning);
             return;
         }
 
@@ -375,7 +407,7 @@ public class TowerBuilderWindow : EditorWindow
 
         if (Event.current.type == EventType.Layout || preview == null)
         {
-            preview = FloorPipeline.Generate(floor, seed, template, runSettings, directorSettings, safe);
+            preview = FloorPipeline.Generate(floor, seed, template, runSettings, tower.rules, tower.SectionFor(floor), safe);
             previewLayout = FloorLayout.FromGenerated(preview, template);
         }
         DrawStatus(preview);
@@ -391,7 +423,7 @@ public class TowerBuilderWindow : EditorWindow
             if (GUILayout.Button("Regenerate", GUILayout.Width(100)) && template != null &&
                 EditorUtility.DisplayDialog("Regenerate floor", $"Replace floor {floor}'s layout with a new random one? (Undo works)", "Regenerate", "Cancel"))
             {
-                var fresh = FloorPipeline.Generate(floor, Random.Range(1, 999999), template, runSettings, directorSettings, safe);
+                var fresh = FloorPipeline.Generate(floor, Random.Range(1, 999999), template, runSettings, tower.rules, tower.SectionFor(floor), safe);
                 Undo.RecordObject(tower, "Regenerate floor");
                 locked.layout = FloorLayout.FromGenerated(fresh, template);
                 EditorUtility.SetDirty(tower);
@@ -422,7 +454,7 @@ public class TowerBuilderWindow : EditorWindow
         DrawBrushBar();
 
         if (Event.current.type == EventType.Layout || preview == null || preview.Grid == null)
-            preview = FloorPipeline.FromLayout(floor, layout, template, runSettings, directorSettings, safe);
+            preview = FloorPipeline.FromLayout(floor, layout, template, runSettings, tower.rules, tower.SectionFor(floor), safe);
         DrawStatus(preview);
 
         using (new EditorGUILayout.HorizontalScope())
@@ -434,7 +466,11 @@ public class TowerBuilderWindow : EditorWindow
                 Repaint();
             }
             using (new EditorGUILayout.VerticalScope(GUILayout.Width(SidePanelWidth)))
-                DrawSidePanel(layout);
+            using (var scroll = new EditorGUILayout.ScrollViewScope(sideScroll))
+            {
+                sideScroll = scroll.scrollPosition;
+                DrawSidePanel(layout, template);
+            }
         }
     }
 
@@ -473,7 +509,7 @@ public class TowerBuilderWindow : EditorWindow
             EditorGUILayout.LabelField($"Safe path: {floor.SafePath.Count} cells   patterns {patterns}{budget}", EditorStyles.miniLabel);
     }
 
-    void DrawSidePanel(FloorLayout layout)
+    void DrawSidePanel(FloorLayout layout, FloorSettings template)
     {
         EditorGUILayout.LabelField("Floor", EditorStyles.boldLabel);
         EditorGUI.BeginChangeCheck();
@@ -503,16 +539,21 @@ public class TowerBuilderWindow : EditorWindow
         var spec = layout.spawns[index];
         EditorGUILayout.LabelField($"Spawn {index}: {spec.kind} ({spec.side})", EditorStyles.boldLabel);
 
-        var names = new List<string> { "(none)" };
-        foreach (var p in directorSettings.patterns) names.Add(p.name);
-        int current = Mathf.Max(0, names.IndexOf(spec.pattern));
+        var choices = new List<PatternDefinition> { null };
+        // The floor type's own list, or every pattern in the tower when that list is empty.
+        bool ownList = template != null && template.allowedPatterns != null && template.allowedPatterns.Length > 0;
+        foreach (var p in ownList ? template.allowedPatterns : tower.rules.patterns)
+            if (p != null && !choices.Contains(p)) choices.Add(p);
+        var currentPattern = spec.FindPattern(tower.rules);
+        if (!choices.Contains(currentPattern)) choices.Add(currentPattern); // picked earlier, not allowed here any more
+        int current = choices.IndexOf(currentPattern);
 
         EditorGUI.BeginChangeCheck();
-        int picked = EditorGUILayout.Popup("Pattern", current, names.ToArray());
+        int picked = EditorGUILayout.Popup("Pattern", current, choices.ConvertAll(p => p != null ? p.name : "(none)").ToArray());
         bool random = EditorGUILayout.Toggle("Random start delay", spec.startDelay < 0f);
         float delay = random ? -1f : EditorGUILayout.FloatField("Start delay (s)", Mathf.Max(0f, spec.startDelay));
 
-        var pattern = picked > 0 ? directorSettings.patterns[picked - 1] : null;
+        var pattern = choices[picked];
         int partner = spec.partnerIndex;
         if (pattern != null && pattern.placement == PatternPlacement.Pair)
         {
@@ -528,14 +569,19 @@ public class TowerBuilderWindow : EditorWindow
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(tower, "Edit spawn");
-            spec.pattern = picked > 0 ? names[picked] : "";
+            spec.SetPattern(pattern);
             spec.startDelay = delay;
             spec.partnerIndex = partner;
             EditorUtility.SetDirty(tower);
         }
 
+        if (template != null && GUILayout.Button(new GUIContent($"Choose patterns for {template.name}",
+                "Opens the floor type. Its Allowed patterns list is what this Pattern list offers."), EditorStyles.miniButton))
+            EditorUtility.OpenPropertyEditor(template); // its own window, so pattern assets can be dragged in from the Project
         if (pattern != null)
         {
+            if (template != null && !template.Allows(pattern))
+                EditorGUILayout.HelpBox($"{pattern.name} is not allowed on {template.name}. It still plays here.", MessageType.Warning);
             EditorGUILayout.LabelField($"cost {pattern.cost}   density {pattern.density}   {pattern.placement}", EditorStyles.miniLabel);
             if (pattern.placement == PatternPlacement.Vent && spec.kind != SpawnKind.Vent ||
                 pattern.placement == PatternPlacement.Wall && spec.kind == SpawnKind.Vent)

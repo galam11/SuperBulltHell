@@ -12,23 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f10a0f6176ea4b4081a7432c2138775, type: 3}
   m_Name: Desk Row
   m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
-  anchor: 0
+  anchor: 1
   canMirror: 0
-  canRotate: 1
+  canRotate: 0
   editorColor: {r: 1, g: 0.85, b: 0.3, a: 1}
   shape:
     width: 6
-    height: 1
+    height: 3
     zoneCount: 3
     clearColumns: 4
-    cells: 000000000000
+    cells: 000000000000000000000000000000000000
     desks:
-    - {x: 0, y: 0}
-    - {x: 1, y: 0}
-    - {x: 2, y: 0}
-    - {x: 3, y: 0}
-    - {x: 4, y: 0}
-    - {x: 5, y: 0}
+    - {x: 0, y: 1}
+    - {x: 1, y: 1}
+    - {x: 2, y: 1}
+    - {x: 3, y: 1}
+    - {x: 4, y: 1}
+    - {x: 5, y: 1}
     entrance: {x: -1, y: -1}
     exit: {x: -1, y: -1}
     spawns: []

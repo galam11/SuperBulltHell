@@ -2,11 +2,10 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Inspector for <see cref="FloorSettings"/>: allowed horde patterns as toggles from the director catalog instead of typed names.</summary>
+/// <summary>Inspector for <see cref="FloorSettings"/>: the template fields, then the list of allowed horde patterns with notes.</summary>
 [CustomEditor(typeof(FloorSettings))]
 public class FloorSettingsEditor : Editor
 {
-    DirectorSettings catalog;
 
     public override void OnInspectorGUI()
     {
@@ -15,40 +14,26 @@ public class FloorSettingsEditor : Editor
         DrawSpawnWarning((FloorSettings)target);
 
         EditorGUILayout.Space(6);
-        EditorGUILayout.LabelField("Allowed patterns (none ticked = all)", EditorStyles.boldLabel);
-        if (catalog == null)
-        {
-            var guids = AssetDatabase.FindAssets("t:DirectorSettings");
-            if (guids.Length > 0) catalog = AssetDatabase.LoadAssetAtPath<DirectorSettings>(AssetDatabase.GUIDToAssetPath(guids[0]));
-        }
-        catalog = (DirectorSettings)EditorGUILayout.ObjectField("Catalog", catalog, typeof(DirectorSettings), false);
-
-        var property = serializedObject.FindProperty("allowedPatterns");
-        var current = new List<string>();
-        for (int i = 0; i < property.arraySize; i++) current.Add(property.GetArrayElementAtIndex(i).stringValue);
-
-        if (catalog != null && catalog.patterns != null)
-        {
-            bool changed = false;
-            foreach (var pattern in catalog.patterns)
-            {
-                bool on = current.Contains(pattern.name);
-                bool now = EditorGUILayout.ToggleLeft($"{pattern.name}   (cost {pattern.cost}, density {pattern.density}, {pattern.placement})", on);
-                if (now == on) continue;
-                if (now) current.Add(pattern.name); else current.Remove(pattern.name);
-                changed = true;
-            }
-            if (changed)
-            {
-                property.arraySize = current.Count;
-                for (int i = 0; i < current.Count; i++) property.GetArrayElementAtIndex(i).stringValue = current[i];
-            }
-        }
-        foreach (var name in current)
-            if (catalog != null && catalog.Find(name) == null)
-                EditorGUILayout.HelpBox($"'{name}' is not in the catalog.", MessageType.Warning);
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("allowedPatterns"), new GUIContent("Allowed patterns"));
+        DrawPatternNotes((FloorSettings)target);
 
         serializedObject.ApplyModifiedProperties();
+    }
+
+    void DrawPatternNotes(FloorSettings settings)
+    {
+        if (settings.allowedPatterns == null || settings.allowedPatterns.Length == 0)
+        {
+            EditorGUILayout.HelpBox("Empty = every pattern in the tower. Drag pattern assets here to allow only those.", MessageType.Info);
+            return;
+        }
+        var inTowers = new HashSet<PatternDefinition>();
+        foreach (var guid in AssetDatabase.FindAssets("t:TowerAsset"))
+            inTowers.UnionWith(AssetDatabase.LoadAssetAtPath<TowerAsset>(AssetDatabase.GUIDToAssetPath(guid)).rules.patterns);
+        foreach (var pattern in settings.allowedPatterns)
+            if (pattern != null && !inTowers.Contains(pattern))
+                EditorGUILayout.HelpBox($"'{pattern.name}' is not in any tower's pattern list: random floors never pick it, " +
+                                        "but you can give it to a spawn on a locked floor.", MessageType.Info);
     }
 
     /// <summary>Spawns come only from room stamps: warn when none of this template's stamps has one.</summary>
