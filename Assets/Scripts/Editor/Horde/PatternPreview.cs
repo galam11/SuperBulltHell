@@ -74,7 +74,7 @@ public class PatternPreview
     {
         for (float t = 0f; t < seconds; t += StepSeconds)
         {
-            player.Advance(StepSeconds, StepSeconds, Target);
+            player.Advance(StepSeconds, Target);
             for (int i = walkers.Count - 1; i >= 0; i--)
             {
                 var w = walkers[i];

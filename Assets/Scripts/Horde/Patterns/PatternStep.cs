@@ -8,7 +8,7 @@ public enum PatternShape
     Fan,
     /// <summary>A full circle. From a wall spawn only the part that faces the room comes out.</summary>
     Ring,
-    /// <summary>A row that runs out of the spawn point, lines up across the whole zone with openings in it and marches. Wall spawns only.</summary>
+    /// <summary>A row that leaves the spawn point as one point and opens into a line across the whole zone, with openings in it. Wall spawns only.</summary>
     Row,
 }
 

@@ -14,10 +14,8 @@ public class HordeSettings : ScriptableObject
     [Min(0.1f)] public float baseSpeed = 2.4f;
     [Tooltip("Width of the openings in marching rows (a pattern step can set its own).")]
     [Min(0.5f)] public float wallGapWidth = 1.5f;
-    [Tooltip("Marching rows: how far in front of the wall the row lines up after its zombies left the door (further in if walls or desks are in the way).")]
-    [Min(0.3f)] public float rowFormDistance = 0.5f;
-    [Tooltip("Marching rows: how fast zombies run from the door to their place, times the row's own speed.")]
-    [Range(1f, 4f)] public float rowFormSpeed = 2.5f;
+    [Tooltip("Marching rows: all zombies leave the door as one point; they are a full straight line after walking this far.")]
+    [Min(0.3f)] public float rowOpenDistance = 2f;
     [Tooltip("Game seconds before a new floor's emitters start (random in range).")]
     public Vector2 startDelay = new(0.4f, 1.2f);
 

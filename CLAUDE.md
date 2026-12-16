@@ -38,8 +38,8 @@ Done:
   Sweeper, Curtain, Pinwheel, Double spiral, Bloom, Pincer. New one: Create > SuperBulltHell > Horde Pattern, then tick
   "In the game". Cost, interest, density and placement are stored in the pattern asset and can be edited there or in
   the table in the `DirectorSettings` Inspector (same values).
-  Rows (Wall with gap, Curtain) run out of the spawn point in single file, line up along the wall, then march together
-  (`HordeSettings.rowFormDistance` / `rowFormSpeed`).
+  Rows (Wall with gap, Curtain) leave the spawn point together as one point and open into a straight line while
+  walking (`HordeSettings.rowOpenDistance`).
   Zombies are pooled `Bullet`s, **same size as the player**, spaced so they never overlap (plus a separation pass).
 - Knapsack director (budget + density, variety via decaying value of repeated copies) and BFS validator
   with danger cells in front of active spawns.
@@ -162,9 +162,10 @@ Later (from the design doc):
   locked by name). No `[Header]` on the numbers: it would be drawn inside the table rows.
 - **No code hook for special patterns**: layers + "Partner Spawn" cover Crossfire. A ring fired from a wall keeps only
   the half facing the room (Burst from a door is 4-5 zombies, was 6).
-- **Rows never appear out of the wall** (Gal): every zombie comes out of its spawn point. A row lines up in the closest
-  lane (up to 4 cells in) where most places can be reached, so a door inside a small room still makes a full row.
-  The next row waits until the last one has marched off, so Curtain's rows are further apart than its repeat delay.
+- **Rows never appear out of the wall** (Gal): all zombies of a row leave the spawn point together, spread into a
+  straight line and keep walking (not single file, no stop). They overlap on purpose until the line is open, so
+  `ZombieSeparation` skips them (`Bullet.IsEntering`). A door inside a small room: the row opens further in, where
+  walls and desks stop the fewest zombies.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor

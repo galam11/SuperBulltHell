@@ -16,6 +16,5 @@ MonoBehaviour:
   zombieGap: 0.1
   baseSpeed: 2.4
   wallGapWidth: 1.5
-  rowFormDistance: 0.5
-  rowFormSpeed: 2.5
+  rowOpenDistance: 2
   startDelay: {x: 0.4, y: 1.2}

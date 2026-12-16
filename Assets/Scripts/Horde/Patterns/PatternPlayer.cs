@@ -8,8 +8,8 @@ using Random = UnityEngine.Random;
 /// where and how fast, and hands it to an emit callback. Plain C#, shared by <see cref="HordeEmitter"/> in the
 /// game and by the pattern Inspector's preview.
 /// Spacing is derived from the zombie size: volleys are at least PitchAlong apart, and fans / rings start far
-/// enough back that side-by-side zombies are PitchAcross apart when they enter the room. A row leaves its spawn
-/// point one zombie at a time; they run to their places and, once all are there, march together.
+/// enough back that side-by-side zombies are PitchAcross apart when they enter the room. A row starts as one
+/// point in the doorway and opens into a straight line while it walks.
 /// </summary>
 public class PatternPlayer
 {
@@ -18,29 +18,19 @@ public class PatternPlayer
     const float VentRadius = 0.35f;
     const float RingWallAngle = 80f;   // rings from a wall keep only zombies within this of "into the room"
     const float RowEdge = 0.4f;
-    const int RowLanes = 4;            // how many cells into the room a row may look for free space to line up
     const float RowStartDepth = 0.3f;  // rows start in the doorway itself
+    const int MaxCellsBeforeOpening = 4;
     const int MaxVolleysPerFrame = 8;
 
     struct LayerState
     {
         public int Step, Repeat, RepeatCount;
         public float Timer, Time, Spin, StepAngle, Opening;
-        /// <summary>Walking time until the last row has cleared the lane along the wall.</summary>
-        public float RowBusy;
-    }
-
-    /// <summary>A zombie of a row that still waits for its turn to come out.</summary>
-    struct Waiting
-    {
-        public float Delay;
-        public ZombieLaunch Launch;
     }
 
     readonly PatternDefinition definition;
     readonly PatternStage stage;
     readonly Action<ZombieLaunch> emit;
-    readonly List<Waiting> waiting = new();
     readonly List<float> slots = new();
     LayerState[] states = Array.Empty<LayerState>();
 
@@ -55,7 +45,6 @@ public class PatternPlayer
     /// <summary>Start over from the first step of every layer.</summary>
     public void Restart(float startDelay = 0f)
     {
-        waiting.Clear();
         states = new LayerState[definition.layers.Count];
         for (int i = 0; i < states.Length; i++)
         {
@@ -66,34 +55,13 @@ public class PatternPlayer
         }
     }
 
-    /// <summary>
-    /// Advance by <paramref name="dt"/> seconds of firing time (sped up by lingering) and <paramref name="walkDt"/>
-    /// seconds of walking time (sped up by depth). <paramref name="target"/> = the player's position.
-    /// </summary>
-    public void Advance(float dt, float walkDt, Vector2? target)
+    /// <summary>Advance by <paramref name="dt"/> game seconds. <paramref name="target"/> = the player's position.</summary>
+    public void Advance(float dt, Vector2? target)
     {
         if (dt <= 0f) return;
         if (states.Length != definition.layers.Count) Restart(); // layers were added / removed while playing
         for (int i = 0; i < states.Length; i++)
-        {
-            states[i].RowBusy -= walkDt;
             AdvanceLayer(ref states[i], definition.layers[i], dt, target);
-        }
-        ReleaseWaiting(walkDt);
-    }
-
-    void ReleaseWaiting(float walkDt)
-    {
-        for (int i = waiting.Count - 1; i >= 0; i--)
-        {
-            var next = waiting[i];
-            next.Delay -= walkDt;
-            waiting[i] = next;
-            if (next.Delay > 0f) continue;
-            next.Launch.Entry.Seconds = Mathf.Max(0.01f, next.Launch.Entry.Seconds + next.Delay); // a late start still arrives on time
-            waiting.RemoveAt(i);
-            emit(next.Launch);
-        }
     }
 
     void AdvanceLayer(ref LayerState state, PatternLayer layer, float dt, Vector2? target)
@@ -105,10 +73,10 @@ public class PatternPlayer
         state.Spin = Mathf.Repeat(state.Spin + layer.steps[state.Step].spin * dt, 360f);
         state.Timer -= dt;
         int volleys = 0;
-        while (state.Timer <= 0f && state.RowBusy <= 0f && volleys++ < MaxVolleysPerFrame)
+        while (state.Timer <= 0f && volleys++ < MaxVolleysPerFrame)
         {
             var step = layer.steps[state.Step];
-            Fire(step, ref state, target);
+            Fire(step, state, target);
             float tightest = stage.Settings.PitchAlong / SpeedOf(step);
             float wait = Mathf.Max(tightest, step.repeatDelay);
             if (++state.Repeat >= state.RepeatCount)
@@ -132,7 +100,7 @@ public class PatternPlayer
         state.Opening = Random.value;
     }
 
-    void Fire(PatternStep step, ref LayerState state, Vector2? target)
+    void Fire(PatternStep step, in LayerState state, Vector2? target)
     {
         var from = step.source == PatternSource.PartnerSpawn && stage.Partner != null ? stage.Partner : stage.Point;
         float turn = step.angle + state.StepAngle + state.Spin + step.turnPerRepeat * state.Repeat;
@@ -140,7 +108,7 @@ public class PatternPlayer
 
         switch (step.shape)
         {
-            case PatternShape.Row: FireRow(step, ref state, from); break;
+            case PatternShape.Row: FireRow(step, state, from); break;
             case PatternShape.Ring: FireRing(step, from, turn, target); break;
             default: FireFan(step, from, turn, target); break;
         }
@@ -176,7 +144,7 @@ public class PatternPlayer
     }
 
     /// <summary>Across the zone from the top / bottom walls, across the room height from the side walls.</summary>
-    void FireRow(PatternStep step, ref LayerState state, SpawnPoint from)
+    void FireRow(PatternStep step, in LayerState state, SpawnPoint from)
     {
         if (from.IsVent) return; // a row would appear out of nowhere in the middle of the room
         bool side = from.IsSide;
@@ -199,87 +167,65 @@ public class PatternPlayer
                 open = Mathf.Abs(t - (firstOpening + section * i)) <= halfOpening;
             if (!open) slots.Add(t);
         }
-        SendRow(step, ref state, from);
+        SendRow(step, from);
     }
 
-    /// <summary>
-    /// Zombies leave the spawn point in single file, the farthest place first, and stand at their places until
-    /// the last one arrives; then the whole row marches into the room.
-    /// </summary>
-    void SendRow(PatternStep step, ref LayerState state, SpawnPoint from)
+    /// <summary>All zombies leave the doorway together and slide apart to their places while walking into the room.</summary>
+    void SendRow(PatternStep step, SpawnPoint from)
     {
-        bool side = from.IsSide;
-        float center = side ? from.Mouth.y : from.Mouth.x;
-        slots.Sort((a, b) => Mathf.Abs(b - center).CompareTo(Mathf.Abs(a - center)));
-
         Vector2 start = from.Mouth - from.Inward * RowStartDepth;
-        Vector2 corner = from.Mouth + from.Inward * FreestLane(from);
-        float speed = SpeedOf(step) * Mathf.Max(1f, stage.Settings.rowFormSpeed);
-        float interval = stage.Settings.PitchAlong / speed;
-        EntryPath PathTo(float slot) => new()
+        float center = from.IsSide ? start.y : start.x;
+        float speed = SpeedOf(step);
+        float straight = BestOpeningStart(from, start, center);
+        foreach (float slot in slots)
         {
-            From = start, Corner = corner, To = side ? new Vector2(corner.x, slot) : new Vector2(slot, corner.y), Speed = speed,
-        };
-
-        float ready = 0f; // when the whole row stands in line
-        for (int i = 0; i < slots.Count; i++)
-            ready = Mathf.Max(ready, interval * i + PathTo(slots[i]).Length / speed);
-
-        for (int i = 0; i < slots.Count; i++)
-        {
-            float delay = interval * i;
-            var path = PathTo(slots[i]);
-            path.Seconds = ready - delay;
-            waiting.Add(new Waiting
+            emit(new ZombieLaunch
             {
-                Delay = delay,
-                Launch = new ZombieLaunch
-                {
-                    Position = start, Velocity = from.Inward * SpeedOf(step), Curve = step.curve, Acceleration = step.acceleration,
-                    Entry = path,
-                },
+                Position = start, Velocity = from.Inward * speed, Curve = step.curve, Acceleration = step.acceleration,
+                Entry = RowPath(from, start, slot - center, straight, speed),
             });
         }
-        // The next row may only start once this one has marched out of its way.
-        state.RowBusy = ready + stage.Settings.PitchAlong / SpeedOf(step);
     }
 
-    /// <summary>
-    /// How far from the wall the row lines up: the closest lane from which most places can be reached without
-    /// running into walls or desks (a door may open into a small room).
-    /// </summary>
-    float FreestLane(SpawnPoint from)
+    EntryPath RowPath(SpawnPoint from, Vector2 start, float sideways, float straight, float speed) => new()
     {
-        float best = stage.Settings.rowFormDistance;
+        From = start, Forward = from.Inward * speed, Side = (from.IsSide ? Vector2.up : Vector2.right) * sideways,
+        SideDelay = straight / speed, Seconds = (straight + stage.Settings.rowOpenDistance) / speed,
+    };
+
+    /// <summary>
+    /// How far the row walks before it starts to open: as little as possible, but further when walls or desks
+    /// next to the door would stop more of its zombies (a door may open into a small room).
+    /// </summary>
+    float BestOpeningStart(SpawnPoint from, Vector2 start, float center)
+    {
+        float best = 0f;
         int bestReached = -1;
-        for (int lane = 0; lane < RowLanes; lane++)
+        for (int cells = 0; cells <= MaxCellsBeforeOpening; cells++)
         {
-            float distance = stage.Settings.rowFormDistance + lane;
-            Vector2 corner = from.Mouth + from.Inward * distance;
-            if (Blocked(corner)) break; // cannot even walk straight in this far
+            float straight = cells == 0 ? 0f : cells + RowStartDepth;
             int reached = 0;
             foreach (float slot in slots)
-                if (LaneClear(corner, slot, from.IsSide)) reached++;
+                if (PathClear(RowPath(from, start, slot - center, straight, 1f), from)) reached++;
             if (reached <= bestReached) continue;
             bestReached = reached;
-            best = distance;
+            best = straight;
         }
         return best;
     }
 
-    bool LaneClear(Vector2 corner, float slot, bool side)
+    bool PathClear(EntryPath path, SpawnPoint from)
     {
-        int first = Mathf.FloorToInt(side ? corner.y : corner.x), last = Mathf.FloorToInt(slot);
-        int step = last >= first ? 1 : -1;
-        for (int i = first; i != last + step; i += step)
-            if (Blocked(side ? new Vector2(corner.x, i + 0.5f) : new Vector2(i + 0.5f, corner.y))) return false;
+        const int samples = 24;
+        for (int i = 1; i <= samples; i++)
+        {
+            Vector2 position = path.At(path.Seconds * i / samples, out _);
+            if (Vector2.Dot(position - from.Mouth, from.Inward) <= 0f) continue; // still in the doorway
+            var cell = FloorGrid.CellOf(position);
+            if (!stage.Grid.IsInterior(cell.x, cell.y) || stage.Grid.Get(cell) == CellType.Wall || stage.Grid.DeskCells.Contains(cell))
+                return false;
+        }
         return true;
-    }
-
-    bool Blocked(Vector2 position)
-    {
-        var cell = FloorGrid.CellOf(position);
-        return !stage.Grid.IsInterior(cell.x, cell.y) || stage.Grid.Get(cell) == CellType.Wall || stage.Grid.DeskCells.Contains(cell);
     }
 
     void Emit(PatternStep step, Vector2 position, Vector2 direction) =>

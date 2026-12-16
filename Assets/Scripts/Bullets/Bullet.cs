@@ -21,6 +21,8 @@ public class Bullet : MonoBehaviour
     /// <summary>Units/second^2 along the heading (negative slows down, stops at 0).</summary>
     public float Acceleration { get; set; }
     public float HitRadius => hitRadius;
+    /// <summary>Still on its <see cref="EntryPath"/>.</summary>
+    public bool IsEntering => age < entry.Seconds;
 
     /// <summary>Set the hit radius (used when building bullet templates at runtime).</summary>
     public void SetHitRadius(float radius) => hitRadius = Mathf.Max(0f, radius);
@@ -59,14 +61,14 @@ public class Bullet : MonoBehaviour
         if (age < entry.Seconds)
         {
             var position = entry.At(age, out var direction);
-            MoveTo(position, direction == Vector2.zero ? Velocity : direction); // standing: look where it will go
+            MoveTo(position, direction);
             return;
         }
         Vector2 from = transform.position;
         if (entry.Seconds > 0f)
         {
             // The walk ended during this frame: only the rest of the frame is normal flight.
-            from = entry.To;
+            from = entry.At(entry.Seconds, out _);
             dt = age - entry.Seconds;
             entry = default;
         }
