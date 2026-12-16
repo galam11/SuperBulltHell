@@ -113,6 +113,8 @@ Done:
   (bars = density really placed, line = the most that fits, colors = sections).
 - Procedural templates now also have: safe flag, allowed patterns, door/window/
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
+- **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
+  kind; see `CREDITS.md` there for contents and sources. Imported without errors, **not used by any prefab yet**.
 
 Not verified yet:
 - Difficulty of the 12 newer patterns (all but the first 6): drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
@@ -136,20 +138,19 @@ _Agreed with Gal 2026-12-16. The end date is an assumption (no confirmed submiss
 
 | Week | Goal | Work | Done when |
 |---|---|---|---|
-| 1 (Dec 16-22) | Stable base | Finish and merge `feat/pattern-definitions`; per-zone knapsack fix; tests for director, BFS and rooms; safe floor back in the tower | Same seed gives the same floor, tests pass |
-| 2 (Dec 23-29) | Difficulty and PCG | Density cap that grows with depth; patterns per floor type; tool that runs hundreds of seeds and charts difficulty, variety and failures | Difficulty rises to the last floor; charts ready for the presentation |
+| 1 (Dec 16-22) | Stable base | ~~Finish and merge `feat/pattern-definitions`~~ (done); per-zone knapsack fix; tests for director, BFS and rooms; safe floor back in the tower | Same seed gives the same floor, tests pass |
+| 2 (Dec 23-29) | Difficulty and PCG | ~~Density cap that grows with depth~~ (done, per tower); patterns per floor type; tool that runs hundreds of seeds and charts difficulty, variety and failures | Difficulty rises to the last floor; charts ready for the presentation |
 | 3 (Dec 30-Jan 5) | Content, replayability | Server Room in the tower plus one more floor type; choice of 3 upgrades on safe floors; saved best floor | Full run with 3 different areas and choices |
 | 4 (Jan 6-12) | Ending and feel | One boss with 2-3 phases built from existing patterns; sound; screen shake and hit effects; start of real art | Boss can be beaten; every action is heard and seen |
 | 5 (Jan 13-19) | Submission, no new features | Menu, pause, real HUD; dev keys off; balancing with 5 outside players; build and presentation | Stable build a stranger understands alone |
 
-Why this order (found by reading the code, game not run):
+Why this order (found by reading the code before `feat/pattern-definitions` was merged, game not run):
 - **Difficulty seems to plateau around floor 6-7.** The budget keeps growing, but the density cap (5 per zone, 3 zones)
   blocks it: on floor 10 about 18 of 35 budget is placed. Estimate from a simplified simulation with the 6 old
-  patterns and 4-9 random spawns; confirm with the week 2 tool.
+  patterns and 4-9 random spawns. **Since addressed**: the cap and the rooms with spawns now grow with depth (see Next steps 0).
 - **The knapsack picks patterns that cannot be placed**: it checks total density, but `Place` caps density per zone and
-  drops what does not fit without picking a replacement. Fix after `feat/pattern-definitions` is merged (both edit
-  `KnapsackDirector.cs`).
-- **The tower has no safe floor** (one section, Offices x10), so 3 HP must last the whole run.
+  drops what does not fit without picking a replacement. Still open.
+- **The tower has no safe floor** (Offices x5, ServerRoom x5), so 3 HP must last the whole run.
 
 If time runs short: cut the extra floor type, the third boss phase and story first. Keep the director fix, charts,
 safe floor, basic sound and the build. After submission: permanent meta-progression and more floor types.
@@ -171,9 +172,9 @@ Agreed / likely next:
 3. Tower Builder follow-ups: resize a locked floor; preview a template from its own inspector; boss floor
    flag/hook on a locked floor.
 4. Real art: replace the placeholder shapes inside the prefabs (`Assets/Prefabs/Environment`, `SpawnPoints`,
-   `Decals`). The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
-
-6. **Assignment 8 - Storytelling** (whole team, due Sunday 2026-12-20, 12:00): the story document is drafted. Still to do:
+   `Decals`) using `Assets/ThirdParty`. Its FBX models need rendering to top-down sprites first; its sprites are ready.
+   Still missing: zombie voices, gunshot, music, server racks, elevator. The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
+5. **Assignment 8 - Storytelling** (whole team, due Sunday 2026-12-20, 12:00): the story document is drafted. Still to do:
    pick the game's name (working title: Zombie Tower Descent), put story elements in the prototype, record a
    prototype video and add its link to the document, submit.
 
@@ -383,6 +384,7 @@ Style:
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
+`Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 only, each with its license; list new packs in `CREDITS.md`.
 `Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
