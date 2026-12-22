@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -9,6 +10,9 @@ public class PlayerShot : MonoBehaviour
 {
     const float Radius = 0.1f;
     const float MaxLifetime = 1.5f;
+
+    /// <summary>Raised every frame a shot flies: from, to, velocity.</summary>
+    public static event Action<Vector2, Vector2, Vector2> Moved;
 
     Vector2 velocity;
     int pierceLeft;
@@ -29,8 +33,9 @@ public class PlayerShot : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         age += dt;
 
-        Vector2 p = (Vector2)transform.position + velocity * dt;
+        Vector2 from = transform.position, p = from + velocity * dt;
         transform.position = p;
+        Moved?.Invoke(from, p, velocity);
 
         var grid = CurrentFloor.Grid;
         if (age > MaxLifetime || grid == null || grid.Get(FloorGrid.CellOf(p)) == CellType.Wall)
@@ -62,4 +67,8 @@ public class PlayerShot : MonoBehaviour
             }
         }
     }
+
+    // Reset statics when domain reload is disabled (Enter Play Mode options).
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => Moved = null;
 }
