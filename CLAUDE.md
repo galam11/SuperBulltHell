@@ -46,7 +46,7 @@ Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe flo
 
 ## Where we are (status)
 
-_Last updated: 2026-12-16 (Gal + Claude)._
+_Last updated: 2026-12-22 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
 floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -69,7 +69,11 @@ Done:
 - Obstacles: walls kill zombies, zombies pass through glass, desks get shoved/damaged and break into debris.
 - Run loop: 3 HP, death -> roof, safe floor every 5th (heals), budget grows per floor, emitters speed up
   the longer you linger, zombie speed scales with depth.
-- Shooting: mouse aim + click (gamepad right stick + trigger), 6 shots per floor, each pierces 3 zombies.
+- **Weapons are assets** (`feat/weapons`, code only so far, see Not verified): `WeaponDefinition` = 2D picture, hand and muzzle
+  points, ammo, single / automatic, burst, bullets per shot + spread, pierce, range, and how much each shot pushes time.
+  Make them in **SuperBulltHell > Weapon Builder** (live shooting range, presets, picture from a 3D model). The last shot
+  throws the weapon away; the player is unarmed until they pick one up (E). Weapons lie on floors and desks, chosen at
+  random per surface by a `WeaponSpawnTable`. Aim: mouse + click (gamepad right stick + trigger, west button picks up).
 - HUD, banners, debug panel; Tab debug overlay; Scene-view gizmos; edit-mode floor preview.
 - Code split into single-purpose components with settings as ScriptableObjects (see Architecture).
 - **Prefabs for everything** (`feat/env-prefabs`): tiles, walls, glass, entrance, stairwell, outside band, desks,
@@ -117,6 +121,10 @@ Done:
   kind; see `CREDITS.md` there for contents and sources. Imported without errors, **not used by any prefab yet**.
 
 Not verified yet:
+- **Weapons never ran in Unity.** All scripts compile (checked with Unity's compiler) and the trigger / burst / ammo logic
+  passed a standalone test, but the assets, prefabs and scene objects do not exist yet and the scripts have no `.meta` files.
+  To finish: open the project on `feat/weapons`, open Game.unity, run **SuperBulltHell > Set Up Weapons**, save, check the
+  pictures (Flip X / Flip Y + Make if a gun faces the wrong way), play, commit the new files with their `.meta`.
 - Difficulty of the 12 newer patterns (all but the first 6): drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
 - Tower Builder painting by hand (mouse) in the window: drawing, lock, edit view, Play from here and the
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
@@ -197,7 +205,13 @@ Later (from the design doc):
 - **Desks**: shoved a little by each zombie hit, break after `deskHp` hits, debris is visual only.
   Glass blocks the player but not zombies. Walls block both and destroy zombies.
 - **Health**: 3 HP per run; safe floors restore HP; death restarts from the roof.
-- **Ammo**: 6 per floor, pierce 3 -- likely to change, keep it in `PlayerSettings`.
+- **Ammo belongs to the weapon** (Gal): no refill between floors; what is left goes down with you. Empty = thrown away.
+  The thrown weapon is only an effect, it hits nobody. A new run starts with `PlayerSettings.startingWeapon`.
+- **Picking up is a key press (E)** (Gal), never automatic. With a weapon in hand they swap: the old one stays in that place
+  with its ammo.
+- **Weapons in the world are random by surface** (Gal): desks hold other weapons than the floor. New surface = a value in
+  `WeaponSurface` + its cells in `WeaponPlacer`. A floor template can have its own table (`FloorSettings.weaponSpawns`).
+- **Bullets fly on real time, the cost is the time push**: strongest effector still wins, so shooting while running is free.
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
   (`Assets/Prefabs/`): swap sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.
@@ -307,7 +321,7 @@ Style:
 
 1. Open `Assets/Scenes/Game.unity` (or menu **SuperBulltHell > Open Game Scene**) and press Play.
 2. Controls: **WASD** move, **mouse** aim, **click** shoot.
-   Dev keys: **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
+   **E** pick up a weapon. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
 3. Edit-mode preview: select `Level > Floor Preview (edit mode)`; its component menu has next/previous seed
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
@@ -363,8 +377,13 @@ Style:
   `HordeEmitter` feeds it game time and spawns from the pool; the Inspector preview (`PatternPreview`) uses the same player.
   Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `PatternStepDrawer` (shows only fields the shape uses),
   `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
+- **Weapons (`Assets/Scripts/Weapons/`)**: `WeaponDefinition` (data), `WeaponFirer` (plain C#: ammo, cooldown, burst; shared by the
+  game and the editor preview), `WeaponView` (draws the held weapon), `ThrownWeapon`, `WeaponPickup` (on the floor or riding a desk),
+  `WeaponPicker` (E), `WeaponPlacer` (plain C#: which weapon on which cell) + `WeaponSpawner` (places them on `FloorStarted`).
+  `PlayerShooter` = aim + trigger for the equipped weapon. Editor (`Scripts/Editor/Weapons/`): `WeaponBuilderWindow`,
+  `WeaponDefinitionEditor`, `WeaponPreview`, `ModelPictureMaker` (3D model -> sprite), `WeaponPresets`, `WeaponSetup`.
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
-- **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
+- **PlayerSpawner**: teleports the player to the entrance, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
 - **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `LockedFloor` by number), `FloorLayout` (a whole
   floor as data; `FromGenerated` bakes a pipeline result, `ToGrid` rebuilds it), `TowerPipeline.Generate`
@@ -385,7 +404,7 @@ Style:
 
 ### Folders
 `Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 only, each with its license; list new packs in `CREDITS.md`.
-`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
+`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
 
