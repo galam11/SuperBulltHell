@@ -153,5 +153,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed31afc7908a3435eb4acee416e74932, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
+  kind: Door
   area: {x: 0.6, y: 0.6}
   groups: []

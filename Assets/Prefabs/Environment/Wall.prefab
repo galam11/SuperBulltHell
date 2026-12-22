@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed31afc7908a3435eb4acee416e74932, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
+  kind: Wall
   area: {x: 0.6, y: 0.6}
   groups:
   - name: Blood
@@ -52,6 +53,12 @@ MonoBehaviour:
     min: 0
     max: 4
     randomTurn: 12
+    near:
+      objects: []
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
     choices:
     - prefab: {fileID: 6359495319903708404, guid: cf07499527c734da48eb7c22ac5677eb, type: 3}
       percent: 45

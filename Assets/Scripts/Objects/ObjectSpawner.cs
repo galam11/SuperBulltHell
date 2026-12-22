@@ -9,6 +9,8 @@ public class ObjectSpawner : MonoBehaviour
 {
     /// <summary>Objects on objects on objects: stop there, so a prefab that spawns itself can't go on forever.</summary>
     const int MaxStackedRounds = 3;
+    /// <summary>A tower without sections has no last floor: from here on it counts as fully deep.</summary>
+    const int EndlessDeepFloor = 10;
 
     [SerializeField] RunManager run;
 
@@ -47,7 +49,8 @@ public class ObjectSpawner : MonoBehaviour
     {
         // A locked floor has a fixed layout, but the things lying on it still change from run to run.
         int seed = floor.IsLocked ? Random.Range(0, int.MaxValue) : floor.Seed;
-        var placer = new ObjectPlacer(floor.Grid, floor.SafePath, new System.Random(seed));
+        var placer = new ObjectPlacer(floor.Grid, floor.SafePath, new System.Random(seed), Depth(floor));
+        foreach (var existing in ObjectSpawn.All) placer.Remember(existing);
         var spawns = new List<ObjectSpawn>(ObjectSpawn.All);
         for (int round = 0; round < MaxStackedRounds && spawns.Count > 0; round++)
         {
@@ -59,6 +62,13 @@ public class ObjectSpawner : MonoBehaviour
             }
             spawns = next;
         }
+    }
+
+    /// <summary>0 on the first floor, 1 on the last.</summary>
+    static float Depth(GeneratedFloor floor)
+    {
+        int last = floor.TowerFloorCount > 1 ? floor.TowerFloorCount : EndlessDeepFloor;
+        return Mathf.Clamp01((floor.FloorNumber - 1f) / (last - 1f));
     }
 
     GameObject Create(ObjectPlacement placement, GeneratedFloor floor)

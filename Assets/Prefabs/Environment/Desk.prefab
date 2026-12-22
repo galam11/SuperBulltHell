@@ -154,6 +154,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed31afc7908a3435eb4acee416e74932, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
+  kind: Desk
   area: {x: 0.6, y: 0.6}
   groups:
   - name: On the desk
@@ -161,6 +162,12 @@ MonoBehaviour:
     min: 1
     max: 3
     randomTurn: 25
+    near:
+      objects: []
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
     choices:
     - prefab: {fileID: 7845080403239262888, guid: 25bdd9e0c6ee04d829e714ffc0f332f6, type: 3}
       percent: 38
@@ -181,6 +188,12 @@ MonoBehaviour:
     min: 0
     max: 1
     randomTurn: 180
+    near:
+      objects: []
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
     choices:
     - prefab: {fileID: 5870119355106783080, guid: 2b1bc23645c0f47e896633e3cdb470ad, type: 3}
       percent: 50

@@ -244,6 +244,10 @@ Later (from the design doc):
 - **What appears on an object is set on that object's prefab** (Gal), tile by tile kind, never in a central list. Looks
   inherit it through prefab variants. `Tile` and `Tile Alt` are separate prefabs: only `Tile` has content, so the
   per-floor numbers are not doubled.
+- **"Only near" rule** (Gal): a spawn group can appear only next to chosen objects (`NearRule`: chairs beside desks, facing
+  them). A scatter percent on the first and on the last floor, blended in between, lets things ignore the rule: tidy at the
+  top, as if the horde already passed at the bottom. No desk on the floor = only scattered chairs. Objects are compared by
+  `ObjectSpawn.kind`, which theme variants inherit, so "Desk" also means the Server Room desk.
 - **Blocking items never stand on the safe path** (nor next to doors, zombie entrances or desks), so the path check done
   before they are placed stays true. Small items never block anything.
 - **Blood is dark**, because bright red marks an active spawn point.
@@ -378,7 +382,7 @@ Style:
   `HordeEmitter` feeds it game time and spawns from the pool; the Inspector preview (`PatternPreview`) uses the same player.
   Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `PatternStepDrawer` (shows only fields the shape uses),
   `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
-- **Object spawns (`Assets/Scripts/Objects/`)**: `ObjectSpawn` (on prefabs: `SpawnGroup`s of `SpawnChance`s), `ObjectPlacer` (plain
+- **Object spawns (`Assets/Scripts/Objects/`)**: `ObjectSpawn` (on prefabs: `SpawnGroup`s of `SpawnChance`s, optional `NearRule`), `ObjectPlacer` (plain
   C#: rolls what, where, seeded), `ObjectSpawner` (creates them a frame after `FloorStarted`; items on items up to 3 deep),
   `LooseItem` (rides a desk, flies, slides), `LooseItemPusher` (zombies, player, `PlayerShot.Moved`), `RandomLook` (random picture /
   size per copy). `Desk.Hit` tells riders about hits; `Desk` can have its own hit points, shove and debris color.

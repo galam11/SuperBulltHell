@@ -26,14 +26,19 @@ public class ObjectPlacer
 
     readonly FloorGrid grid;
     readonly System.Random rng;
+    readonly float depth;
+    /// <summary>Cells of everything on the floor, by <see cref="ObjectSpawn.KindOf"/>.</summary>
+    readonly Dictionary<string, List<Vector2Int>> cellsByKind = new();
     readonly HashSet<Vector2Int> noBlockers = new();
     readonly HashSet<Vector2Int> covered = new();
     readonly Dictionary<ObjectSpawn, List<(Vector2 position, float radius)>> usedSpots = new();
 
-    public ObjectPlacer(FloorGrid grid, List<Vector2Int> safePath, System.Random rng)
+    /// <param name="depth">0 on the first floor, 1 on the last: how far <see cref="NearRule"/>s have fallen apart.</param>
+    public ObjectPlacer(FloorGrid grid, List<Vector2Int> safePath, System.Random rng, float depth = 0f)
     {
         this.grid = grid;
         this.rng = rng;
+        this.depth = depth;
         // A hand-made floor may have no safe path: keep at least the walkable way free.
         noBlockers.UnionWith(safePath ?? PathValidator.FindSafePath(grid, null) ?? new List<Vector2Int>());
         noBlockers.UnionWith(grid.DeskCells);
@@ -43,13 +48,22 @@ public class ObjectPlacer
                 covered.Add(point.Cell + (point.IsSide ? Vector2Int.up : Vector2Int.right) * i);
     }
 
+    /// <summary>Tell the placer about an object that is already on the floor, for <see cref="NearRule"/>s.</summary>
+    public void Remember(ObjectSpawn existing) => Remember(ObjectSpawn.KindOf(existing.gameObject), CellOf(existing));
+
+    void Remember(string kind, Vector2Int cell)
+    {
+        if (!cellsByKind.TryGetValue(kind, out var cells)) cellsByKind[kind] = cells = new List<Vector2Int>();
+        cells.Add(cell);
+    }
+
     public List<ObjectPlacement> Choose(IEnumerable<ObjectSpawn> spawns)
     {
         // Copies of one prefab share its groups. Sorted, so the same seed gives the same floor.
         var kinds = new SortedDictionary<string, List<ObjectSpawn>>(StringComparer.Ordinal);
         foreach (var spawn in spawns)
         {
-            if (IsHidden(spawn)) continue;
+            if (!spawn.IsUsed || IsHidden(spawn)) continue;
             if (!kinds.TryGetValue(spawn.name, out var copies)) kinds[spawn.name] = copies = new List<ObjectSpawn>();
             copies.Add(spawn);
         }
@@ -64,7 +78,7 @@ public class ObjectPlacer
                 if (group.amount == SpawnAmount.PerCopy)
                     foreach (var copy in copies)
                         for (int i = group.RollCount(rng); i > 0; i--)
-                            TryPlace(group.Roll(rng), group, copy, placed);
+                            TryPlace(group.Roll(rng), group, copy, IsScattered(group), placed);
                 else
                     SpreadOverFloor(group, copies, placed);
             }
@@ -78,23 +92,35 @@ public class ObjectPlacer
         for (int i = group.RollCount(rng); i > 0; i--)
         {
             var prefab = group.Roll(rng);
-            bool done = prefab == null;
-            while (!done && free.Count > 0)
+            if (prefab == null) continue;
+            bool scattered = IsScattered(group);
+            // A copy that does not fit this thing may still fit the next one, so only used copies leave the list.
+            var untried = new List<ObjectSpawn>(free);
+            while (untried.Count > 0)
             {
-                int index = rng.Next(free.Count);
-                done = TryPlace(prefab, group, free[index], placed);
-                free.RemoveAt(index);
+                int index = rng.Next(untried.Count);
+                var copy = untried[index];
+                untried[index] = untried[^1];
+                untried.RemoveAt(untried.Count - 1);
+                if (!TryPlace(prefab, group, copy, scattered, placed)) continue;
+                free.Remove(copy);
+                break;
             }
         }
     }
 
-    bool TryPlace(GameObject prefab, SpawnGroup group, ObjectSpawn on, List<ObjectPlacement> placed)
+    /// <summary>True if this thing goes anywhere, ignoring the group's <see cref="NearRule"/> (or there is none).</summary>
+    bool IsScattered(SpawnGroup group) => !group.near.IsUsed || rng.NextDouble() * 100.0 < group.near.ScatteredPercent(depth);
+
+    bool TryPlace(GameObject prefab, SpawnGroup group, ObjectSpawn on, bool scattered, List<ObjectPlacement> placed)
     {
         if (prefab == null) return false;
         Vector2 center = on.transform.position;
         var cell = FloorGrid.CellOf(center);
         bool blocks = prefab.TryGetComponent<Desk>(out _);
         if (blocks && !BlockerFits(cell)) return false;
+        Vector2Int neighbour = default;
+        if (!scattered && !FindNear(group.near, cell, out neighbour)) return false;
 
         bool isLoose = prefab.TryGetComponent<LooseItem>(out var loose);
         // Loose things lie on open floor or on a desk, not inside a wall or glass (glass has a tile under it).
@@ -111,10 +137,37 @@ public class ObjectPlacer
                 noBlockers.Add(cell);
                 covered.Add(cell);
             }
-            placed.Add(new ObjectPlacement { Prefab = prefab, On = on, Position = spot, Angle = Between(-group.randomTurn, group.randomTurn) });
+            Remember(ObjectSpawn.KindOf(prefab), cell);
+            placed.Add(new ObjectPlacement { Prefab = prefab, On = on, Position = spot, Angle = AngleFor(group, scattered, cell, neighbour) });
             return true;
         }
         return false;
+    }
+
+    /// <summary>The closest object the rule asks for, if one is close enough (sideways or up and down, not diagonal).</summary>
+    bool FindNear(NearRule rule, Vector2Int cell, out Vector2Int found)
+    {
+        found = default;
+        int best = rule.distance + 1;
+        foreach (var wanted in rule.objects)
+        {
+            if (wanted == null || !cellsByKind.TryGetValue(ObjectSpawn.KindOf(wanted), out var cells)) continue;
+            foreach (var other in cells)
+            {
+                int steps = Mathf.Abs(other.x - cell.x) + Mathf.Abs(other.y - cell.y);
+                if (steps >= best) continue;
+                best = steps;
+                found = other;
+            }
+        }
+        return best <= rule.distance;
+    }
+
+    float AngleFor(SpawnGroup group, bool scattered, Vector2Int cell, Vector2Int neighbour)
+    {
+        if (!group.near.IsUsed || !group.near.faceIt) return Between(-group.randomTurn, group.randomTurn);
+        if (scattered) return Between(-180f, 180f); // thrown around
+        return Vector2.SignedAngle(Vector2.down, neighbour - cell) + Between(-group.randomTurn, group.randomTurn);
     }
 
     /// <summary>Floor under a desk or a vent, wall under a door: nothing placed on it could be seen.</summary>
@@ -133,9 +186,11 @@ public class ObjectPlacer
 
     float Between(float from, float to) => Mathf.Lerp(from, to, (float)rng.NextDouble());
 
+    static Vector2Int CellOf(ObjectSpawn spawn) => FloorGrid.CellOf(spawn.transform.position);
+
     int Order(ObjectSpawn spawn)
     {
-        var cell = FloorGrid.CellOf(spawn.transform.position);
+        var cell = CellOf(spawn);
         return cell.y * grid.Width + cell.x;
     }
 

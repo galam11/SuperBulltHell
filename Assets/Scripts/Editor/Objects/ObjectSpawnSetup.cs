@@ -64,12 +64,21 @@ public static class ObjectSpawnSetup
                 (papers, 38f), (laptop, 14f), (screen, 12f), (keyboard, 10f), (books, 12f), (lamp, 7f), (plant, 7f)));
         AddSpawn(look.tile, new Vector2(0.8f, 0.8f),
             Group("Litter", SpawnAmount.PerFloor, 10, 18, 180f, (papers, 75f), (books, 12f), (bin, 13f)),
-            Group("Furniture", SpawnAmount.PerFloor, 3, 6, 180f, (chair, 45f), (box, 35f), (pot, 20f)));
+            Chairs(chair, look.desk.gameObject),
+            Group("Furniture", SpawnAmount.PerFloor, 2, 4, 180f, (box, 65f), (pot, 35f)));
         // The rest start empty: the option is there, nothing appears until you add something.
         foreach (var other in new Object[] { look.tileAlt, look.wall, look.glass, look.entrance, look.stairwell, look.door, look.elevator, look.window, look.vent, look.survivor })
             AddSpawn(other, new Vector2(0.6f, 0.6f));
         BloodSetup.AddTo(look, shapes, papers);
         AssetDatabase.SaveAssets();
+    }
+
+    /// <summary>Tidy beside the desks on the first floor, all over the place on the last.</summary>
+    static SpawnGroup Chairs(GameObject chair, GameObject desk)
+    {
+        var chairs = Group("Chairs", SpawnAmount.PerFloor, 3, 7, 15f, (chair, 100f));
+        chairs.near = new NearRule { objects = { desk }, scatteredLastFloor = 100f };
+        return chairs;
     }
 
     public static SpawnGroup Group(string name, SpawnAmount amount, int min, int max, float turn, params (GameObject prefab, float percent)[] choices)
@@ -87,6 +96,9 @@ public static class ObjectSpawnSetup
         var contents = PrefabUtility.LoadPrefabContents(path);
         var spawn = contents.AddComponent<ObjectSpawn>();
         spawn.area = area;
+        var so = new SerializedObject(spawn);
+        so.FindProperty("kind").stringValue = root.name;
+        so.ApplyModifiedPropertiesWithoutUndo();
         spawn.groups = new List<SpawnGroup>(groups);
         PrefabUtility.SaveAsPrefabAsset(contents, path);
         PrefabUtility.UnloadPrefabContents(contents);

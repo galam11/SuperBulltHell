@@ -24,6 +24,7 @@ public class SpawnGroup
     [Min(0)] public int max = 1;
     [Tooltip("Each thing is turned by a random angle up to this many degrees to either side.")]
     [Range(0f, 180f)] public float randomTurn = 20f;
+    public NearRule near = new();
     [Tooltip("What can appear. Below 100% together, the rest is the chance that a roll gives nothing.")]
     public List<SpawnChance> choices = new();
 

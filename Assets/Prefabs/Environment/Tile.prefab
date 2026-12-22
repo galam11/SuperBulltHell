@@ -136,6 +136,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed31afc7908a3435eb4acee416e74932, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
+  kind: Tile
   area: {x: 0.8, y: 0.8}
   groups:
   - name: Litter
@@ -143,6 +144,12 @@ MonoBehaviour:
     min: 10
     max: 18
     randomTurn: 180
+    near:
+      objects: []
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
     choices:
     - prefab: {fileID: 7845080403239262888, guid: 25bdd9e0c6ee04d829e714ffc0f332f6, type: 3}
       percent: 75
@@ -150,23 +157,48 @@ MonoBehaviour:
       percent: 12
     - prefab: {fileID: 5619876717329563887, guid: 4be8452fd4e634388a7911c573a12465, type: 3}
       percent: 13
-  - name: Furniture
+  - name: Chairs
     amount: 1
     min: 3
-    max: 6
-    randomTurn: 180
+    max: 7
+    randomTurn: 15
+    near:
+      objects:
+      - {fileID: 8951441425901952007, guid: 0ff5c9dee5fbf4aab80922475d5beb2a, type: 3}
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 100
     choices:
     - prefab: {fileID: 2816598202034799085, guid: bd86fa0473e7747459421ee832fb4989, type: 3}
-      percent: 45
+      percent: 100
+  - name: Furniture
+    amount: 1
+    min: 2
+    max: 4
+    randomTurn: 180
+    near:
+      objects: []
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
     - prefab: {fileID: 2465103899419783539, guid: 698489ac3e60344b689dee6f69317646, type: 3}
-      percent: 35
+      percent: 65
     - prefab: {fileID: 4126796057575669295, guid: c0cb9eebe1cea424db8c3067ad918b93, type: 3}
-      percent: 20
+      percent: 35
   - name: Blood
     amount: 1
     min: 1
     max: 4
     randomTurn: 180
+    near:
+      objects: []
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
     choices:
     - prefab: {fileID: 6019091228941200403, guid: 137fb3d444c6046a0b541b14e417ba93, type: 3}
       percent: 27
@@ -183,6 +215,12 @@ MonoBehaviour:
     min: 0
     max: 2
     randomTurn: 180
+    near:
+      objects: []
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
     choices:
     - prefab: {fileID: 8489756503875979251, guid: 823f62484d7ae4cbab5fd5c01a2ac05c, type: 3}
       percent: 60
