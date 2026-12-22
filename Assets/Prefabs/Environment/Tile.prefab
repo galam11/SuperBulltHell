@@ -140,12 +140,12 @@ MonoBehaviour:
   area: {x: 0.8, y: 0.8}
   groups:
   - name: Litter
+    place: 0
     amount: 1
     min: 10
     max: 18
     randomTurn: 180
-    near:
-      objects: []
+    beside:
       distance: 1
       faceIt: 1
       scatteredFirstFloor: 0
@@ -157,28 +157,13 @@ MonoBehaviour:
       percent: 12
     - prefab: {fileID: 5619876717329563887, guid: 4be8452fd4e634388a7911c573a12465, type: 3}
       percent: 13
-  - name: Chairs
-    amount: 1
-    min: 3
-    max: 7
-    randomTurn: 15
-    near:
-      objects:
-      - {fileID: 8951441425901952007, guid: 0ff5c9dee5fbf4aab80922475d5beb2a, type: 3}
-      distance: 1
-      faceIt: 1
-      scatteredFirstFloor: 0
-      scatteredLastFloor: 100
-    choices:
-    - prefab: {fileID: 2816598202034799085, guid: bd86fa0473e7747459421ee832fb4989, type: 3}
-      percent: 100
   - name: Furniture
+    place: 0
     amount: 1
     min: 2
     max: 4
     randomTurn: 180
-    near:
-      objects: []
+    beside:
       distance: 1
       faceIt: 1
       scatteredFirstFloor: 0
@@ -189,12 +174,12 @@ MonoBehaviour:
     - prefab: {fileID: 4126796057575669295, guid: c0cb9eebe1cea424db8c3067ad918b93, type: 3}
       percent: 35
   - name: Blood
+    place: 0
     amount: 1
     min: 1
     max: 4
     randomTurn: 180
-    near:
-      objects: []
+    beside:
       distance: 1
       faceIt: 1
       scatteredFirstFloor: 0
@@ -211,12 +196,12 @@ MonoBehaviour:
     - prefab: {fileID: 5949897783607714654, guid: 1d0bcfefeb68d44b3ab1cdd0e50728ed, type: 3}
       percent: 9
   - name: Stained papers
+    place: 0
     amount: 1
     min: 0
     max: 2
     randomTurn: 180
-    near:
-      objects: []
+    beside:
       distance: 1
       faceIt: 1
       scatteredFirstFloor: 0

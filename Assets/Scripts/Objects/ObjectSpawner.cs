@@ -50,7 +50,6 @@ public class ObjectSpawner : MonoBehaviour
         // A locked floor has a fixed layout, but the things lying on it still change from run to run.
         int seed = floor.IsLocked ? Random.Range(0, int.MaxValue) : floor.Seed;
         var placer = new ObjectPlacer(floor.Grid, floor.SafePath, new System.Random(seed), Depth(floor));
-        foreach (var existing in ObjectSpawn.All) placer.Remember(existing);
         var spawns = new List<ObjectSpawn>(ObjectSpawn.All);
         for (int round = 0; round < MaxStackedRounds && spawns.Count > 0; round++)
         {
@@ -74,7 +73,7 @@ public class ObjectSpawner : MonoBehaviour
     GameObject Create(ObjectPlacement placement, GeneratedFloor floor)
     {
         var created = Instantiate(placement.Prefab, placement.Position, Quaternion.Euler(0f, 0f, placement.Angle), root);
-        DrawAbove(created, placement.On);
+        if (placement.On != null) DrawAbove(created, placement.On);
 
         if (created.TryGetComponent<Desk>(out var blocker))
         {
@@ -83,9 +82,9 @@ public class ObjectSpawner : MonoBehaviour
         }
         else if (!created.TryGetComponent<LooseItem>(out var loose))
         {
-            created.transform.SetParent(placement.On.transform, true); // fixed to its object, moves and breaks with it
+            if (placement.On != null) created.transform.SetParent(placement.On.transform, true); // fixed to its object, moves and breaks with it
         }
-        else if (placement.On.TryGetComponent<Desk>(out var desk))
+        else if (placement.On != null && placement.On.TryGetComponent<Desk>(out var desk))
         {
             loose.PlaceOn(desk);
         }

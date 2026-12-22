@@ -61,10 +61,10 @@ public static class ObjectSpawnSetup
 
         AddSpawn(look, look.desk, new Vector2(0.6f, 0.6f),
             Group("On the desk", SpawnAmount.PerCopy, 1, 3, 25f,
-                (papers, 38f), (laptop, 14f), (screen, 12f), (keyboard, 10f), (books, 12f), (lamp, 7f), (plant, 7f)));
+                (papers, 38f), (laptop, 14f), (screen, 12f), (keyboard, 10f), (books, 12f), (lamp, 7f), (plant, 7f)),
+            Chairs(chair));
         AddSpawn(look, look.tile, new Vector2(0.8f, 0.8f),
             Group("Litter", SpawnAmount.PerFloor, 10, 18, 180f, (papers, 75f), (books, 12f), (bin, 13f)),
-            Chairs(chair, look.desk.gameObject),
             Group("Furniture", SpawnAmount.PerFloor, 2, 4, 180f, (box, 65f), (pot, 35f)));
         // The rest start empty: the option is there, nothing appears until you add something.
         foreach (var other in new Object[] { look.tileAlt, look.wall, look.glass, look.entrance, look.stairwell, look.door, look.elevator, look.window, look.vent, look.survivor })
@@ -73,11 +73,12 @@ public static class ObjectSpawnSetup
         AssetDatabase.SaveAssets();
     }
 
-    /// <summary>Tidy beside the desks on the first floor, all over the place on the last.</summary>
-    static SpawnGroup Chairs(GameObject chair, GameObject desk)
+    /// <summary>About every second desk has one: tidy on the first floor, all over the place on the last.</summary>
+    static SpawnGroup Chairs(GameObject chair)
     {
-        var chairs = Group("Chairs", SpawnAmount.PerFloor, 3, 7, 15f, (chair, 100f));
-        chairs.near = new NearRule { objects = { desk }, scatteredLastFloor = 100f };
+        var chairs = Group("Chair", SpawnAmount.PerCopy, 1, 1, 15f, (chair, 45f));
+        chairs.place = SpawnPlace.BesideIt;
+        chairs.beside.scatteredLastFloor = 100f;
         return chairs;
     }
 

@@ -44,6 +44,8 @@ public class ObjectSpawnEditor : Editor
             EditorGUILayout.PropertyField(property.FindPropertyRelative("name"), GUIContent.none);
             if (GUILayout.Button("Remove", GUILayout.Width(64f))) keep = false;
         }
+        EditorGUILayout.PropertyField(property.FindPropertyRelative("place"));
+        if (group.place == SpawnPlace.BesideIt) DrawBeside(property.FindPropertyRelative("beside"), group.beside);
         EditorGUILayout.PropertyField(property.FindPropertyRelative("amount"));
         using (new EditorGUILayout.HorizontalScope())
         {
@@ -65,33 +67,16 @@ public class ObjectSpawnEditor : Editor
         float total = group.TotalPercent;
         if (total > 100f) EditorGUILayout.HelpBox($"The chances add up to {total:0}%: they are scaled down to 100%.", MessageType.Warning);
         else EditorGUILayout.LabelField($"Chance of nothing, per roll: {100f - total:0}%", EditorStyles.miniLabel);
-        DrawNear(property.FindPropertyRelative("near"), group.near);
         return keep;
     }
 
-    static void DrawNear(SerializedProperty near, NearRule rule)
+    static void DrawBeside(SerializedProperty beside, BesideRule rule)
     {
-        var objects = near.FindPropertyRelative("objects");
-        EditorGUILayout.LabelField("Only near", objects.arraySize == 0 ? "(anywhere)" : "");
-        for (int i = 0; i < objects.arraySize; i++)
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                EditorGUILayout.PropertyField(objects.GetArrayElementAtIndex(i), GUIContent.none);
-                if (!GUILayout.Button("X", GUILayout.Width(22f))) continue;
-                objects.GetArrayElementAtIndex(i).objectReferenceValue = null; // else the first delete only empties the line
-                objects.DeleteArrayElementAtIndex(i--);
-            }
-        DropBar("Drop a desk, tile, wall... to appear only next to it", objects, (list, prefab) =>
-        {
-            list.arraySize++;
-            list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = prefab;
-        });
-        if (objects.arraySize == 0) return;
-        EditorGUILayout.PropertyField(near.FindPropertyRelative("distance"));
-        EditorGUILayout.PropertyField(near.FindPropertyRelative("faceIt"));
-        EditorGUILayout.PropertyField(near.FindPropertyRelative("scatteredFirstFloor"), new GUIContent("Scattered, first floor %"));
-        EditorGUILayout.PropertyField(near.FindPropertyRelative("scatteredLastFloor"), new GUIContent("Scattered, last floor %"));
-        EditorGUILayout.LabelField($"Halfway down: {rule.ScatteredPercent(0.5f):0}% ignore the rule and land anywhere", EditorStyles.miniLabel);
+        EditorGUILayout.PropertyField(beside.FindPropertyRelative("distance"), new GUIContent("Distance (cells)"));
+        EditorGUILayout.PropertyField(beside.FindPropertyRelative("faceIt"));
+        EditorGUILayout.PropertyField(beside.FindPropertyRelative("scatteredFirstFloor"), new GUIContent("Scattered, first floor %"));
+        EditorGUILayout.PropertyField(beside.FindPropertyRelative("scatteredLastFloor"), new GUIContent("Scattered, last floor %"));
+        EditorGUILayout.LabelField($"Halfway down: {rule.ScatteredPercent(0.5f):0}% land anywhere instead of beside it", EditorStyles.miniLabel);
     }
 
     static void DropBar(string text, SerializedProperty list, System.Action<SerializedProperty, GameObject> add)

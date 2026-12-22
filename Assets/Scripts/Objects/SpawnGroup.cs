@@ -11,12 +11,23 @@ public enum SpawnAmount
     PerFloor,
 }
 
-/// <summary>A list of things that can appear on an object, with how many and the chance of each.</summary>
+/// <summary>Where a <see cref="SpawnGroup"/> puts its things.</summary>
+public enum SpawnPlace
+{
+    /// <summary>On the object itself (papers on a desk).</summary>
+    OnIt,
+    /// <summary>On the floor next to it (a chair beside a desk).</summary>
+    BesideIt,
+}
+
+/// <summary>A list of things that can appear on an object or beside it, with how many and the chance of each.</summary>
 [Serializable]
 public class SpawnGroup
 {
     [Tooltip("Only a label for you.")]
     public string name = "Items";
+    [Tooltip("On It: papers on the desk. Beside It: a chair on the floor next to the desk.")]
+    public SpawnPlace place = SpawnPlace.OnIt;
     [Tooltip("Per Copy: every desk / tile gets this many. Per Floor: this many on the whole floor, spread over all copies.")]
     public SpawnAmount amount = SpawnAmount.PerCopy;
     [Tooltip("How many rolls. Fewer things appear if there is no room.")]
@@ -24,7 +35,8 @@ public class SpawnGroup
     [Min(0)] public int max = 1;
     [Tooltip("Each thing is turned by a random angle up to this many degrees to either side.")]
     [Range(0f, 180f)] public float randomTurn = 20f;
-    public NearRule near = new();
+    [Tooltip("Used only with Beside It.")]
+    public BesideRule beside = new();
     [Tooltip("What can appear. Below 100% together, the rest is the chance that a roll gives nothing.")]
     public List<SpawnChance> choices = new();
 
