@@ -162,3 +162,27 @@ MonoBehaviour:
       percent: 35
     - prefab: {fileID: 4126796057575669295, guid: c0cb9eebe1cea424db8c3067ad918b93, type: 3}
       percent: 20
+  - name: Blood
+    amount: 1
+    min: 1
+    max: 4
+    randomTurn: 180
+    choices:
+    - prefab: {fileID: 6019091228941200403, guid: 137fb3d444c6046a0b541b14e417ba93, type: 3}
+      percent: 27
+    - prefab: {fileID: 258363338888216736, guid: 9b3af0ae264cc4f05ad9db4e53caa680, type: 3}
+      percent: 27
+    - prefab: {fileID: 5870119355106783080, guid: 2b1bc23645c0f47e896633e3cdb470ad, type: 3}
+      percent: 26
+    - prefab: {fileID: 3249644704714368770, guid: c8764e108829f4d6cb45456d69402079, type: 3}
+      percent: 11
+    - prefab: {fileID: 5949897783607714654, guid: 1d0bcfefeb68d44b3ab1cdd0e50728ed, type: 3}
+      percent: 9
+  - name: Stained papers
+    amount: 1
+    min: 0
+    max: 2
+    randomTurn: 180
+    choices:
+    - prefab: {fileID: 8489756503875979251, guid: 823f62484d7ae4cbab5fd5c01a2ac05c, type: 3}
+      percent: 60

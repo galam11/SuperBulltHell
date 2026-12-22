@@ -46,7 +46,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
   area: {x: 0.6, y: 0.6}
-  groups: []
+  groups:
+  - name: Blood
+    amount: 1
+    min: 0
+    max: 4
+    randomTurn: 12
+    choices:
+    - prefab: {fileID: 6359495319903708404, guid: cf07499527c734da48eb7c22ac5677eb, type: 3}
+      percent: 45
+    - prefab: {fileID: 7812221219822089188, guid: 0a543ff1611074b6b8296225b8fa340d, type: 3}
+      percent: 25
+    - prefab: {fileID: 3220270427900116826, guid: 6b345f36ce30443fd97ecd6ef6e6260d, type: 3}
+      percent: 12
 --- !u!1 &8154438561543730146
 GameObject:
   m_ObjectHideFlags: 0

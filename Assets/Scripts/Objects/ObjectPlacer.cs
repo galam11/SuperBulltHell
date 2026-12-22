@@ -27,7 +27,7 @@ public class ObjectPlacer
     readonly FloorGrid grid;
     readonly System.Random rng;
     readonly HashSet<Vector2Int> noBlockers = new();
-    readonly HashSet<Vector2Int> coveredFloor = new();
+    readonly HashSet<Vector2Int> covered = new();
     readonly Dictionary<ObjectSpawn, List<(Vector2 position, float radius)>> usedSpots = new();
 
     public ObjectPlacer(FloorGrid grid, List<Vector2Int> safePath, System.Random rng)
@@ -37,9 +37,10 @@ public class ObjectPlacer
         // A hand-made floor may have no safe path: keep at least the walkable way free.
         noBlockers.UnionWith(safePath ?? PathValidator.FindSafePath(grid, null) ?? new List<Vector2Int>());
         noBlockers.UnionWith(grid.DeskCells);
-        coveredFloor.UnionWith(grid.DeskCells);
+        covered.UnionWith(grid.DeskCells);
         foreach (var point in grid.SpawnPoints)
-            if (point.IsVent) coveredFloor.Add(point.Cell);
+            for (int i = 0; i < point.Width; i++)
+                covered.Add(point.Cell + (point.IsSide ? Vector2Int.up : Vector2Int.right) * i);
     }
 
     public List<ObjectPlacement> Choose(IEnumerable<ObjectSpawn> spawns)
@@ -105,7 +106,7 @@ public class ObjectPlacer
             if (blocks)
             {
                 noBlockers.Add(cell);
-                coveredFloor.Add(cell);
+                covered.Add(cell);
             }
             placed.Add(new ObjectPlacement { Prefab = prefab, On = on, Position = spot, Angle = Between(-group.randomTurn, group.randomTurn) });
             return true;
@@ -113,9 +114,9 @@ public class ObjectPlacer
         return false;
     }
 
-    /// <summary>Floor under a desk or a vent: nothing placed on it could be seen.</summary>
+    /// <summary>Floor under a desk or a vent, wall under a door: nothing placed on it could be seen.</summary>
     bool IsHidden(ObjectSpawn spawn) =>
-        coveredFloor.Contains(FloorGrid.CellOf(spawn.transform.position))
+        covered.Contains(FloorGrid.CellOf(spawn.transform.position))
         && !spawn.TryGetComponent<Desk>(out _) && !spawn.TryGetComponent<SpawnMarker>(out _);
 
     bool BlockerFits(Vector2Int cell)

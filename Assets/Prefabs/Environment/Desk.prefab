@@ -176,3 +176,11 @@ MonoBehaviour:
       percent: 7
     - prefab: {fileID: 2773143845243085756, guid: d5472b36839af48c8a45fbc169c117c3, type: 3}
       percent: 7
+  - name: Blood
+    amount: 1
+    min: 0
+    max: 1
+    randomTurn: 180
+    choices:
+    - prefab: {fileID: 5870119355106783080, guid: 2b1bc23645c0f47e896633e3cdb470ad, type: 3}
+      percent: 50

@@ -68,10 +68,11 @@ public static class ObjectSpawnSetup
         // The rest start empty: the option is there, nothing appears until you add something.
         foreach (var other in new Object[] { look.tileAlt, look.wall, look.glass, look.entrance, look.stairwell, look.door, look.elevator, look.window, look.vent, look.survivor })
             AddSpawn(other, new Vector2(0.6f, 0.6f));
+        BloodSetup.AddTo(look, shapes, papers);
         AssetDatabase.SaveAssets();
     }
 
-    static SpawnGroup Group(string name, SpawnAmount amount, int min, int max, float turn, params (GameObject prefab, float percent)[] choices)
+    public static SpawnGroup Group(string name, SpawnAmount amount, int min, int max, float turn, params (GameObject prefab, float percent)[] choices)
     {
         var group = new SpawnGroup { name = name, amount = amount, min = min, max = max, randomTurn = turn };
         foreach (var (prefab, percent) in choices) group.choices.Add(new SpawnChance { prefab = prefab, percent = percent });
@@ -166,12 +167,15 @@ public static class ObjectSpawnSetup
         return go;
     }
 
-    static GameObject Prefab(string name, System.Func<GameObject> build)
+    /// <summary>The prefab with this name, built first if it does not exist yet.</summary>
+    public static GameObject Prefab(string name, System.Func<GameObject> build, string subfolder = "")
     {
-        string path = $"{ItemDir}/{name}.prefab";
+        string folder = subfolder == "" ? ItemDir : $"{ItemDir}/{subfolder}";
+        string path = $"{folder}/{name}.prefab";
         var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if (existing != null) return existing;
         if (!AssetDatabase.IsValidFolder(ItemDir)) AssetDatabase.CreateFolder("Assets/Prefabs", "Objects");
+        if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(ItemDir, subfolder);
         var go = build();
         var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
         Object.DestroyImmediate(go);
