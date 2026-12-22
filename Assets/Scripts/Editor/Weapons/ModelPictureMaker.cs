@@ -1,0 +1,200 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Turns a 3D model into a 2D side-view sprite (PNG in Assets/Art/Weapons). Draws the triangles itself in plain C#,
+/// so the result does not depend on the render pipeline, lights or shaders.
+/// </summary>
+public static class ModelPictureMaker
+{
+    public const string PictureDir = "Assets/Art/Weapons";
+    const int PixelsLong = 256, Padding = 4, Supersample = 3;
+    static readonly Vector3 LightDirection = new Vector3(-0.35f, 0.8f, 0.6f).normalized;
+
+    struct Triangle
+    {
+        public Vector3 A, B, C;
+        public Color Color;
+    }
+
+    /// <summary>Draw <paramref name="model"/> from the side, save it as a sprite and return the sprite.</summary>
+    public static Sprite Make(GameObject model, bool flipX, bool flipY)
+    {
+        // Mesh data is only available while the model is imported with Read/Write on.
+        string modelPath = AssetDatabase.GetAssetPath(model);
+        var modelImporter = AssetImporter.GetAtPath(modelPath) as ModelImporter;
+        bool unlock = modelImporter != null && !modelImporter.isReadable;
+        if (unlock) model = SetReadable(modelImporter, modelPath, true);
+        var triangles = Collect(model, flipX, flipY);
+        string pictureName = model.name;
+        if (unlock) SetReadable(modelImporter, modelPath, false);
+
+        if (triangles.Count == 0)
+        {
+            Debug.LogError($"{pictureName} has no meshes to draw.");
+            return null;
+        }
+        var texture = Draw(triangles);
+        Directory.CreateDirectory(PictureDir);
+        string path = $"{PictureDir}/{pictureName}.png";
+        File.WriteAllBytes(path, texture.EncodeToPNG());
+        Object.DestroyImmediate(texture);
+
+        AssetDatabase.ImportAsset(path);
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.alphaIsTransparency = true;
+        importer.mipmapEnabled = true; // drawn much smaller than its pixels
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
+    static GameObject SetReadable(ModelImporter importer, string path, bool readable)
+    {
+        importer.isReadable = readable;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+    }
+
+    /// <summary>All triangles, turned so the longest side is x, the next one y, and the camera looks along z.</summary>
+    static List<Triangle> Collect(GameObject model, bool flipX, bool flipY)
+    {
+        var triangles = new List<Triangle>();
+        foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+        {
+            var skinned = renderer as SkinnedMeshRenderer;
+            Mesh mesh = skinned != null ? skinned.sharedMesh
+                : renderer.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh : null;
+            if (mesh == null) continue;
+
+            var points = mesh.vertices;
+            var bones = BoneMatrices(skinned, mesh);
+            var weights = mesh.boneWeights;
+            for (int i = 0; i < points.Length; i++)
+                points[i] = bones != null && i < weights.Length ? Skin(points[i], weights[i], bones) : renderer.transform.TransformPoint(points[i]);
+
+            var materials = renderer.sharedMaterials;
+            for (int s = 0; s < mesh.subMeshCount; s++)
+            {
+                var color = ColorOf(materials.Length > 0 ? materials[Mathf.Min(s, materials.Length - 1)] : null);
+                var indices = mesh.GetTriangles(s);
+                for (int i = 0; i < indices.Length; i += 3)
+                    triangles.Add(new Triangle { A = points[indices[i]], B = points[indices[i + 1]], C = points[indices[i + 2]], Color = color });
+            }
+        }
+        if (triangles.Count == 0) return triangles;
+
+        var bounds = new Bounds(triangles[0].A, Vector3.zero);
+        foreach (var t in triangles)
+        {
+            bounds.Encapsulate(t.A);
+            bounds.Encapsulate(t.B);
+            bounds.Encapsulate(t.C);
+        }
+        int[] axes = { 0, 1, 2 };
+        System.Array.Sort(axes, (a, b) => bounds.size[b].CompareTo(bounds.size[a]));
+        Vector3 Turn(Vector3 v)
+        {
+            v -= bounds.center;
+            return new Vector3(v[axes[0]] * (flipX ? -1f : 1f), v[axes[1]] * (flipY ? -1f : 1f), v[axes[2]]);
+        }
+        for (int i = 0; i < triangles.Count; i++)
+        {
+            var t = triangles[i];
+            triangles[i] = new Triangle { A = Turn(t.A), B = Turn(t.B), C = Turn(t.C), Color = t.Color };
+        }
+        return triangles;
+    }
+
+    static Color ColorOf(Material material)
+    {
+        if (material == null) return Color.gray;
+        if (material.HasProperty("_BaseColor")) return material.GetColor("_BaseColor");
+        return material.HasProperty("_Color") ? material.GetColor("_Color") : Color.gray;
+    }
+
+    static Matrix4x4[] BoneMatrices(SkinnedMeshRenderer renderer, Mesh mesh)
+    {
+        if (renderer == null || renderer.bones.Length == 0) return null;
+        var bones = renderer.bones;
+        var bindposes = mesh.bindposes;
+        if (bindposes.Length < bones.Length) return null;
+        var matrices = new Matrix4x4[bones.Length];
+        for (int i = 0; i < matrices.Length; i++)
+            matrices[i] = bones[i] != null ? bones[i].localToWorldMatrix * bindposes[i] : Matrix4x4.identity;
+        return matrices;
+    }
+
+    static Vector3 Skin(Vector3 v, BoneWeight w, Matrix4x4[] m) =>
+        m[w.boneIndex0].MultiplyPoint3x4(v) * w.weight0 + m[w.boneIndex1].MultiplyPoint3x4(v) * w.weight1 +
+        m[w.boneIndex2].MultiplyPoint3x4(v) * w.weight2 + m[w.boneIndex3].MultiplyPoint3x4(v) * w.weight3;
+
+    static Texture2D Draw(List<Triangle> triangles)
+    {
+        Vector2 half = Vector2.one * 1e-4f;
+        void Grow(Vector3 p) => half = Vector2.Max(half, new Vector2(Mathf.Abs(p.x), Mathf.Abs(p.y)));
+        foreach (var t in triangles)
+        {
+            Grow(t.A);
+            Grow(t.B);
+            Grow(t.C);
+        }
+        float scale = (PixelsLong - 2 * Padding) / (2f * half.x);
+        int width = PixelsLong, height = Mathf.CeilToInt(half.y * 2f * scale) + 2 * Padding;
+        int w = width * Supersample, h = height * Supersample;
+        scale *= Supersample;
+
+        var pixels = new Color[w * h];
+        var depth = new float[w * h];
+        System.Array.Fill(depth, float.NegativeInfinity);
+        Vector3 ToPixel(Vector3 p) => new(p.x * scale + w * 0.5f, p.y * scale + h * 0.5f, p.z);
+
+        foreach (var t in triangles)
+        {
+            Vector3 a = ToPixel(t.A), b = ToPixel(t.B), c = ToPixel(t.C);
+            float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+            if (Mathf.Abs(area) < 1e-6f) continue;
+            var normal = Vector3.Cross(t.B - t.A, t.C - t.A);
+            normal /= Mathf.Max(normal.magnitude, 1e-20f);
+            if (normal.z < 0f) normal = -normal; // the visible side faces the camera
+            var color = t.Color * (0.55f + 0.6f * Mathf.Max(0f, Vector3.Dot(normal, LightDirection)));
+            color.a = 1f;
+
+            int minX = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x))));
+            int maxX = Mathf.Min(w - 1, Mathf.CeilToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x))));
+            int minY = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, Mathf.Min(b.y, c.y))));
+            int maxY = Mathf.Min(h - 1, Mathf.CeilToInt(Mathf.Max(a.y, Mathf.Max(b.y, c.y))));
+            for (int y = minY; y <= maxY; y++)
+                for (int x = minX; x <= maxX; x++)
+                {
+                    float px = x + 0.5f, py = y + 0.5f;
+                    float wa = ((b.x - px) * (c.y - py) - (b.y - py) * (c.x - px)) / area;
+                    float wb = ((c.x - px) * (a.y - py) - (c.y - py) * (a.x - px)) / area;
+                    float wc = 1f - wa - wb;
+                    if (wa < 0f || wb < 0f || wc < 0f) continue;
+                    float z = wa * a.z + wb * b.z + wc * c.z;
+                    int i = y * w + x;
+                    if (z <= depth[i]) continue;
+                    depth[i] = z;
+                    pixels[i] = color;
+                }
+        }
+
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                var sum = Color.clear;
+                for (int sy = 0; sy < Supersample; sy++)
+                    for (int sx = 0; sx < Supersample; sx++)
+                        sum += pixels[(y * Supersample + sy) * w + x * Supersample + sx];
+                texture.SetPixel(x, y, sum.a > 0f
+                    ? new Color(sum.r / sum.a, sum.g / sum.a, sum.b / sum.a, sum.a / (Supersample * Supersample)) : Color.clear);
+            }
+        texture.Apply();
+        return texture;
+    }
+}
