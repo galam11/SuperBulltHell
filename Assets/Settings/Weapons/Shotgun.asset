@@ -23,8 +23,8 @@ MonoBehaviour:
   burstInterval: 0.07
   cooldown: 0.7
   bulletsPerShot: 7
-  spreadAngle: 36
-  randomAngle: 2
+  spreadAngle: 0
+  randomAngle: 0
   bulletSpeed: 22
   bulletRange: 6
   bulletPierce: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   pictureTint: {r: 1, g: 1, b: 1, a: 1}
   length: 1.15
   gripPoint: {x: 0.27, y: 0.58}
-  muzzlePoint: {x: 1, y: 0.79}
+  muzzlePoint: {x: 0.97694546, y: 0.8137255}
   ammo: 12
   fireMode: 0
   shotsPerTrigger: 3
