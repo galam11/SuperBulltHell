@@ -28,7 +28,6 @@ public class RunManager : MonoBehaviour
     public int TotalFloors => level != null ? level.TotalFloors : 0;
     public int BestFloor { get; private set; } = 1;
     public GeneratedFloor Current => level != null ? level.Current : null;
-    public bool IsPlaying => state == State.Playing;
     public RunSettings Settings => settings;
     public PlayerShooter Shooter => shooter;
 

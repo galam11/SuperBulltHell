@@ -29,8 +29,6 @@ public class TimeManager : MonoBehaviour
     public float Influence { get; private set; }
     /// <summary>The effector that won this frame (null if none pushes).</summary>
     public TimeEffector Strongest { get; private set; }
-    /// <summary>0 = fully slowed, 1 = full speed.</summary>
-    public float TimeFactor => Mathf.InverseLerp(slowTimeScale, fullTimeScale, Time.timeScale);
 
     public float SlowTimeScale => slowTimeScale;
     public float FullTimeScale => fullTimeScale;

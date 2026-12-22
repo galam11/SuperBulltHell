@@ -130,13 +130,6 @@ public class FloorGrid
 
     public static Vector2 Center(Vector2Int cell) => new(cell.x + 0.5f, cell.y + 0.5f);
 
-    public int ZoneOf(int x)
-    {
-        foreach (var zone in Zones)
-            if (x >= zone.MinX && x <= zone.MaxX) return zone.Index;
-        return -1;
-    }
-
     /// <summary>Zone holding column <paramref name="x"/>, or the closest one for pad columns. -1 if there are no zones.</summary>
     public int NearestZone(int x)
     {

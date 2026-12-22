@@ -24,9 +24,6 @@ public class Bullet : MonoBehaviour
     /// <summary>Still on its <see cref="EntryPath"/>.</summary>
     public bool IsEntering => age < entry.Seconds;
 
-    /// <summary>Set the hit radius (used when building bullet templates at runtime).</summary>
-    public void SetHitRadius(float radius) => hitRadius = Mathf.Max(0f, radius);
-
     internal IObjectPool<Bullet> Pool { get; set; }
 
     float age;

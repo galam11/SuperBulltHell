@@ -357,7 +357,7 @@ Style:
   `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`, `shooting`,
   `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
   `feat/tower-builder` (+ `feat/remove-prototype`), `feat/env-prefabs`, `feat/naming-pass`,
-  `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions` -> `main`.
+  `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns` -> `main`.
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
@@ -422,7 +422,7 @@ Style:
 - **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (Structure side panel, floor list, lock/regenerate/play),
   `FloorLayoutPainter` (draws + paints a layout, brushes), `TowerAssetEditor` (Open button, double-click),
   `FloorSettingsEditor` (template fields + allowed patterns), `RoomStampEditor` (size + paint grid; painter `StampMode`).
-  `FloorLayout.AddRoom/RemoveRoom/RoomAt` back the Room brush (a hand-placed AgainstWall room adds its wall
+  `FloorLayout.AddRoom/RemoveRoom` back the Room brush (a hand-placed AgainstWall room adds its wall
   spawns only when it touches the top/bottom wall). `PlacedRoom.TryWallSpawn` maps a stamp wall spawn to the floor.
   `PlacedRoom.ToFloor`: flips, then `quarterTurns` (counter-clockwise), then origin; a turned room never places
   wall spawns (its wall row must face the top/bottom wall), so AgainstWall stamps are never turned by `RoomPlacer`.

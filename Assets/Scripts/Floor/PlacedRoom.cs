@@ -42,8 +42,6 @@ public class PlacedRoom
         return origin + local;
     }
 
-    public bool Contains(Vector2Int cell) => stamp != null && Rect.Contains(cell);
-
     /// <summary>
     /// Where one of the stamp's wall spawns lands: first wall cell and which wall. False if the stamp has no
     /// wall spawns in use or this copy does not touch the top/bottom outer wall of a floor <paramref name="floorHeight"/> tall.

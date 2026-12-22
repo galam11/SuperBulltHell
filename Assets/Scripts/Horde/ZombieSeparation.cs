@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// Keeps zombies from overlapping: any two zombies closer than <see cref="MinDistance"/> are pushed apart.
+/// Keeps zombies from overlapping: any two zombies closer than the minimum distance are pushed apart.
 /// Uses a spatial hash (linked lists in flat arrays) so it is O(n) and allocation-free per frame.
 /// </summary>
 [DefaultExecutionOrder(20)] // after zombies moved and applied floor rules
@@ -17,12 +17,6 @@ public class ZombieSeparation : MonoBehaviour
     [Tooltip("Area covered by the hash, in world units. Follows the current floor (plus margin).")]
     [SerializeField] Rect area = new(-6f, -6f, 40f, 28f);
     [SerializeField, Min(0f)] float areaMargin = 8f;
-
-    public float MinDistance
-    {
-        get => minDistance;
-        set => minDistance = Mathf.Max(0.05f, value);
-    }
 
     public Rect Area
     {

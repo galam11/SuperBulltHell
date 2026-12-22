@@ -18,7 +18,6 @@ public class HordeManager : MonoBehaviour
     float floorTime;
     bool active;
 
-    public int EmitterCount => emitters.Count;
     /// <summary>Current linger fire-rate multiplier (1 = normal).</summary>
     public float LingerMultiplier => HordeEmitter.FireRateMultiplier;
 

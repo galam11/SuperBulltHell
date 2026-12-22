@@ -186,14 +186,6 @@ public class FloorLayout
         }
     }
 
-    /// <summary>Index of the topmost room covering <paramref name="cell"/>, or -1.</summary>
-    public int RoomAt(Vector2Int cell)
-    {
-        for (int i = rooms.Count - 1; i >= 0; i--)
-            if (rooms[i].Contains(cell)) return i;
-        return -1;
-    }
-
     /// <summary>
     /// Stamp a room onto this layout by hand: its walls, glass, desks and vents overwrite what is there
     /// (outer walls, entrance and exit are kept). Its doors / elevators / windows are added only if the room

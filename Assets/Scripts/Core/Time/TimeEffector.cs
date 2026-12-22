@@ -26,12 +26,6 @@ public abstract class TimeEffector : MonoBehaviour
     /// <summary>Short name for HUD / debug.</summary>
     public virtual string Label => GetType().Name.Replace("Effector", "");
 
-    public float Weight
-    {
-        get => weight;
-        set => weight = Mathf.Clamp01(value);
-    }
-
     protected virtual void OnEnable() => Active.Add(this);
     protected virtual void OnDisable() => Active.Remove(this);
 

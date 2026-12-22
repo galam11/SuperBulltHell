@@ -35,16 +35,6 @@ public class BulletPool : MonoBehaviour
         }
     }
 
-    /// <summary>World units outside the camera view before bullets despawn.</summary>
-    public float BoundsMargin
-    {
-        get => boundsMargin;
-        set => boundsMargin = Mathf.Max(0f, value);
-    }
-
-    /// <summary>Bullets currently alive.</summary>
-    public int ActiveCount => active.Count;
-
     // Reset statics when domain reload is disabled (Enter Play Mode options).
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
