@@ -101,6 +101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8418851732558455010}
   - component: {fileID: 2191890834215257781}
+  - component: {fileID: 3619217599455853820}
   m_Layer: 0
   m_Name: Door
   m_TagString: Untagged
@@ -137,6 +138,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnMarker
   body: {fileID: 6173902301059949976}
-  cells: 1
+  widthInCells: 1
   activeTint: {r: 1, g: 0.25, b: 0.2, a: 1}
   pulseSpeed: 6
+--- !u!114 &3619217599455853820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9212897574129201922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed31afc7908a3435eb4acee416e74932, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
+  area: {x: 0.6, y: 0.6}
+  groups: []

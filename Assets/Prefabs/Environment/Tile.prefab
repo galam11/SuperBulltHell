@@ -100,6 +100,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1797528556556649224}
+  - component: {fileID: 7747004991949941237}
   m_Layer: 0
   m_Name: Tile
   m_TagString: Untagged
@@ -123,3 +124,41 @@ Transform:
   - {fileID: 2482469388678787524}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7747004991949941237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6805321626772727141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed31afc7908a3435eb4acee416e74932, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
+  area: {x: 0.8, y: 0.8}
+  groups:
+  - name: Litter
+    amount: 1
+    min: 10
+    max: 18
+    randomTurn: 180
+    choices:
+    - prefab: {fileID: 7845080403239262888, guid: 25bdd9e0c6ee04d829e714ffc0f332f6, type: 3}
+      percent: 75
+    - prefab: {fileID: 2144261161922505696, guid: 6ed3ce473c1e84c6a99b8994820c59e8, type: 3}
+      percent: 12
+    - prefab: {fileID: 5619876717329563887, guid: 4be8452fd4e634388a7911c573a12465, type: 3}
+      percent: 13
+  - name: Furniture
+    amount: 1
+    min: 3
+    max: 6
+    randomTurn: 180
+    choices:
+    - prefab: {fileID: 2816598202034799085, guid: bd86fa0473e7747459421ee832fb4989, type: 3}
+      percent: 45
+    - prefab: {fileID: 2465103899419783539, guid: 698489ac3e60344b689dee6f69317646, type: 3}
+      percent: 35
+    - prefab: {fileID: 4126796057575669295, guid: c0cb9eebe1cea424db8c3067ad918b93, type: 3}
+      percent: 20

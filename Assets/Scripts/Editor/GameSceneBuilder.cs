@@ -32,6 +32,7 @@ public static class GameSceneBuilder
         var s = LoadOrCreateSettings();
         var prefabs = LoadOrCreatePrefabs(s, rebuild: false);
         var env = EnvironmentPrefabBuilder.LoadOrCreate(s.art, s.horde);
+        ObjectSpawnSetup.CreateItemsAndSpawns(env, s.art);
 
         // Camera and light.
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -94,6 +95,7 @@ public static class GameSceneBuilder
         Set(run, "shooter", shooter);
         var survivors = Child(levelGo, "Survivors").AddComponent<SurvivorGroup>();
         Set(survivors, "run", run);
+        ObjectSpawnSetup.AddToLevel(levelGo.transform, run);
         var autopilot = runGo.AddComponent<PathAutopilot>();
         Set(autopilot, "level", level);
         Set(autopilot, "player", playerGo.transform);
