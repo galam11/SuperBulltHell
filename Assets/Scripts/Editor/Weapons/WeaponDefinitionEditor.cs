@@ -1,18 +1,16 @@
-using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
 /// <summary>
 /// Inspector for <see cref="WeaponDefinition"/> (also shown inside the Weapon Builder): a shooting range, the picture
-/// with draggable hand and muzzle points, the numbers in groups, and where the weapon can be found.
+/// with draggable hand and muzzle points, and the numbers in groups. Where a weapon appears is set on the objects of the
+/// floor, not here (<see cref="WeaponSpawn"/>).
 /// </summary>
 [CustomEditor(typeof(WeaponDefinition))]
 public class WeaponDefinitionEditor : Editor
 {
     const float RangeHeight = 230f, PictureHeight = 130f, MaxFrameSeconds = 0.1f;
 
-    readonly List<WeaponSpawnTable> tables = new();
-    PlayerSettings playerSettings;
     WeaponPreview preview;
     GameObject model;
     bool flipX, flipY;
@@ -23,9 +21,6 @@ public class WeaponDefinitionEditor : Editor
     void OnEnable()
     {
         preview = new WeaponPreview(Weapon);
-        foreach (var guid in AssetDatabase.FindAssets("t:WeaponSpawnTable"))
-            tables.Add(AssetDatabase.LoadAssetAtPath<WeaponSpawnTable>(AssetDatabase.GUIDToAssetPath(guid)));
-        playerSettings = AssetDatabase.LoadAssetAtPath<PlayerSettings>("Assets/Settings/Game/PlayerSettings.asset");
         lastTime = EditorApplication.timeSinceStartup;
         EditorApplication.update += Tick;
     }
@@ -61,9 +56,6 @@ public class WeaponDefinitionEditor : Editor
         Fields("timePush", "timePushSeconds");
         serializedObject.ApplyModifiedProperties();
         EditorGUILayout.HelpBox($"Standing still, one trigger pull moves the world {preview.WorldSecondsPerTrigger():0.00} extra seconds.", MessageType.None);
-
-        Title("Where it is found");
-        DrawFound();
     }
 
     static void Title(string text)
@@ -117,39 +109,6 @@ public class WeaponDefinitionEditor : Editor
                     var sprite = ModelPictureMaker.Make(model, flipX, flipY);
                     if (sprite != null) serializedObject.FindProperty("picture").objectReferenceValue = sprite;
                 }
-        }
-    }
-
-    /// <summary>The run's first weapon, and this weapon's weight on every surface of every spawn table (0 = never).</summary>
-    void DrawFound()
-    {
-        if (playerSettings != null)
-        {
-            bool starts = playerSettings.startingWeapon == Weapon;
-            bool now = EditorGUILayout.Toggle(new GUIContent("Starting weapon", "In hand at the start of every run."), starts);
-            if (now != starts)
-            {
-                Undo.RecordObject(playerSettings, "Change starting weapon");
-                playerSettings.startingWeapon = now ? Weapon : null;
-                EditorUtility.SetDirty(playerSettings);
-            }
-        }
-        foreach (var table in tables)
-        {
-            if (table == null) continue;
-            foreach (var surface in table.surfaces)
-            {
-                var choice = surface.weapons.Find(w => w.weapon == Weapon);
-                float weight = choice?.weight ?? 0f;
-                float changed = EditorGUILayout.Slider(new GUIContent($"{surface.surface} ({table.name})",
-                    "How often this surface picks this weapon, relative to its other weapons. 0 = never."), weight, 0f, 10f);
-                if (Mathf.Approximately(changed, weight)) continue;
-                Undo.RecordObject(table, "Change weapon weight");
-                if (changed <= 0f) surface.weapons.Remove(choice);
-                else if (choice != null) choice.weight = changed;
-                else surface.weapons.Add(new WeightedWeapon { weapon = Weapon, weight = changed });
-                EditorUtility.SetDirty(table);
-            }
         }
     }
 }

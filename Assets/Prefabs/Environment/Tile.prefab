@@ -100,6 +100,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1797528556556649224}
+  - component: {fileID: 8211958782651665408}
   m_Layer: 0
   m_Name: Tile
   m_TagString: Untagged
@@ -123,3 +124,25 @@ Transform:
   - {fileID: 2482469388678787524}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8211958782651665408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6805321626772727141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5c54b3fef483471b802f39fff69eee7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSpawn
+  weaponsMin: 1
+  weaponsMax: 1
+  isSolid: 0
+  weapons:
+  - weapon: {fileID: 11400000, guid: 94899c19f37a44c329aebcfc9dcf58f2, type: 2}
+    percent: 40
+  - weapon: {fileID: 11400000, guid: 40e0ddda5024f42f6a1eea77d5e71362, type: 2}
+    percent: 40
+  - weapon: {fileID: 11400000, guid: 3e49b48acb05740ee9cc2cddf898f3a3, type: 2}
+    percent: 20

@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// A weapon lying in the world with its remaining ammo. On a desk it moves with the desk, and drops to the floor
-/// when the desk breaks. <see cref="WeaponPicker"/> takes it.
+/// A weapon lying in the world with its remaining ammo. It moves with the object it lies on, and drops to the floor
+/// when that object breaks. <see cref="WeaponPicker"/> takes it.
 /// </summary>
 public class WeaponPickup : MonoBehaviour
 {
@@ -13,7 +13,7 @@ public class WeaponPickup : MonoBehaviour
     [Tooltip("Shown while the player is close enough to pick it up.")]
     [SerializeField] GameObject highlight;
 
-    Desk desk;
+    Transform support;
 
     public WeaponDefinition Weapon { get; private set; }
     public int Ammo { get; private set; }
@@ -29,7 +29,19 @@ public class WeaponPickup : MonoBehaviour
         SetHighlighted(false);
     }
 
-    public void PlaceOn(Desk supportingDesk) => desk = supportingDesk;
+    /// <summary>Lie on an object, drawn above it.</summary>
+    public void PlaceOn(Transform supportingObject)
+    {
+        support = supportingObject;
+        foreach (var part in support.GetComponentsInChildren<SpriteRenderer>())
+            if (part.sortingOrder + 2 > art.sortingOrder) SetSortingOrder(part.sortingOrder + 2);
+    }
+
+    void SetSortingOrder(int order)
+    {
+        art.sortingOrder = order;
+        if (highlight != null && highlight.TryGetComponent<SpriteRenderer>(out var glow)) glow.sortingOrder = order - 1;
+    }
 
     public void SetHighlighted(bool on)
     {
@@ -38,7 +50,7 @@ public class WeaponPickup : MonoBehaviour
 
     void LateUpdate()
     {
-        if (desk != null) transform.position = desk.transform.position;
+        if (support != null) transform.position = support.position;
     }
 
     // Reset statics when domain reload is disabled (Enter Play Mode options).

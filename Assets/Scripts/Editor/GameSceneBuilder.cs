@@ -32,6 +32,7 @@ public static class GameSceneBuilder
         var s = LoadOrCreateSettings();
         var prefabs = LoadOrCreatePrefabs(s, rebuild: false);
         var env = EnvironmentPrefabBuilder.LoadOrCreate(s.art, s.horde);
+        WeaponSetup.AddWeaponSpawns(env);
 
         // Camera and light.
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };

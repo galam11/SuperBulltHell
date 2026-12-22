@@ -72,8 +72,8 @@ Done:
 - **Weapons are assets** (`feat/weapons`; 6 so far in `Assets/Settings/Weapons`): `WeaponDefinition` = 2D picture, hand and muzzle
   points, ammo, single / automatic, burst, bullets per shot + spread, pierce, range, and how much each shot pushes time.
   Make them in **SuperBulltHell > Weapon Builder** (live shooting range, presets, picture from a 3D model). The last shot
-  throws the weapon away; the player is unarmed until they pick one up (E). Weapons lie on floors and desks, chosen at
-  random per surface by a `WeaponSpawnTable`. Aim: mouse + click (gamepad right stick + trigger, west button picks up).
+  throws the weapon away; the player is unarmed until they pick one up (E). Weapons appear at random on
+  the floor's objects: every object prefab has a `WeaponSpawn` (times per floor + a chance in percent per weapon). Aim: mouse + click (gamepad right stick + trigger, west button picks up).
 - HUD, banners, debug panel; Tab debug overlay; Scene-view gizmos; edit-mode floor preview.
 - Code split into single-purpose components with settings as ScriptableObjects (see Architecture).
 - **Prefabs for everything** (`feat/env-prefabs`): tiles, walls, glass, entrance, stairwell, outside band, desks,
@@ -171,6 +171,9 @@ Agreed / likely next:
 0. **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
    checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
    knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
+   **Weaker, abstract weapons** (Gal, idea, shape not decided; ask before starting): things the player finds around the office
+   (office supplies, a printer that spits pages) as weak weapons, maybe only pushing zombies without killing them. Real guns stay
+   the rare, really strong finds. Needs: a push effect next to killing in `WeaponDefinition`, and new objects with a `WeaponSpawn`.
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
    Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
@@ -208,8 +211,11 @@ Later (from the design doc):
   The thrown weapon is only an effect, it hits nobody. A new run starts with `PlayerSettings.startingWeapon`.
 - **Picking up is a key press (E)** (Gal), never automatic. With a weapon in hand they swap: the old one stays in that place
   with its ammo.
-- **Weapons in the world are random by surface** (Gal): desks hold other weapons than the floor. New surface = a value in
-  `WeaponSurface` + its cells in `WeaponPlacer`. A floor template can have its own table (`FloorSettings.weaponSpawns`).
+- **Where weapons appear is set on the object, not on the weapon** (Gal): `WeaponSpawn` on the prefab (desk, tile, wall, glass, door,
+  elevator, window, vent, survivor; add it to any new object). How many = per floor for all copies of the prefab together; which =
+  percent per weapon, and below 100% together the rest is "nothing". Only Desk and Tile have weapons so far. Tile Alt has no
+  `WeaponSpawn` on purpose (tiles are one kind of object). Nothing appears within 3 cells of the entrance and stairwell.
+  Looks inherit it through prefab variants and can override it.
 - **Bullets fly on real time, the cost is the time push**: strongest effector still wins, so shooting while running is free.
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
@@ -377,8 +383,9 @@ Style:
   Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `PatternStepDrawer` (shows only fields the shape uses),
   `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
 - **Weapons (`Assets/Scripts/Weapons/`)**: `WeaponDefinition` (data), `WeaponFirer` (plain C#: ammo, cooldown, burst; shared by the
-  game and the editor preview), `WeaponView` (draws the held weapon), `ThrownWeapon`, `WeaponPickup` (on the floor or riding a desk),
-  `WeaponPicker` (E), `WeaponPlacer` (plain C#: which weapon on which cell) + `WeaponSpawner` (places them on `FloorStarted`).
+  game and the editor preview), `WeaponView` (draws the held weapon), `ThrownWeapon`, `WeaponPickup` (moves with the object it lies on),
+  `WeaponPicker` (E), `WeaponSpawn` (on object prefabs: which weapons may appear there), `WeaponPlacer` (chooses) + `WeaponSpawner`
+  (places them a frame after `FloorStarted`).
   `PlayerShooter` = aim + trigger for the equipped weapon. Editor (`Scripts/Editor/Weapons/`): `WeaponBuilderWindow`,
   `WeaponDefinitionEditor`, `WeaponPreview`, `ModelPictureMaker` (3D model -> sprite), `WeaponPresets`, `WeaponSetup`.
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.

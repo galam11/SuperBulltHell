@@ -1,15 +1,17 @@
 using UnityEngine;
 
-/// <summary>Puts weapon pickups on every new floor, chosen by <see cref="WeaponPlacer"/>, and clears the old floor's.</summary>
+/// <summary>
+/// Puts weapon pickups on every new floor, chosen by <see cref="WeaponPlacer"/> from the <see cref="WeaponSpawn"/>s on the
+/// floor's objects, and clears the old floor's.
+/// </summary>
 public class WeaponSpawner : MonoBehaviour
 {
-    [Tooltip("Weapons are placed after the floor starts, once its desks exist.")]
     [SerializeField] RunManager run;
     [SerializeField] WeaponPickup pickupPrefab;
-    [Tooltip("Used by floors whose template has no table of its own.")]
-    [SerializeField] WeaponSpawnTable defaultTable;
 
     Transform root;
+    GeneratedFloor pending;
+    int startedFrame;
 
     void OnEnable()
     {
@@ -26,16 +28,27 @@ public class WeaponSpawner : MonoBehaviour
         if (root != null) Destroy(root.gameObject);
         root = new GameObject("Weapons").transform;
         root.SetParent(transform, false);
+        // One frame later every object of the new floor exists and the old floor's are gone.
+        pending = floor;
+        startedFrame = Time.frameCount;
+    }
 
-        var table = floor.Template != null && floor.Template.weaponSpawns != null ? floor.Template.weaponSpawns : defaultTable;
+    void LateUpdate()
+    {
+        if (pending == null || Time.frameCount == startedFrame) return;
+        Place(pending);
+        pending = null;
+    }
+
+    void Place(GeneratedFloor floor)
+    {
         // A locked floor has a fixed layout, but its weapons still change from run to run.
         int seed = floor.IsLocked ? Random.Range(0, int.MaxValue) : floor.Seed;
-        foreach (var placement in WeaponPlacer.Choose(floor.Grid, table, new System.Random(seed)))
+        foreach (var placement in WeaponPlacer.Choose(floor.Grid, WeaponSpawn.All, new System.Random(seed)))
         {
-            Vector2 position = FloorGrid.Center(placement.Cell);
-            var pickup = Instantiate(pickupPrefab, position, Quaternion.identity, root);
+            var pickup = Instantiate(pickupPrefab, placement.On.transform.position, Quaternion.identity, root);
             pickup.Set(placement.Weapon, placement.Weapon.ammo);
-            if (placement.Surface == WeaponSurface.Desk) pickup.PlaceOn(Desk.FindOverlap(position, 0.1f));
+            pickup.PlaceOn(placement.On.transform);
         }
     }
 }

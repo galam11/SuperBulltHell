@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2619860646328006038}
   - component: {fileID: 6383299971597906036}
+  - component: {fileID: 221668914088943448}
   m_Layer: 0
   m_Name: Elevator
   m_TagString: Untagged
@@ -47,9 +48,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnMarker
   body: {fileID: 170847510819043691}
-  cells: 2
+  widthInCells: 2
   activeTint: {r: 1, g: 0.25, b: 0.2, a: 1}
   pulseSpeed: 6
+--- !u!114 &221668914088943448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3805470135285416772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5c54b3fef483471b802f39fff69eee7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSpawn
+  weaponsMin: 0
+  weaponsMax: 0
+  isSolid: 1
+  weapons: []
 --- !u!1 &8979466648557923454
 GameObject:
   m_ObjectHideFlags: 0

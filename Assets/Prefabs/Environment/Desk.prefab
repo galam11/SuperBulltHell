@@ -101,6 +101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7285847610473398867}
   - component: {fileID: 480655818162958109}
+  - component: {fileID: 4628601061238810894}
   m_Layer: 0
   m_Name: Desk
   m_TagString: Untagged
@@ -138,3 +139,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Desk
   body: {fileID: 6842666856533784922}
   size: {x: 0.9, y: 0.9}
+--- !u!114 &4628601061238810894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8951441425901952007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5c54b3fef483471b802f39fff69eee7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSpawn
+  weaponsMin: 1
+  weaponsMax: 2
+  isSolid: 1
+  weapons:
+  - weapon: {fileID: 11400000, guid: d8f49c7c1b96449e784eec3292163b55, type: 2}
+    percent: 50
+  - weapon: {fileID: 11400000, guid: 06225719e0269497b98c4b06522c2b6e, type: 2}
+    percent: 30
+  - weapon: {fileID: 11400000, guid: fa5c4099b9b1f414ab37f448c58ca7f3, type: 2}
+    percent: 20

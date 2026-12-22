@@ -1171,7 +1171,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponSpawner
   run: {fileID: 39791268}
   pickupPrefab: {fileID: 7910798704944735777, guid: baba573d5c7c446919904adea0ac719a, type: 3}
-  defaultTable: {fileID: 11400000, guid: b16f4bf82f42b48ffb1392bfab8fa9e6, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -45,10 +45,6 @@ public class FloorSettings : ScriptableObject
              "so the floor has zombies. Spawns come only from rooms.")]
     [Min(0)] public int spawnRoomsMin = 2;
 
-    [Header("Weapons")]
-    [Tooltip("Which weapons lie on this template's desks and floor. Empty = the scene's default table.")]
-    public WeaponSpawnTable weaponSpawns;
-
     [Header("Desks")]
     [Tooltip("Zombie hits before a desk breaks.")]
     [Min(1)] public int deskHp = 6;
