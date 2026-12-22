@@ -35,22 +35,22 @@ public static class PathValidator
         return danger;
     }
 
-    /// <summary>Cells the player can walk to from the entrance (walls, glass and starting desks block; zombies don't).</summary>
-    public static bool[] ReachableCells(FloorGrid grid)
+    /// <summary>Cells the player can walk to from the entrance (walls, glass and <paramref name="blockers"/> are in the way; zombies are not).</summary>
+    public static bool[] ReachableCells(FloorGrid grid, IEnumerable<Vector2Int> blockers)
     {
         int w = grid.Width;
         var closed = new bool[w * grid.Height];
-        foreach (var desk in grid.DeskCells) closed[desk.y * w + desk.x] = true;
+        foreach (var cell in blockers) closed[cell.y * w + cell.x] = true;
         var reachable = new bool[w * grid.Height];
         var queue = new Queue<Vector2Int>();
         queue.Enqueue(grid.Entrance);
         reachable[grid.Entrance.y * w + grid.Entrance.x] = true;
         while (queue.Count > 0)
         {
-            var cell = queue.Dequeue();
+            var from = queue.Dequeue();
             foreach (var step in Steps)
             {
-                var next = cell + step;
+                var next = from + step;
                 int i = next.y * w + next.x;
                 if (!grid.InGrid(next.x, next.y) || closed[i] || reachable[i] || grid.Get(next) != CellType.Floor) continue;
                 reachable[i] = true;

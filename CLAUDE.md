@@ -72,8 +72,9 @@ Done:
 - **Weapons are assets** (`feat/weapons`; 6 so far in `Assets/Settings/Weapons`): `WeaponDefinition` = 2D picture, hand and muzzle
   points, ammo, single / automatic, burst, bullets per shot + spread, pierce, range, and how much each shot pushes time.
   Make them in **SuperBulltHell > Weapon Builder** (live shooting range, presets, picture from a 3D model). The last shot
-  throws the weapon away; the player is unarmed until they pick one up (E). Weapons appear at random on
-  the floor's objects: every object prefab has a `WeaponSpawn` (times per floor + a chance in percent per weapon). Aim: mouse + click (gamepad right stick + trigger, west button picks up).
+  throws the weapon away; the player is unarmed until they pick one up (E). A weapon in the world is one more
+  item of the object spawns: a pickup prefab per weapon (`Assets/Prefabs/Weapons`). Drop the weapon asset or its prefab into a
+  group. Aim: mouse + click (gamepad right stick + trigger, west button picks up).
 - HUD, banners, debug panel; Tab debug overlay; Scene-view gizmos; edit-mode floor preview.
 - Code split into single-purpose components with settings as ScriptableObjects (see Architecture).
 - **Prefabs for everything** (`feat/env-prefabs`): tiles, walls, glass, entrance, stairwell, outside band, desks,
@@ -129,7 +130,7 @@ Done:
 Not verified yet:
 - Weapons: swap, shot, time push, last-shot throw and picking up unarmed were checked in Play by script, not with a real mouse
   click or the E key. Burst Rifle, SMG, Revolver and Sniper Rifle numbers are first guesses, not played. In the Weapon
-  Builder the drawing was checked; dragging the hand / muzzle points and shooting in the range by mouse were not.
+  Builder the drawing was checked; the "In the world" part and dropping a weapon asset into a spawn group were not; dragging the hand / muzzle points and shooting in the range by mouse were not.
 - Difficulty of the 12 newer patterns (all but the first 6): drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
 - Tower Builder painting by hand (mouse) in the window: drawing, lock, edit view, Play from here and the
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
@@ -179,7 +180,7 @@ Agreed / likely next:
    knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
    **Weaker, abstract weapons** (Gal, idea, shape not decided; ask before starting): things the player finds around the office
    (office supplies, a printer that spits pages) as weak weapons, maybe only pushing zombies without killing them. Real guns stay
-   the rare, really strong finds. Needs: a push effect next to killing in `WeaponDefinition`, and new objects with a `WeaponSpawn`.
+   the rare, really strong finds. Needs: a push effect next to killing in `WeaponDefinition`, and new objects that hold them (`ObjectSpawn`).
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
    Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
@@ -217,11 +218,10 @@ Later (from the design doc):
   The thrown weapon is only an effect, it hits nobody. A new run starts with `PlayerSettings.startingWeapon`.
 - **Picking up is a key press (E)** (Gal), never automatic. With a weapon in hand they swap: the old one stays in that place
   with its ammo.
-- **Where weapons appear is set on the object, not on the weapon** (Gal): `WeaponSpawn` on the prefab (desk, tile, wall, glass, door,
-  elevator, window, vent, survivor; add it to any new object). How many = per floor for all copies of the prefab together; which =
-  percent per weapon, and below 100% together the rest is "nothing". Only Desk and Tile have weapons so far. Tile Alt has no
-  `WeaponSpawn` on purpose (tiles are one kind of object). Nothing appears within 3 cells of the entrance and stairwell.
-  Looks inherit it through prefab variants and can override it.
+- **A weapon is one more thing an object can spawn** (Gal), set on the object (`ObjectSpawn`, group "Weapons"), not on the weapon.
+  Now: 1-2 per floor on desks, 1 on the open floor. It rides and flies off a desk like other small items, but is heavier.
+  `ObjectPlacer` rolls groups with weapons last, so they lie where the player can get to; 3 cells or more from the entrance, the
+  stairwell and each other. Loose things need floor or a desk under them: for a door, wall or glass use Beside It.
 - **Bullets fly on real time, the cost is the time push**: strongest effector still wins, so shooting while running is free.
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
@@ -270,9 +270,6 @@ Later (from the design doc):
 - **Blocking items never stand on the safe path** (nor next to doors, zombie entrances or desks), so the path check done
   before they are placed stays true. Small items never block anything.
 - **Blood is dark**, because bright red marks an active spawn point.
-- **Next: weapons become one more thing an `ObjectSpawn` can hold** (Gal). `feat/weapons` has its own `WeaponSpawn` /
-  `WeaponPlacer` / `WeaponSpawner`; replace them with this system when the branches meet (a weapon pickup prefab per weapon,
-  which must be reachable). `ModelPictureMaker` exists on both branches: keep the one in `Editor/Objects`.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -408,11 +405,10 @@ Style:
   Editor (`Scripts/Editor/Objects/`): `ObjectSpawnEditor`, `SpawnChanceDrawer`, `ObjectSpawnSetup`, `BloodSetup`,
   `ModelPictureMaker` (3D model -> sprite, side or top view).
 - **Weapons (`Assets/Scripts/Weapons/`)**: `WeaponDefinition` (data), `WeaponFirer` (plain C#: ammo, cooldown, burst; shared by the
-  game and the editor preview), `WeaponView` (draws the held weapon), `ThrownWeapon`, `WeaponPickup` (moves with the object it lies on),
-  `WeaponPicker` (E), `WeaponSpawn` (on object prefabs: which weapons may appear there), `WeaponPlacer` (chooses) + `WeaponSpawner`
-  (places them a frame after `FloorStarted`).
+  game and the editor preview), `WeaponView` (draws the held weapon), `ThrownWeapon`, `WeaponPickup` (on a `LooseItem`; base prefab + a
+  variant per weapon), `WeaponPicker` (E). Placed by the object spawns.
   `PlayerShooter` = aim + trigger for the equipped weapon. Editor (`Scripts/Editor/Weapons/`): `WeaponBuilderWindow`,
-  `WeaponDefinitionEditor`, `WeaponPreview`, `ModelPictureMaker` (3D model -> sprite), `WeaponPresets`, `WeaponSetup`.
+  `WeaponDefinitionEditor`, `WeaponPreview`, `WeaponPickupPrefabs` (finds / makes the variant), `WeaponPresets`, `WeaponSetup`.
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.

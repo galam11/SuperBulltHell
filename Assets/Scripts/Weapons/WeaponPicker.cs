@@ -54,6 +54,7 @@ public class WeaponPicker : MonoBehaviour
         float bestDistance = reach * reach;
         foreach (var pickup in WeaponPickup.All)
         {
+            if (pickup.Weapon == null) continue; // its weapon asset was deleted
             float distance = ((Vector2)(pickup.transform.position - transform.position)).sqrMagnitude;
             if (distance > bestDistance) continue;
             best = pickup;

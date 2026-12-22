@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// Inspector for <see cref="WeaponDefinition"/> (also shown inside the Weapon Builder): a shooting range, the picture
 /// with draggable hand and muzzle points, and the numbers in groups. Where a weapon appears is set on the objects of the
-/// floor, not here (<see cref="WeaponSpawn"/>).
+/// floor, not here (<see cref="ObjectSpawn"/>).
 /// </summary>
 [CustomEditor(typeof(WeaponDefinition))]
 public class WeaponDefinitionEditor : Editor
@@ -13,6 +13,7 @@ public class WeaponDefinitionEditor : Editor
 
     WeaponPreview preview;
     GameObject model;
+    GameObject pickup;
     bool flipX, flipY;
     double lastTime;
 
@@ -21,6 +22,7 @@ public class WeaponDefinitionEditor : Editor
     void OnEnable()
     {
         preview = new WeaponPreview(Weapon);
+        pickup = WeaponPickupPrefabs.Find(Weapon);
         lastTime = EditorApplication.timeSinceStartup;
         EditorApplication.update += Tick;
     }
@@ -56,6 +58,18 @@ public class WeaponDefinitionEditor : Editor
         Fields("timePush", "timePushSeconds");
         serializedObject.ApplyModifiedProperties();
         EditorGUILayout.HelpBox($"Standing still, one trigger pull moves the world {preview.WorldSecondsPerTrigger():0.00} extra seconds.", MessageType.None);
+        DrawPickup();
+    }
+
+    void DrawPickup()
+    {
+        Title("In the world");
+        if (pickup != null)
+        {
+            using (new EditorGUI.DisabledScope(true)) EditorGUILayout.ObjectField("Pickup prefab", pickup, typeof(GameObject), false);
+        }
+        else if (GUILayout.Button("Make pickup prefab")) pickup = WeaponPickupPrefabs.FindOrCreate(Weapon);
+        EditorGUILayout.LabelField("Drop this weapon into a group of a desk's or tile's Object Spawn to make it appear there.", EditorStyles.wordWrappedMiniLabel);
     }
 
     static void Title(string text)

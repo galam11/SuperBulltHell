@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4730698427477467614}
   - component: {fileID: 7910798704944735777}
+  - component: {fileID: 4614254486018822375}
   m_Layer: 0
   m_Name: WeaponPickup
   m_TagString: Untagged
@@ -46,8 +47,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b671aff8a1d3c47a6a1e61e227266e37, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponPickup
+  weapon: {fileID: 0}
   art: {fileID: 7526996372986891607}
   highlight: {fileID: 4467898296556366363}
+--- !u!114 &4614254486018822375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3914417677181737737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 271a6d8824d8e4227ababc65e92e7d1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LooseItem
+  radius: 0.25
+  lightness: 0.3
+  drag: 4
+  turnPerUnit: 220
+  maxSpeed: 9
+  holdOnChance: 0.4
+  throwSpeed: {x: 3, y: 5.5}
+  throwScatter: 1.8
+  airSeconds: 0.35
+  airGrowth: 0.35
+  bounce: 0.4
 --- !u!1 &4467898296556366363
 GameObject:
   m_ObjectHideFlags: 0
@@ -165,7 +190,7 @@ Transform:
   m_GameObject: {fileID: 6986816906410430993}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: -0.01}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

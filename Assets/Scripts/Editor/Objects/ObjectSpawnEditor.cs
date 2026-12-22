@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Inspector of <see cref="ObjectSpawn"/>: one box per group with its amount, the chances and what they add up to.
-/// Drop prefabs on the bar at the bottom of a group to add them.
+/// Drop prefabs on the bar at the bottom of a group to add them; a weapon asset adds that weapon's pickup prefab.
 /// </summary>
 [CustomEditor(typeof(ObjectSpawn))]
 public class ObjectSpawnEditor : Editor
@@ -62,7 +62,7 @@ public class ObjectSpawnEditor : Editor
                 EditorGUILayout.PropertyField(choices.GetArrayElementAtIndex(i), GUIContent.none);
                 if (GUILayout.Button("X", GUILayout.Width(22f))) choices.DeleteArrayElementAtIndex(i--);
             }
-        DropBar("Drop prefabs here, or click to add an empty line", choices, Add);
+        DropBar("Drop prefabs or weapons here, or click to add an empty line", choices, Add);
 
         float total = group.TotalPercent;
         if (total > 100f) EditorGUILayout.HelpBox($"The chances add up to {total:0}%: they are scaled down to 100%.", MessageType.Warning);
@@ -90,7 +90,8 @@ public class ObjectSpawnEditor : Editor
         {
             DragAndDrop.AcceptDrag();
             foreach (var dropped in DragAndDrop.objectReferences)
-                if (dropped is GameObject prefab && PrefabUtility.IsPartOfPrefabAsset(prefab)) add(list, prefab);
+                if (dropped is WeaponDefinition weapon) add(list, WeaponPickupPrefabs.FindOrCreate(weapon));
+                else if (dropped is GameObject prefab && PrefabUtility.IsPartOfPrefabAsset(prefab)) add(list, prefab);
         }
         e.Use();
     }

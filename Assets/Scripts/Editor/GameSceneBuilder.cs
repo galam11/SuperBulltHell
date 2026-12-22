@@ -33,7 +33,7 @@ public static class GameSceneBuilder
         var prefabs = LoadOrCreatePrefabs(s, rebuild: false);
         var env = EnvironmentPrefabBuilder.LoadOrCreate(s.art, s.horde);
         ObjectSpawnSetup.CreateItemsAndSpawns(env, s.art);
-        WeaponSetup.AddWeaponSpawns(env);
+        WeaponSetup.AddWeaponSpawns(env, s.art);
 
         // Camera and light.
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -114,7 +114,7 @@ public static class GameSceneBuilder
         Set(hud, "autopilot", autopilot);
         Set(ui.AddComponent<BannerView>(), "run", run);
         Set(ui.AddComponent<DebugPanelView>(), "level", level);
-        WeaponSetup.ConnectScene(run, s.art);
+        WeaponSetup.ConnectScene();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildSettings();

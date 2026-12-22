@@ -33,21 +33,10 @@ public static class BloodSetup
         var claws = Make("Claw Marks", ClawMarks);
         var stainedPapers = Make("Stained Papers", () => StainedPapers(papers));
 
-        AddGroup(look.tile, "Blood", 1, 4, 180f, (pool, 27f), (splatter, 27f), (drops, 26f), (footprints, 11f), (drag, 9f));
-        AddGroup(look.tile, "Stained papers", 0, 2, 180f, (stainedPapers, 60f));
-        AddGroup(look.wall, "Blood", 0, 4, 12f, (wallSplatter, 45f), (drips, 25f), (claws, 12f));
-        AddGroup(look.desk, "Blood", 0, 1, 180f, (drops, 50f));
-    }
-
-    static void AddGroup(Object prefab, string name, int min, int max, float turn, params (GameObject prefab, float percent)[] choices)
-    {
-        var root = prefab is Component part ? part.gameObject : prefab as GameObject;
-        if (root == null || !root.TryGetComponent<ObjectSpawn>(out var spawn) || spawn.groups.Exists(g => g.name == name)) return;
-        string path = AssetDatabase.GetAssetPath(root);
-        var contents = PrefabUtility.LoadPrefabContents(path);
-        contents.GetComponent<ObjectSpawn>().groups.Add(ObjectSpawnSetup.Group(name, SpawnAmount.PerFloor, min, max, turn, choices));
-        PrefabUtility.SaveAsPrefabAsset(contents, path);
-        PrefabUtility.UnloadPrefabContents(contents);
+        ObjectSpawnSetup.AddGroup(look.tile, "Blood", 1, 4, 180f, (pool, 27f), (splatter, 27f), (drops, 26f), (footprints, 11f), (drag, 9f));
+        ObjectSpawnSetup.AddGroup(look.tile, "Stained papers", 0, 2, 180f, (stainedPapers, 60f));
+        ObjectSpawnSetup.AddGroup(look.wall, "Blood", 0, 4, 12f, (wallSplatter, 45f), (drips, 25f), (claws, 12f));
+        ObjectSpawnSetup.AddGroup(look.desk, "Blood", 0, 1, 180f, (drops, 50f));
     }
 
     // ---------- Prefabs ----------

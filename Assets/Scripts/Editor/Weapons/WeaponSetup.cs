@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// Creates what the weapon system needs and connects it: pictures, the preset weapons, the weapon spawns on the
-/// floor's prefabs, the pickup and thrown-weapon prefabs, the Player prefab and the open Game scene. Only creates what is missing and only fills empty
+/// Creates what the weapon system needs and connects it: pictures, the preset weapons, their pickup prefabs and where
+/// they appear (<see cref="ObjectSpawn"/> of the desk and the tile), the thrown weapon, the Player prefab and the open Game scene. Only creates what is missing and only fills empty
 /// slots, so it is safe to run again.
 /// </summary>
 public static class WeaponSetup
@@ -20,7 +21,7 @@ public static class WeaponSetup
         var player = AssetDatabase.LoadAssetAtPath<PlayerSettings>("Assets/Settings/Game/PlayerSettings.asset");
         var art = AssetDatabase.LoadAssetAtPath<PrefabDefaults>("Assets/Settings/Game/PrefabDefaults.asset");
         CreateAssets(player);
-        AddWeaponSpawns(AssetDatabase.LoadAssetAtPath<EnvironmentPrefabs>(LookPath));
+        AddWeaponSpawns(AssetDatabase.LoadAssetAtPath<EnvironmentPrefabs>(LookPath), art);
         UpgradePlayerPrefab(art);
         var run = Object.FindAnyObjectByType<RunManager>();
         if (run == null)
@@ -28,7 +29,7 @@ public static class WeaponSetup
             Debug.LogWarning("Weapon assets are ready. Open the Game scene and run Set Up Weapons again to connect the scene.");
             return;
         }
-        ConnectScene(run, art);
+        ConnectScene();
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("Weapons are set up. Save the scene, then try SuperBulltHell > Weapon Builder.");
     }
@@ -56,32 +57,18 @@ public static class WeaponSetup
         AssetDatabase.SaveAssets();
     }
 
-    /// <summary>
-    /// Give every object prefab of a look a <see cref="WeaponSpawn"/>, so each has the option to hold weapons. Desk and Tile start
-    /// with weapons, the rest with none. Tile Alt has none: tiles are one kind of object to the designer, so only Tile counts.
-    /// </summary>
-    public static void AddWeaponSpawns(EnvironmentPrefabs prefabs)
+    /// <summary>A pickup prefab per preset weapon, and the first places they appear: desks and the open floor.</summary>
+    public static void AddWeaponSpawns(EnvironmentPrefabs prefabs, PrefabDefaults art)
     {
-        AddSpawn(prefabs.desk, true, 1, 2, ("Pistol", 50f), ("Revolver", 30f), ("SMG", 20f));
-        AddSpawn(prefabs.tile, false, 1, 1, ("Shotgun", 40f), ("Burst Rifle", 40f), ("Sniper Rifle", 20f));
-        foreach (var solid in new Object[] { prefabs.wall, prefabs.glass, prefabs.door, prefabs.elevator, prefabs.window }) AddSpawn(solid, true, 0, 0);
-        foreach (var open in new Object[] { prefabs.vent, prefabs.survivor }) AddSpawn(open, false, 0, 0);
+        CreatePickupBase(art);
+        AddSpawn(prefabs.desk, 1, 2, 30f, ("Pistol", 50f), ("Revolver", 30f), ("SMG", 20f));
+        AddSpawn(prefabs.tile, 1, 1, 180f, ("Shotgun", 40f), ("Burst Rifle", 40f), ("Sniper Rifle", 20f));
+        AssetDatabase.SaveAssets();
     }
 
-    static void AddSpawn(Object prefab, bool isSolid, int min, int max, params (string weapon, float percent)[] choices)
-    {
-        var root = prefab is Component part ? part.gameObject : prefab as GameObject;
-        if (root == null || root.TryGetComponent<WeaponSpawn>(out _)) return;
-        string path = AssetDatabase.GetAssetPath(root);
-        var contents = PrefabUtility.LoadPrefabContents(path);
-        var spawn = contents.AddComponent<WeaponSpawn>();
-        (spawn.isSolid, spawn.weaponsMin, spawn.weaponsMax) = (isSolid, min, max);
-        foreach (var (weapon, percent) in choices)
-            spawn.weapons.Add(new WeaponChance
-                { weapon = AssetDatabase.LoadAssetAtPath<WeaponDefinition>($"{WeaponPresets.WeaponDir}/{weapon}.asset"), percent = percent });
-        PrefabUtility.SaveAsPrefabAsset(contents, path);
-        PrefabUtility.UnloadPrefabContents(contents);
-    }
+    static void AddSpawn(Object prefab, int min, int max, float turn, params (string weapon, float percent)[] choices) =>
+        ObjectSpawnSetup.AddGroup(prefab, "Weapons", min, max, turn, choices.Select(c => (
+            WeaponPickupPrefabs.FindOrCreate(AssetDatabase.LoadAssetAtPath<WeaponDefinition>($"{WeaponPresets.WeaponDir}/{c.weapon}.asset")), c.percent)).ToArray());
 
     /// <summary>The weapon parts of the player: the held weapon's view, the thrown weapon and the picker.</summary>
     public static void AddToPlayer(GameObject player, PrefabDefaults art)
@@ -101,16 +88,9 @@ public static class WeaponSetup
         if (!player.TryGetComponent<WeaponPicker>(out _)) player.AddComponent<WeaponPicker>();
     }
 
-    /// <summary>The scene parts: the spawner next to the level and the pick-up text.</summary>
-    public static void ConnectScene(RunManager run, PrefabDefaults art)
+    /// <summary>The scene part: the pick-up text.</summary>
+    public static void ConnectScene()
     {
-        var spawner = Object.FindAnyObjectByType<WeaponSpawner>();
-        if (spawner == null) spawner = new GameObject("Weapon Spawner").AddComponent<WeaponSpawner>();
-        var level = Object.FindAnyObjectByType<LevelGenerator>();
-        if (level != null) spawner.transform.SetParent(level.transform, false);
-        Fill(spawner, "run", run);
-        Fill(spawner, "pickupPrefab", PickupPrefab(art));
-
         var prompt = Object.FindAnyObjectByType<WeaponPromptView>();
         var hud = Object.FindAnyObjectByType<HudView>();
         if (prompt == null && hud != null) prompt = hud.gameObject.AddComponent<WeaponPromptView>();
@@ -134,16 +114,18 @@ public static class WeaponSetup
         return go;
     });
 
-    static WeaponPickup PickupPrefab(PrefabDefaults art) => LoadOrBuild<WeaponPickup>("WeaponPickup", () =>
+    static void CreatePickupBase(PrefabDefaults art) => LoadOrBuild<WeaponPickup>("WeaponPickup", () =>
     {
         var go = new GameObject("WeaponPickup");
         var highlight = Child(go, "Highlight");
-        EnvironmentPrefabBuilder.AddSprite(highlight, art.circle, new Vector2(1.1f, 1.1f), new Color(1f, 0.85f, 0.3f, 0.35f), SortingOrders.WeaponPickup - 1);
+        EnvironmentPrefabBuilder.AddSprite(highlight, art.circle, new Vector2(1.1f, 1.1f), new Color(1f, 0.85f, 0.3f, 0.35f), SortingOrders.LooseItem - 1);
         var picture = Child(go, "Art").AddComponent<SpriteRenderer>();
-        picture.sortingOrder = SortingOrders.WeaponPickup;
+        picture.sortingOrder = SortingOrders.LooseItem;
+        picture.transform.localPosition = new Vector3(0f, 0f, -0.01f); // on top of papers
         var pickup = go.AddComponent<WeaponPickup>();
         Fill(pickup, "art", picture);
         Fill(pickup, "highlight", highlight);
+        ObjectSpawnSetup.SetLoose(go, radius: 0.25f, lightness: 0.3f);
         return go;
     });
 

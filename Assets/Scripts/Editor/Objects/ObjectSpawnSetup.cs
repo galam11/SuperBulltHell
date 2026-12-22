@@ -105,6 +105,18 @@ public static class ObjectSpawnSetup
         PrefabUtility.UnloadPrefabContents(contents);
     }
 
+    /// <summary>Add a group to a prefab's <see cref="ObjectSpawn"/>, unless it already has one with this name.</summary>
+    public static void AddGroup(Object prefab, string name, int min, int max, float turn, params (GameObject prefab, float percent)[] choices)
+    {
+        var root = prefab is Component part ? part.gameObject : prefab as GameObject;
+        if (root == null || !root.TryGetComponent<ObjectSpawn>(out var spawn) || spawn.groups.Exists(g => g.name == name)) return;
+        string path = AssetDatabase.GetAssetPath(root);
+        var contents = PrefabUtility.LoadPrefabContents(path);
+        contents.GetComponent<ObjectSpawn>().groups.Add(Group(name, SpawnAmount.PerFloor, min, max, turn, choices));
+        PrefabUtility.SaveAsPrefabAsset(contents, path);
+        PrefabUtility.UnloadPrefabContents(contents);
+    }
+
     // ---------- Items ----------
 
     static GameObject Loose(string name, string model, float size, float radius, float lightness) => Prefab(name, () =>
@@ -155,7 +167,7 @@ public static class ObjectSpawnSetup
         return sheet;
     }
 
-    static void SetLoose(GameObject go, float radius, float lightness)
+    public static void SetLoose(GameObject go, float radius, float lightness)
     {
         var so = new SerializedObject(go.AddComponent<LooseItem>());
         so.FindProperty("radius").floatValue = radius;

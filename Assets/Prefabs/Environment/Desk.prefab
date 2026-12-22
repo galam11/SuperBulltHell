@@ -211,3 +211,21 @@ MonoBehaviour:
     choices:
     - prefab: {fileID: 5870119355106783080, guid: 2b1bc23645c0f47e896633e3cdb470ad, type: 3}
       percent: 50
+  - name: Weapons
+    place: 0
+    amount: 1
+    min: 1
+    max: 2
+    randomTurn: 30
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 6119623990721364510, guid: d2e7cabefccf543b9abfb596af29c408, type: 3}
+      percent: 50
+    - prefab: {fileID: 4898374796494947966, guid: 86414b34005a144f8a23f8681a5c243a, type: 3}
+      percent: 30
+    - prefab: {fileID: 216126086006818266, guid: f2a8ec6fe374a40098fd5de2fb941376, type: 3}
+      percent: 20

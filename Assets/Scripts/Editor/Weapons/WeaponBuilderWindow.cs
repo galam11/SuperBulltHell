@@ -102,8 +102,10 @@ public class WeaponBuilderWindow : EditorWindow
             if (GUILayout.Button("Show in Project", EditorStyles.toolbarButton, GUILayout.Width(100))) EditorGUIUtility.PingObject(selected);
             if (GUILayout.Button("Duplicate", EditorStyles.toolbarButton, GUILayout.Width(70))) Duplicate();
             if (GUILayout.Button("Delete", EditorStyles.toolbarButton, GUILayout.Width(55)) &&
-                EditorUtility.DisplayDialog("Delete weapon", $"Move {selected.name} to the trash?", "Delete", "Cancel"))
+                EditorUtility.DisplayDialog("Delete weapon", $"Move {selected.name} and its pickup prefab to the trash?", "Delete", "Cancel"))
             {
+                var pickup = WeaponPickupPrefabs.Find(selected);
+                if (pickup != null) AssetDatabase.MoveAssetToTrash(AssetDatabase.GetAssetPath(pickup));
                 AssetDatabase.MoveAssetToTrash(AssetDatabase.GetAssetPath(selected));
                 selected = null;
                 Refresh();
