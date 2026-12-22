@@ -11,7 +11,8 @@ public class ObjectSpawn : MonoBehaviour
     /// <summary>Every enabled one, also those with nothing to spawn: others may want to be near them.</summary>
     public static readonly List<ObjectSpawn> All = new();
 
-    [Tooltip("What this object is, for \"only near\" rules. The same in every look (Desk, Server Room Desk). Empty = the prefab's name.")]
+    [Tooltip("What this object is, for \"only near\" rules. The same in every look (Desk, Server Room Desk). " +
+             "Objects of one kind share their groups and amounts (Tile and Tile Alt are both Tile). Empty = the prefab's name.")]
     [SerializeField] string kind = "";
     [Tooltip("Things appear inside this box around the object's center, in world units.")]
     public Vector2 area = new(0.6f, 0.6f);

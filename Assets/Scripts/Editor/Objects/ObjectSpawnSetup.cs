@@ -59,16 +59,16 @@ public static class ObjectSpawnSetup
         var box = Blocker("Cardboard Box", "cardboardBoxClosed", 0.66f, 0.62f, hitPoints: 2, shove: 0.18f, new Color(0.7f, 0.52f, 0.33f));
         var pot = Blocker("Potted Plant", "pottedPlant", 0.7f, 0.5f, hitPoints: 2, shove: 0.08f, new Color(0.35f, 0.5f, 0.3f));
 
-        AddSpawn(look.desk, new Vector2(0.6f, 0.6f),
+        AddSpawn(look, look.desk, new Vector2(0.6f, 0.6f),
             Group("On the desk", SpawnAmount.PerCopy, 1, 3, 25f,
                 (papers, 38f), (laptop, 14f), (screen, 12f), (keyboard, 10f), (books, 12f), (lamp, 7f), (plant, 7f)));
-        AddSpawn(look.tile, new Vector2(0.8f, 0.8f),
+        AddSpawn(look, look.tile, new Vector2(0.8f, 0.8f),
             Group("Litter", SpawnAmount.PerFloor, 10, 18, 180f, (papers, 75f), (books, 12f), (bin, 13f)),
             Chairs(chair, look.desk.gameObject),
             Group("Furniture", SpawnAmount.PerFloor, 2, 4, 180f, (box, 65f), (pot, 35f)));
         // The rest start empty: the option is there, nothing appears until you add something.
         foreach (var other in new Object[] { look.tileAlt, look.wall, look.glass, look.entrance, look.stairwell, look.door, look.elevator, look.window, look.vent, look.survivor })
-            AddSpawn(other, new Vector2(0.6f, 0.6f));
+            AddSpawn(look, other, new Vector2(0.6f, 0.6f));
         BloodSetup.AddTo(look, shapes, papers);
         AssetDatabase.SaveAssets();
     }
@@ -88,7 +88,7 @@ public static class ObjectSpawnSetup
         return group;
     }
 
-    static void AddSpawn(Object prefab, Vector2 area, params SpawnGroup[] groups)
+    static void AddSpawn(EnvironmentPrefabs look, Object prefab, Vector2 area, params SpawnGroup[] groups)
     {
         var root = prefab is Component part ? part.gameObject : prefab as GameObject;
         if (root == null || root.TryGetComponent<ObjectSpawn>(out _)) return;
@@ -97,7 +97,7 @@ public static class ObjectSpawnSetup
         var spawn = contents.AddComponent<ObjectSpawn>();
         spawn.area = area;
         var so = new SerializedObject(spawn);
-        so.FindProperty("kind").stringValue = root.name;
+        so.FindProperty("kind").stringValue = prefab == look.tileAlt ? look.tile.name : root.name; // both tiles are "the floor"
         so.ApplyModifiedPropertiesWithoutUndo();
         spawn.groups = new List<SpawnGroup>(groups);
         PrefabUtility.SaveAsPrefabAsset(contents, path);

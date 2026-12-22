@@ -242,8 +242,8 @@ Later (from the design doc):
 - **Deeper floors get more rooms with doors** (Gal): on top of the template's `spawnRoomsMin`, set per tower. Without more
   places to come out of, a higher budget and density cap change nothing.
 - **What appears on an object is set on that object's prefab** (Gal), tile by tile kind, never in a central list. Looks
-  inherit it through prefab variants. `Tile` and `Tile Alt` are separate prefabs: only `Tile` has content, so the
-  per-floor numbers are not doubled.
+  inherit it through prefab variants. `Tile Alt` has the kind "Tile", so
+  both tiles share the groups set on `Tile` and count together.
 - **"Only near" rule** (Gal): a spawn group can appear only next to chosen objects (`NearRule`: chairs beside desks, facing
   them). A scatter percent on the first and on the last floor, blended in between, lets things ignore the rule: tidy at the
   top, as if the horde already passed at the bottom. No desk on the floor = only scattered chairs. Objects are compared by

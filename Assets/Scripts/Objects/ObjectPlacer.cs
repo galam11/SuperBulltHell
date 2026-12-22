@@ -59,12 +59,13 @@ public class ObjectPlacer
 
     public List<ObjectPlacement> Choose(IEnumerable<ObjectSpawn> spawns)
     {
-        // Copies of one prefab share its groups. Sorted, so the same seed gives the same floor.
+        // Objects of one kind share their groups (Tile Alt holds what Tile asks for). Sorted, so the same seed gives the same floor.
         var kinds = new SortedDictionary<string, List<ObjectSpawn>>(StringComparer.Ordinal);
         foreach (var spawn in spawns)
         {
-            if (!spawn.IsUsed || IsHidden(spawn)) continue;
-            if (!kinds.TryGetValue(spawn.name, out var copies)) kinds[spawn.name] = copies = new List<ObjectSpawn>();
+            if (IsHidden(spawn)) continue;
+            string kind = ObjectSpawn.KindOf(spawn.gameObject);
+            if (!kinds.TryGetValue(kind, out var copies)) kinds[kind] = copies = new List<ObjectSpawn>();
             copies.Add(spawn);
         }
 
@@ -72,7 +73,7 @@ public class ObjectPlacer
         foreach (var copies in kinds.Values)
         {
             copies.Sort((a, b) => Order(a).CompareTo(Order(b)));
-            foreach (var group in copies[0].groups)
+            foreach (var group in GroupsOf(copies))
             {
                 if (!group.IsUsed) continue;
                 if (group.amount == SpawnAmount.PerCopy)
@@ -84,6 +85,17 @@ public class ObjectPlacer
             }
         }
         return placed;
+    }
+
+    /// <summary>The groups of every different prefab among the copies, each once.</summary>
+    static List<SpawnGroup> GroupsOf(List<ObjectSpawn> copies)
+    {
+        var byPrefab = new SortedDictionary<string, List<SpawnGroup>>(StringComparer.Ordinal);
+        foreach (var copy in copies)
+            if (copy.IsUsed) byPrefab.TryAdd(copy.name, copy.groups);
+        var groups = new List<SpawnGroup>();
+        foreach (var list in byPrefab.Values) groups.AddRange(list);
+        return groups;
     }
 
     void SpreadOverFloor(SpawnGroup group, List<ObjectSpawn> copies, List<ObjectPlacement> placed)
