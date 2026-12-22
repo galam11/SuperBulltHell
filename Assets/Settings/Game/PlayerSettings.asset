@@ -13,9 +13,5 @@ MonoBehaviour:
   m_Name: PlayerSettings
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSettings
   maxHp: 3
-  bodyRadius: 0.22
-  maxAmmo: 6
-  pierce: 3
-  shotSpeed: 22
-  shotCooldown: 0.2
-  deskDamage: 2
+  wallCollisionRadius: 0.22
+  startingWeapon: {fileID: 11400000, guid: d8f49c7c1b96449e784eec3292163b55, type: 2}

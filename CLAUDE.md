@@ -69,7 +69,7 @@ Done:
 - Obstacles: walls kill zombies, zombies pass through glass, desks get shoved/damaged and break into debris.
 - Run loop: 3 HP, death -> roof, safe floor every 5th (heals), budget grows per floor, emitters speed up
   the longer you linger, zombie speed scales with depth.
-- **Weapons are assets** (`feat/weapons`, code only so far, see Not verified): `WeaponDefinition` = 2D picture, hand and muzzle
+- **Weapons are assets** (`feat/weapons`; 6 so far in `Assets/Settings/Weapons`): `WeaponDefinition` = 2D picture, hand and muzzle
   points, ammo, single / automatic, burst, bullets per shot + spread, pierce, range, and how much each shot pushes time.
   Make them in **SuperBulltHell > Weapon Builder** (live shooting range, presets, picture from a 3D model). The last shot
   throws the weapon away; the player is unarmed until they pick one up (E). Weapons lie on floors and desks, chosen at
@@ -121,10 +121,9 @@ Done:
   kind; see `CREDITS.md` there for contents and sources. Imported without errors, **not used by any prefab yet**.
 
 Not verified yet:
-- **Weapons never ran in Unity.** All scripts compile (checked with Unity's compiler) and the trigger / burst / ammo logic
-  passed a standalone test, but the assets, prefabs and scene objects do not exist yet and the scripts have no `.meta` files.
-  To finish: open the project on `feat/weapons`, open Game.unity, run **SuperBulltHell > Set Up Weapons**, save, check the
-  pictures (Flip X / Flip Y + Make if a gun faces the wrong way), play, commit the new files with their `.meta`.
+- Weapons: swap, shot, time push, last-shot throw and picking up unarmed were checked in Play by script, not with a real mouse
+  click or the E key. Burst Rifle, SMG, Revolver and Sniper Rifle numbers are first guesses, not played. In the Weapon
+  Builder the drawing was checked; dragging the hand / muzzle points and shooting in the range by mouse were not.
 - Difficulty of the 12 newer patterns (all but the first 6): drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
 - Tower Builder painting by hand (mouse) in the window: drawing, lock, edit view, Play from here and the
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.

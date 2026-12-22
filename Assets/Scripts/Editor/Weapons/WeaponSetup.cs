@@ -41,7 +41,8 @@ public static class WeaponSetup
             if (AssetDatabase.LoadAssetAtPath<Sprite>($"{ModelPictureMaker.PictureDir}/{preset.Model}.png") == null)
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelDir}/{preset.Model}.fbx");
-                if (model != null) ModelPictureMaker.Make(model, false, false);
+                // The pack's barrels point left, weapon pictures point right.
+                if (model != null) ModelPictureMaker.Make(model, true, false);
             }
             var weapon = AssetDatabase.LoadAssetAtPath<WeaponDefinition>($"{WeaponPresets.WeaponDir}/{preset.Name}.asset");
             weapons[preset.Name] = weapon != null ? weapon : WeaponPresets.Create(preset);

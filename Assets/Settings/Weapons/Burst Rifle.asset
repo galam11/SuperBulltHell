@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 936b72026b61d4174a73ff5e6ae62a79, type: 3}
+  m_Name: Burst Rifle
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponDefinition
+  picture: {fileID: 21300000, guid: b803ef1b6ce844635a56f8997a66654c, type: 3}
+  pictureTint: {r: 1, g: 1, b: 1, a: 1}
+  length: 1.15
+  gripPoint: {x: 0.27, y: 0.58}
+  muzzlePoint: {x: 1, y: 0.79}
+  ammo: 12
+  fireMode: 0
+  shotsPerTrigger: 3
+  burstInterval: 0.07
+  cooldown: 0.4
+  bulletsPerShot: 1
+  spreadAngle: 0
+  randomAngle: 1.5
+  bulletSpeed: 26
+  bulletRange: 30
+  bulletPierce: 1
+  bulletDeskDamage: 1
+  bulletColor: {r: 1, g: 0.95, b: 0.55, a: 1}
+  bulletScale: 1
+  timePush: 0.6
+  timePushSeconds: 0.45

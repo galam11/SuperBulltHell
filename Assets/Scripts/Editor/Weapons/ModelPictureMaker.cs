@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,6 +12,16 @@ public static class ModelPictureMaker
 {
     public const string PictureDir = "Assets/Art/Weapons";
     const int PixelsLong = 256, Padding = 4, Supersample = 3;
+    const float FarPartFactor = 20f;
+
+    /// <summary>First word found in the material's name wins.</summary>
+    static readonly (string word, Color color)[] ColorsByName =
+    {
+        ("Wood", new(0.55f, 0.34f, 0.18f)), ("Dark", new(0.24f, 0.25f, 0.29f)), ("Black", new(0.2f, 0.21f, 0.24f)),
+        ("Yellow", new(0.9f, 0.7f, 0.25f)), ("Tip", new(0.8f, 0.45f, 0.25f)), ("Red", new(0.75f, 0.2f, 0.18f)),
+        ("Barrel", new(0.36f, 0.38f, 0.43f)), ("Magazine", new(0.3f, 0.31f, 0.35f)), ("Metal", new(0.58f, 0.61f, 0.67f)),
+    };
+
     static readonly Vector3 LightDirection = new Vector3(-0.35f, 0.8f, 0.6f).normalized;
 
     struct Triangle
@@ -85,6 +96,7 @@ public static class ModelPictureMaker
                     triangles.Add(new Triangle { A = points[indices[i]], B = points[indices[i + 1]], C = points[indices[i + 2]], Color = color });
             }
         }
+        RemoveFarParts(triangles);
         if (triangles.Count == 0) return triangles;
 
         var bounds = new Bounds(triangles[0].A, Vector3.zero);
@@ -109,11 +121,36 @@ public static class ModelPictureMaker
         return triangles;
     }
 
+    /// <summary>The material's color. Models without colors (white materials) get one from the material's name.</summary>
     static Color ColorOf(Material material)
     {
         if (material == null) return Color.gray;
-        if (material.HasProperty("_BaseColor")) return material.GetColor("_BaseColor");
-        return material.HasProperty("_Color") ? material.GetColor("_Color") : Color.gray;
+        var color = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor")
+            : material.HasProperty("_Color") ? material.GetColor("_Color") : Color.gray;
+        bool isWhite = color.r > 0.85f && Mathf.Approximately(color.r, color.g) && Mathf.Approximately(color.g, color.b);
+        if (!isWhite) return color;
+        foreach (var (word, named) in ColorsByName)
+            if (material.name.IndexOf(word, System.StringComparison.OrdinalIgnoreCase) >= 0) return named;
+        return new Color(0.4f, 0.42f, 0.46f);
+    }
+
+    /// <summary>
+    /// Some models keep loose parts far from the rest (the revolver's speed loader is parked under it): drop triangles
+    /// much further from the middle than most.
+    /// </summary>
+    static void RemoveFarParts(List<Triangle> triangles)
+    {
+        if (triangles.Count == 0) return;
+        static float Median(IEnumerable<float> values)
+        {
+            var sorted = new List<float>(values);
+            sorted.Sort();
+            return sorted[sorted.Count / 2];
+        }
+        Vector3 Center(Triangle t) => (t.A + t.B + t.C) / 3f;
+        var middle = new Vector3(Median(triangles.Select(t => Center(t).x)), Median(triangles.Select(t => Center(t).y)), Median(triangles.Select(t => Center(t).z)));
+        float limit = FarPartFactor * Median(triangles.Select(t => (Center(t) - middle).magnitude));
+        triangles.RemoveAll(t => (Center(t) - middle).magnitude > limit);
     }
 
     static Matrix4x4[] BoneMatrices(SkinnedMeshRenderer renderer, Mesh mesh)
