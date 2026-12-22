@@ -101,6 +101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 730172909720115842}
   - component: {fileID: 1290879786614282421}
+  - component: {fileID: 5871085405741964772}
   m_Layer: 0
   m_Name: Gun
   m_TagString: Untagged
@@ -182,6 +183,18 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &5871085405741964772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2483717026226039074}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0caae00dac4cd4bb485f71e3635a3985, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponView
 --- !u!1 &7492303650739215881
 GameObject:
   m_ObjectHideFlags: 0
@@ -200,6 +213,7 @@ GameObject:
   - component: {fileID: 6790349998553402204}
   - component: {fileID: 8811963324110349018}
   - component: {fileID: 571431979760415959}
+  - component: {fileID: 2423736891412740797}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -283,7 +297,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d37abb14b9da48ccb1b78731987cb7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHitbox
-  radius: 0.08
+  hitRadius: 0.08
   invulnerableTime: 1.5
   blinkRenderer: {fileID: 309093376416300270}
   blinkRate: 12
@@ -313,7 +327,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerGridCollider
   settings: {fileID: 11400000, guid: 1807476a9a5c8475a96e379e743bd1ed, type: 2}
-  radius: 0.22
+  wallCollisionRadius: 0.22
   iterations: 2
 --- !u!114 &2725380317857667406
 MonoBehaviour:
@@ -421,11 +435,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooter
   settings: {fileID: 11400000, guid: 1807476a9a5c8475a96e379e743bd1ed, type: 2}
+  weaponView: {fileID: 5871085405741964772}
   shotPrefab: {fileID: 4555612885624427167, guid: 3aa425303a93043db944f0998aab366a, type: 3}
-  gun: {fileID: 730172909720115842}
+  thrownPrefab: {fileID: 4682028049882884548, guid: 956a6c355e18d430a9e5b3962932a4e0, type: 3}
   reticle: {fileID: 1641681951955335829}
-  gunDistance: 0.42
+  handDistance: 0.25
   shotPulse: {fileID: 6790349998553402204}
+--- !u!114 &2423736891412740797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7492303650739215881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60f394a526944495db00556fb888ca36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponPicker
+  reach: 1.1
+  pickUpKey: 19
 --- !u!1 &8902358328423545789
 GameObject:
   m_ObjectHideFlags: 0

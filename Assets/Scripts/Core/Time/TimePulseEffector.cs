@@ -34,9 +34,17 @@ public class TimePulseEffector : TimeEffector
     {
         get
         {
-            float t = (Time.unscaledTime - startTime) / duration;
-            return t >= 0f && t < 1f ? strength * falloff.Evaluate(t) : 0f;
+            return At(Time.unscaledTime - startTime, strength, duration, falloff);
         }
+    }
+
+    public AnimationCurve Falloff => falloff;
+
+    /// <summary>Push of a pulse <paramref name="age"/> real seconds after it started (also used by the weapon preview).</summary>
+    public static float At(float age, float strength, float duration, AnimationCurve falloff)
+    {
+        float t = age / duration;
+        return t >= 0f && t < 1f ? strength * falloff.Evaluate(t) : 0f;
     }
 
     protected override float RawInfluence => Current;

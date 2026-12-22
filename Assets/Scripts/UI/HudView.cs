@@ -1,7 +1,7 @@
 using System.Text;
 using UnityEngine;
 
-/// <summary>Top bar (floor, HP, ammo, time scale, horde speed-up, best floor) and the controls hint.</summary>
+/// <summary>Top bar (floor, HP, weapon and ammo, time scale, horde speed-up, best floor) and the controls hint.</summary>
 public class HudView : MonoBehaviour
 {
     [SerializeField] RunManager run;
@@ -32,8 +32,9 @@ public class HudView : MonoBehaviour
             sb.Append('■', Mathf.Max(0, health.Hp));
             sb.Append('□', Mathf.Max(0, health.MaxHp - health.Hp));
         }
-        if (shooter != null) sb.Append($"     AMMO {shooter.Ammo}/{shooter.MaxAmmo}");
-        GUI.Label(new Rect(24, 14, 700, 40), sb.ToString(), GuiStyles.Label);
+        if (shooter != null)
+            sb.Append(shooter.Weapon != null ? $"     {shooter.Weapon.name.ToUpperInvariant()} {shooter.Ammo}/{shooter.Weapon.ammo}" : "     NO WEAPON");
+        GUI.Label(new Rect(24, 14, 1100, 40), sb.ToString(), GuiStyles.Label);
 
         sb.Clear();
         sb.Append($"TIME x{Time.timeScale:0.00}");
@@ -45,7 +46,7 @@ public class HudView : MonoBehaviour
 
         string hint = autopilot != null && autopilot.Active
             ? "AUTOPILOT (P to stop)  |  R regenerate floor  |  Tab debug view"
-            : "WASD move  |  Mouse aim  |  Click shoot  |  R regenerate floor  |  Tab debug view  |  P autopilot";
+            : "WASD move  |  Mouse aim  |  Click shoot  |  E pick up  |  R regenerate floor  |  Tab debug view  |  P autopilot  |  G next weapon";
         GUI.Label(new Rect(24, GuiStyles.ReferenceHeight - 44, 1400, 30), hint, GuiStyles.Small);
     }
 }

@@ -33,6 +33,7 @@ public static class GameSceneBuilder
         var prefabs = LoadOrCreatePrefabs(s, rebuild: false);
         var env = EnvironmentPrefabBuilder.LoadOrCreate(s.art, s.horde);
         ObjectSpawnSetup.CreateItemsAndSpawns(env, s.art);
+        WeaponSetup.AddWeaponSpawns(env);
 
         // Camera and light.
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -113,6 +114,7 @@ public static class GameSceneBuilder
         Set(hud, "autopilot", autopilot);
         Set(ui.AddComponent<BannerView>(), "run", run);
         Set(ui.AddComponent<DebugPanelView>(), "level", level);
+        WeaponSetup.ConnectScene(run, s.art);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildSettings();
@@ -167,6 +169,7 @@ public static class GameSceneBuilder
         };
 
         HordePatternBuilder.AddAllTo(set.tower);
+        WeaponSetup.CreateAssets(set.player);
 
         // Default to Unity's built-in shapes for any missing sprite.
         var art = set.art;
@@ -264,17 +267,15 @@ public static class GameSceneBuilder
         // Visuals live on children so the root keeps scale 1 (children are sized independently).
         var body = AddSprite(Child(go, "Body"), s.art.capsule, s.horde.bodySize, s.art.player, SortingOrders.Player); // same size as a zombie
         Set(hitbox, "blinkRenderer", body);
-        var gun = Child(go, "Gun");
-        AddSprite(gun, s.art.triangle, new Vector2(0.18f, 0.2f), new Color(0.9f, 0.95f, 1f), SortingOrders.Player + 1);
         var reticle = Child(go, "Reticle");
         AddSprite(reticle, s.art.circle, new Vector2(0.22f, 0.22f), new Color(1f, 1f, 1f, 0.55f), SortingOrders.Debug);
 
         var shooter = go.AddComponent<PlayerShooter>();
         Set(shooter, "settings", s.player);
         Set(shooter, "shotPrefab", shotPrefab);
-        Set(shooter, "gun", gun.transform);
         Set(shooter, "reticle", reticle.transform);
         Set(shooter, "shotPulse", shotPulse);
+        WeaponSetup.AddToPlayer(go, s.art); // held weapon, thrown weapon, picker
         return go;
     }
 

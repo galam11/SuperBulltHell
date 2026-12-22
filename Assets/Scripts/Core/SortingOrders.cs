@@ -6,6 +6,7 @@ public static class SortingOrders
     public const int Desk = 2;
     public const int Glass = 3;
     public const int LooseItem = 4;
+    public const int WeaponPickup = 4;
     public const int Zombie = 5;
     public const int Player = 6;
     public const int Shot = 6;

@@ -270,6 +270,7 @@ MonoBehaviour:
   regenerateKey: 32
   debugKey: 3
   autopilotKey: 30
+  nextWeaponKey: 21
 --- !u!4 &39791272
 Transform:
   m_ObjectHideFlags: 0
@@ -426,6 +427,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa1e512deff224d4c979a8814b670431, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+--- !u!114 &454948754 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2423736891412740797, guid: e6f6204d6cc184229aa6a71837580927, type: 3}
+  m_PrefabInstance: {fileID: 454948749}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60f394a526944495db00556fb888ca36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponPicker
 --- !u!1 &494976810
 GameObject:
   m_ObjectHideFlags: 0
@@ -986,6 +998,7 @@ Transform:
   - {fileID: 1638794085}
   - {fileID: 450836655}
   - {fileID: 11127001}
+  - {fileID: 1788185478}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1602993495
@@ -1096,6 +1109,7 @@ GameObject:
   - component: {fileID: 1759792928}
   - component: {fileID: 1759792927}
   - component: {fileID: 1759792926}
+  - component: {fileID: 1759792930}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -1163,6 +1177,66 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1759792930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1759792925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9db9c63241994f749e4eecf7776c021, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponPromptView
+  picker: {fileID: 454948754}
+  height: 0.7
+--- !u!1 &1788185477
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1788185478}
+  - component: {fileID: 1788185479}
+  m_Layer: 0
+  m_Name: Weapon Spawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1788185478
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1788185477}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1351162119}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1788185479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1788185477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1796c5a2ee14d4542b81ab2009406c3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSpawner
+  run: {fileID: 39791268}
+  pickupPrefab: {fileID: 7910798704944735777, guid: baba573d5c7c446919904adea0ac719a, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
