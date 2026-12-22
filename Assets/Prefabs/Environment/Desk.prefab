@@ -101,6 +101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7285847610473398867}
   - component: {fileID: 480655818162958109}
+  - component: {fileID: 3124841999179447311}
   m_Layer: 0
   m_Name: Desk
   m_TagString: Untagged
@@ -138,3 +139,93 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Desk
   body: {fileID: 6842666856533784922}
   size: {x: 0.9, y: 0.9}
+  ownHitPoints: 0
+  ownShove: 0
+  debrisColor: {r: 0, g: 0, b: 0, a: 0}
+--- !u!114 &3124841999179447311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8951441425901952007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed31afc7908a3435eb4acee416e74932, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
+  kind: Desk
+  area: {x: 0.6, y: 0.6}
+  groups:
+  - name: On the desk
+    place: 0
+    amount: 0
+    min: 1
+    max: 3
+    randomTurn: 25
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 7845080403239262888, guid: 25bdd9e0c6ee04d829e714ffc0f332f6, type: 3}
+      percent: 38
+    - prefab: {fileID: 1555967253622449935, guid: 4809e5dced20446dd95b49d1b5055da9, type: 3}
+      percent: 14
+    - prefab: {fileID: 8392623446091404854, guid: 1c8ff94094f3c4240a25b30c175d38ce, type: 3}
+      percent: 12
+    - prefab: {fileID: 5371487290600871335, guid: 86e34442551a6481fa4706fb830d4419, type: 3}
+      percent: 10
+    - prefab: {fileID: 2144261161922505696, guid: 6ed3ce473c1e84c6a99b8994820c59e8, type: 3}
+      percent: 12
+    - prefab: {fileID: 7307573719023858732, guid: eafffe123c0c4459480427a671b129e1, type: 3}
+      percent: 7
+    - prefab: {fileID: 2773143845243085756, guid: d5472b36839af48c8a45fbc169c117c3, type: 3}
+      percent: 7
+  - name: Chair
+    place: 1
+    amount: 0
+    min: 1
+    max: 1
+    randomTurn: 15
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 100
+    choices:
+    - prefab: {fileID: 2816598202034799085, guid: bd86fa0473e7747459421ee832fb4989, type: 3}
+      percent: 45
+  - name: Blood
+    place: 0
+    amount: 1
+    min: 0
+    max: 1
+    randomTurn: 180
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 5870119355106783080, guid: 2b1bc23645c0f47e896633e3cdb470ad, type: 3}
+      percent: 50
+  - name: Weapons
+    place: 0
+    amount: 1
+    min: 1
+    max: 2
+    randomTurn: 30
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 6119623990721364510, guid: d2e7cabefccf543b9abfb596af29c408, type: 3}
+      percent: 50
+    - prefab: {fileID: 4898374796494947966, guid: 86414b34005a144f8a23f8681a5c243a, type: 3}
+      percent: 30
+    - prefab: {fileID: 216126086006818266, guid: f2a8ec6fe374a40098fd5de2fb941376, type: 3}
+      percent: 20

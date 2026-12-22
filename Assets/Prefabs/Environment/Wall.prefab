@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1828080310083590479}
+  - component: {fileID: 6601261183621101330}
   m_Layer: 0
   m_Name: Wall
   m_TagString: Untagged
@@ -32,6 +33,39 @@ Transform:
   - {fileID: 511061480185096057}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6601261183621101330
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7733995006053812365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed31afc7908a3435eb4acee416e74932, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
+  kind: Wall
+  area: {x: 0.6, y: 0.6}
+  groups:
+  - name: Blood
+    amount: 1
+    min: 0
+    max: 4
+    randomTurn: 12
+    near:
+      objects: []
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 6359495319903708404, guid: cf07499527c734da48eb7c22ac5677eb, type: 3}
+      percent: 45
+    - prefab: {fileID: 7812221219822089188, guid: 0a543ff1611074b6b8296225b8fa340d, type: 3}
+      percent: 25
+    - prefab: {fileID: 3220270427900116826, guid: 6b345f36ce30443fd97ecd6ef6e6260d, type: 3}
+      percent: 12
 --- !u!1 &8154438561543730146
 GameObject:
   m_ObjectHideFlags: 0

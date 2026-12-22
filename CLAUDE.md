@@ -46,7 +46,7 @@ Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe flo
 
 ## Where we are (status)
 
-_Last updated: 2026-12-16 (Gal + Claude)._
+_Last updated: 2026-12-22 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
 floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -69,7 +69,12 @@ Done:
 - Obstacles: walls kill zombies, zombies pass through glass, desks get shoved/damaged and break into debris.
 - Run loop: 3 HP, death -> roof, safe floor every 5th (heals), budget grows per floor, emitters speed up
   the longer you linger, zombie speed scales with depth.
-- Shooting: mouse aim + click (gamepad right stick + trigger), 6 shots per floor, each pierces 3 zombies.
+- **Weapons are assets** (`feat/weapons`; 6 so far in `Assets/Settings/Weapons`): `WeaponDefinition` = 2D picture, hand and muzzle
+  points, ammo, single / automatic, burst, bullets per shot + spread, pierce, range, and how much each shot pushes time.
+  Make them in **SuperBulltHell > Weapon Builder** (live shooting range, presets, picture from a 3D model). The last shot
+  throws the weapon away; the player is unarmed until they pick one up (E). A weapon in the world is one more
+  item of the object spawns: a pickup prefab per weapon (`Assets/Prefabs/Weapons`). Drop the weapon asset or its prefab into a
+  group. Aim: mouse + click (gamepad right stick + trigger, west button picks up).
 - HUD, banners, debug panel; Tab debug overlay; Scene-view gizmos; edit-mode floor preview.
 - Code split into single-purpose components with settings as ScriptableObjects (see Architecture).
 - **Prefabs for everything** (`feat/env-prefabs`): tiles, walls, glass, entrance, stairwell, outside band, desks,
@@ -113,10 +118,19 @@ Done:
   (bars = density really placed, line = the most that fits, colors = sections).
 - Procedural templates now also have: safe flag, allowed patterns, door/window/
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
+- **Object spawns** (`feat/object-spawns`): every floor prefab (tile, wall, desk, door...) has an `ObjectSpawn` with groups:
+  how many (per copy or per floor) + a chance in percent per prefab. Edit it in the prefab's Inspector, drop prefabs in.
+  First content: 11 office items (`Assets/Prefabs/Objects`), blood on floor / walls / desks (`Objects/Blood`), rare.
+  Small items (`LooseItem`) fly off desks that are hit and get pushed by zombies, the player and shots; chairs, boxes and
+  big plants block like desks. New item: any prefab; add `LooseItem` (moves) or `Desk` (blocks), or neither (stays put).
+  Menu SuperBulltHell > Set Up Object Spawns creates missing items and groups.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
-  kind; see `CREDITS.md` there for contents and sources. Imported without errors, **not used by any prefab yet**.
+  kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
 Not verified yet:
+- Weapons: swap, shot, time push, last-shot throw and picking up unarmed were checked in Play by script, not with a real mouse
+  click or the E key. Burst Rifle, SMG, Revolver and Sniper Rifle numbers are first guesses, not played. In the Weapon
+  Builder the drawing was checked; the "In the world" part and dropping a weapon asset into a spawn group were not; dragging the hand / muzzle points and shooting in the range by mouse were not.
 - Difficulty of the 12 newer patterns (all but the first 6): drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
 - Tower Builder painting by hand (mouse) in the window: drawing, lock, edit view, Play from here and the
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
@@ -164,6 +178,9 @@ Agreed / likely next:
 0. **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
    checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
    knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
+   **Weaker, abstract weapons** (Gal, idea, shape not decided; ask before starting): things the player finds around the office
+   (office supplies, a printer that spits pages) as weak weapons, maybe only pushing zombies without killing them. Real guns stay
+   the rare, really strong finds. Needs: a push effect next to killing in `WeaponDefinition`, and new objects that hold them (`ObjectSpawn`).
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
    Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
@@ -197,7 +214,15 @@ Later (from the design doc):
 - **Desks**: shoved a little by each zombie hit, break after `deskHp` hits, debris is visual only.
   Glass blocks the player but not zombies. Walls block both and destroy zombies.
 - **Health**: 3 HP per run; safe floors restore HP; death restarts from the roof.
-- **Ammo**: 6 per floor, pierce 3 -- likely to change, keep it in `PlayerSettings`.
+- **Ammo belongs to the weapon** (Gal): no refill between floors; what is left goes down with you. Empty = thrown away.
+  The thrown weapon is only an effect, it hits nobody. A new run starts with `PlayerSettings.startingWeapon`.
+- **Picking up is a key press (E)** (Gal), never automatic. With a weapon in hand they swap: the old one stays in that place
+  with its ammo.
+- **A weapon is one more thing an object can spawn** (Gal), set on the object (`ObjectSpawn`, group "Weapons"), not on the weapon.
+  Now: 1-2 per floor on desks, 1 on the open floor. It rides and flies off a desk like other small items, but is heavier.
+  `ObjectPlacer` rolls groups with weapons last, so they lie where the player can get to; 3 cells or more from the entrance, the
+  stairwell and each other. Loose things need floor or a desk under them: for a door, wall or glass use Beside It.
+- **Bullets fly on real time, the cost is the time push**: strongest effector still wins, so shooting while running is free.
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
   (`Assets/Prefabs/`): swap sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.
@@ -235,6 +260,16 @@ Later (from the design doc):
   sections). Density is set per tower + per section, not per floor; a single special floor is a locked floor.
 - **Deeper floors get more rooms with doors** (Gal): on top of the template's `spawnRoomsMin`, set per tower. Without more
   places to come out of, a higher budget and density cap change nothing.
+- **What appears on an object is set on that object's prefab** (Gal), tile by tile kind, never in a central list. Looks
+  inherit it through prefab variants. `Tile Alt` has the kind "Tile", so
+  both tiles share the groups set on `Tile` and count together.
+- **"Beside it" belongs to the object** (Gal): the desk says "a chair may stand beside me", the tile does not say "near a
+  desk". A spawn group has a place: On It or Beside It (`BesideRule`: distance, facing). A scatter percent on the first and on
+  the last floor, blended in between, sends things anywhere instead: tidy at the top, as if the horde already passed at the
+  bottom. An earlier version had the rule on the tile; removed so there is one way to do it.
+- **Blocking items never stand on the safe path** (nor next to doors, zombie entrances or desks), so the path check done
+  before they are placed stays true. Small items never block anything.
+- **Blood is dark**, because bright red marks an active spawn point.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -307,7 +342,7 @@ Style:
 
 1. Open `Assets/Scenes/Game.unity` (or menu **SuperBulltHell > Open Game Scene**) and press Play.
 2. Controls: **WASD** move, **mouse** aim, **click** shoot.
-   Dev keys: **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
+   **E** pick up a weapon. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
 3. Edit-mode preview: select `Level > Floor Preview (edit mode)`; its component menu has next/previous seed
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
@@ -363,8 +398,19 @@ Style:
   `HordeEmitter` feeds it game time and spawns from the pool; the Inspector preview (`PatternPreview`) uses the same player.
   Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `PatternStepDrawer` (shows only fields the shape uses),
   `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
+- **Object spawns (`Assets/Scripts/Objects/`)**: `ObjectSpawn` (on prefabs: `SpawnGroup`s of `SpawnChance`s, `BesideRule`), `ObjectPlacer` (plain
+  C#: rolls what, where, seeded), `ObjectSpawner` (creates them a frame after `FloorStarted`; items on items up to 3 deep),
+  `LooseItem` (rides a desk, flies, slides), `LooseItemPusher` (zombies, player, `PlayerShot.Moved`), `RandomLook` (random picture /
+  size per copy). `Desk.Hit` tells riders about hits; `Desk` can have its own hit points, shove and debris color.
+  Editor (`Scripts/Editor/Objects/`): `ObjectSpawnEditor`, `SpawnChanceDrawer`, `ObjectSpawnSetup`, `BloodSetup`,
+  `ModelPictureMaker` (3D model -> sprite, side or top view).
+- **Weapons (`Assets/Scripts/Weapons/`)**: `WeaponDefinition` (data), `WeaponFirer` (plain C#: ammo, cooldown, burst; shared by the
+  game and the editor preview), `WeaponView` (draws the held weapon), `ThrownWeapon`, `WeaponPickup` (on a `LooseItem`; base prefab + a
+  variant per weapon), `WeaponPicker` (E). Placed by the object spawns.
+  `PlayerShooter` = aim + trigger for the equipped weapon. Editor (`Scripts/Editor/Weapons/`): `WeaponBuilderWindow`,
+  `WeaponDefinitionEditor`, `WeaponPreview`, `WeaponPickupPrefabs` (finds / makes the variant), `WeaponPresets`, `WeaponSetup`.
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
-- **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
+- **PlayerSpawner**: teleports the player to the entrance, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
 - **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `LockedFloor` by number), `FloorLayout` (a whole
   floor as data; `FromGenerated` bakes a pipeline result, `ToGrid` rebuilds it), `TowerPipeline.Generate`
@@ -385,7 +431,7 @@ Style:
 
 ### Folders
 `Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 only, each with its license; list new packs in `CREDITS.md`.
-`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
+`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
 

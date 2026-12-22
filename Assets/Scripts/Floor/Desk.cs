@@ -1,10 +1,12 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// A movable obstacle. Blocks the player and zombies. Each zombie (or shot) that hits it
 /// shoves it a little and damages it; at 0 HP it breaks into debris and frees its space.
-/// Lives on the desk prefab; the footprint (<see cref="size"/>) is separate from the art.
+/// Lives on the desk prefab and on every other big object that blocks the way (chair, box...);
+/// the footprint (<see cref="size"/>) is separate from the art.
 /// </summary>
 public class Desk : MonoBehaviour
 {
@@ -14,6 +16,15 @@ public class Desk : MonoBehaviour
     [SerializeField] SpriteRenderer body;
     [Tooltip("Collision footprint in world units (independent of the sprite).")]
     [SerializeField] Vector2 size = new(0.9f, 0.9f);
+    [Tooltip("Hits until it breaks. 0 = Desk Hp of the floor's template.")]
+    [SerializeField, Min(0)] int ownHitPoints;
+    [Tooltip("How far one hit moves it. 0 = Desk Shove of the floor's template.")]
+    [SerializeField, Min(0f)] float ownShove;
+    [Tooltip("Color of its debris. Transparent = the body's color.")]
+    [SerializeField] Color debrisColor = Color.clear;
+
+    /// <summary>Raised on every hit: the hit's direction, and whether it broke the desk.</summary>
+    public event Action<Vector2, bool> Hit;
 
     FloorGrid grid;
     Vector2 halfSize;
@@ -38,8 +49,8 @@ public class Desk : MonoBehaviour
         grid = floor;
         if (body != null) baseColor = body.color;
         halfSize = size * 0.5f;
-        hp = maxHp = Mathf.Max(1, hitPoints);
-        shove = shoveDistance;
+        hp = maxHp = Mathf.Max(1, ownHitPoints > 0 ? ownHitPoints : hitPoints);
+        shove = ownShove > 0f ? ownShove : shoveDistance;
     }
 
     void OnEnable() => All.Add(this);
@@ -79,7 +90,7 @@ public class Desk : MonoBehaviour
         hp -= damage;
         if (hp <= 0)
         {
-            Break();
+            Break(direction);
             return;
         }
 
@@ -91,14 +102,16 @@ public class Desk : MonoBehaviour
             if (grid == null || !grid.RectBlocked(moved))
                 transform.position += (Vector3)step;
         }
+        Hit?.Invoke(direction, false);
     }
 
-    void Break()
+    void Break(Vector2 direction)
     {
         if (broken) return;
         broken = true;
         All.Remove(this); // free the space this frame, Destroy happens at frame end
-        if (DecalLayer.Instance != null) DecalLayer.Instance.AddDebris(transform.position, baseColor);
+        if (DecalLayer.Instance != null) DecalLayer.Instance.AddDebris(transform.position, debrisColor.a > 0f ? debrisColor : baseColor);
+        Hit?.Invoke(direction, true);
         Destroy(gameObject);
     }
 }

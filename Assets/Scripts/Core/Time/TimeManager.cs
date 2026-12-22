@@ -32,6 +32,10 @@ public class TimeManager : MonoBehaviour
     /// <summary>0 = fully slowed, 1 = full speed.</summary>
     public float TimeFactor => Mathf.InverseLerp(slowTimeScale, fullTimeScale, Time.timeScale);
 
+    public float SlowTimeScale => slowTimeScale;
+    public float FullTimeScale => fullTimeScale;
+    public float BlendSpeed => blendSpeed;
+
     void Awake()
     {
         Instance = this;
@@ -71,11 +75,13 @@ public class TimeManager : MonoBehaviour
         Strongest = winner;
 
         float target = Mathf.Lerp(slowTimeScale, fullTimeScale, strongest);
-        float scale = blendSpeed > 0f
-            ? Mathf.Lerp(Time.timeScale, target, 1f - Mathf.Exp(-blendSpeed * Time.unscaledDeltaTime))
-            : target;
+        float scale = Blend(Time.timeScale, target, blendSpeed, Time.unscaledDeltaTime);
 
         Time.timeScale = Mathf.Max(0.01f, scale);
         if (scalePhysicsStep) Time.fixedDeltaTime = baseFixedDeltaTime * Time.timeScale;
     }
+
+    /// <summary>One step of the time scale following its target (also used by the weapon preview).</summary>
+    public static float Blend(float current, float target, float blendSpeed, float realSeconds) =>
+        blendSpeed > 0f ? Mathf.Lerp(current, target, 1f - Mathf.Exp(-blendSpeed * realSeconds)) : target;
 }

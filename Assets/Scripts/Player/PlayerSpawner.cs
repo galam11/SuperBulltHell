@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Puts the player at a floor's entrance: teleports without the jump counting as movement,
-/// refills ammo and frames the camera.
+/// lets them shoot again and frames the camera. The weapon and its ammo carry over from floor to floor.
 /// </summary>
 public class PlayerSpawner : MonoBehaviour
 {
@@ -20,11 +20,7 @@ public class PlayerSpawner : MonoBehaviour
         player.transform.position = FloorGrid.Center(grid.Entrance);
         player.enabled = true;
 
-        if (shooter != null)
-        {
-            shooter.Refill();
-            shooter.CanShoot = true;
-        }
+        if (shooter != null) shooter.CanShoot = true;
         if (cameraRig != null) cameraRig.Frame(grid.Bounds, player.transform);
     }
 }

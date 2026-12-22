@@ -100,6 +100,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1797528556556649224}
+  - component: {fileID: 7747004991949941237}
   m_Layer: 0
   m_Name: Tile
   m_TagString: Untagged
@@ -123,3 +124,106 @@ Transform:
   - {fileID: 2482469388678787524}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7747004991949941237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6805321626772727141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed31afc7908a3435eb4acee416e74932, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectSpawn
+  kind: Tile
+  area: {x: 0.8, y: 0.8}
+  groups:
+  - name: Litter
+    place: 0
+    amount: 1
+    min: 10
+    max: 18
+    randomTurn: 180
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 7845080403239262888, guid: 25bdd9e0c6ee04d829e714ffc0f332f6, type: 3}
+      percent: 75
+    - prefab: {fileID: 2144261161922505696, guid: 6ed3ce473c1e84c6a99b8994820c59e8, type: 3}
+      percent: 12
+    - prefab: {fileID: 5619876717329563887, guid: 4be8452fd4e634388a7911c573a12465, type: 3}
+      percent: 13
+  - name: Furniture
+    place: 0
+    amount: 1
+    min: 2
+    max: 4
+    randomTurn: 180
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 2465103899419783539, guid: 698489ac3e60344b689dee6f69317646, type: 3}
+      percent: 65
+    - prefab: {fileID: 4126796057575669295, guid: c0cb9eebe1cea424db8c3067ad918b93, type: 3}
+      percent: 35
+  - name: Blood
+    place: 0
+    amount: 1
+    min: 1
+    max: 4
+    randomTurn: 180
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 6019091228941200403, guid: 137fb3d444c6046a0b541b14e417ba93, type: 3}
+      percent: 27
+    - prefab: {fileID: 258363338888216736, guid: 9b3af0ae264cc4f05ad9db4e53caa680, type: 3}
+      percent: 27
+    - prefab: {fileID: 5870119355106783080, guid: 2b1bc23645c0f47e896633e3cdb470ad, type: 3}
+      percent: 26
+    - prefab: {fileID: 3249644704714368770, guid: c8764e108829f4d6cb45456d69402079, type: 3}
+      percent: 11
+    - prefab: {fileID: 5949897783607714654, guid: 1d0bcfefeb68d44b3ab1cdd0e50728ed, type: 3}
+      percent: 9
+  - name: Stained papers
+    place: 0
+    amount: 1
+    min: 0
+    max: 2
+    randomTurn: 180
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 8489756503875979251, guid: 823f62484d7ae4cbab5fd5c01a2ac05c, type: 3}
+      percent: 60
+  - name: Weapons
+    place: 0
+    amount: 1
+    min: 1
+    max: 1
+    randomTurn: 180
+    beside:
+      distance: 1
+      faceIt: 1
+      scatteredFirstFloor: 0
+      scatteredLastFloor: 0
+    choices:
+    - prefab: {fileID: 2809922536286671835, guid: ba3584e80423f4cfda5e25869fdd5b18, type: 3}
+      percent: 40
+    - prefab: {fileID: 4048658778995819023, guid: da8b2ad4dced040cfa27a3522d45a9a5, type: 3}
+      percent: 40
+    - prefab: {fileID: 3373529717142323397, guid: e7b736cdb1bf34f6ba6108c538ba9e05, type: 3}
+      percent: 20
