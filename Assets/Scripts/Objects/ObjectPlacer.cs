@@ -96,7 +96,10 @@ public class ObjectPlacer
         bool blocks = prefab.TryGetComponent<Desk>(out _);
         if (blocks && !BlockerFits(cell)) return false;
 
-        float radius = prefab.TryGetComponent<LooseItem>(out var loose) ? loose.Radius : DefaultItemRadius;
+        bool isLoose = prefab.TryGetComponent<LooseItem>(out var loose);
+        // Loose things lie on open floor or on a desk, not inside a wall or glass (glass has a tile under it).
+        if (isLoose && grid.Get(cell) != CellType.Floor) return false;
+        float radius = isLoose ? loose.Radius : DefaultItemRadius;
         if (!usedSpots.TryGetValue(on, out var used)) usedSpots[on] = used = new List<(Vector2, float)>();
         for (int i = 0; i < SpotTries; i++)
         {
