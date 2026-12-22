@@ -46,7 +46,7 @@ Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe flo
 
 ## Where we are (status)
 
-_Last updated: 2026-12-16 (Gal + Claude)._
+_Last updated: 2026-12-22 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
 floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -113,8 +113,14 @@ Done:
   (bars = density really placed, line = the most that fits, colors = sections).
 - Procedural templates now also have: safe flag, allowed patterns, door/window/
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
+- **Object spawns** (`feat/object-spawns`): every floor prefab (tile, wall, desk, door...) has an `ObjectSpawn` with groups:
+  how many (per copy or per floor) + a chance in percent per prefab. Edit it in the prefab's Inspector, drop prefabs in.
+  First content: 11 office items (`Assets/Prefabs/Objects`), blood on floor / walls / desks (`Objects/Blood`), rare.
+  Small items (`LooseItem`) fly off desks that are hit and get pushed by zombies, the player and shots; chairs, boxes and
+  big plants block like desks. New item: any prefab; add `LooseItem` (moves) or `Desk` (blocks), or neither (stays put).
+  Menu SuperBulltHell > Set Up Object Spawns creates missing items and groups.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
-  kind; see `CREDITS.md` there for contents and sources. Imported without errors, **not used by any prefab yet**.
+  kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
 Not verified yet:
 - Difficulty of the 12 newer patterns (all but the first 6): drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
@@ -235,6 +241,15 @@ Later (from the design doc):
   sections). Density is set per tower + per section, not per floor; a single special floor is a locked floor.
 - **Deeper floors get more rooms with doors** (Gal): on top of the template's `spawnRoomsMin`, set per tower. Without more
   places to come out of, a higher budget and density cap change nothing.
+- **What appears on an object is set on that object's prefab** (Gal), tile by tile kind, never in a central list. Looks
+  inherit it through prefab variants. `Tile` and `Tile Alt` are separate prefabs: only `Tile` has content, so the
+  per-floor numbers are not doubled.
+- **Blocking items never stand on the safe path** (nor next to doors, zombie entrances or desks), so the path check done
+  before they are placed stays true. Small items never block anything.
+- **Blood is dark**, because bright red marks an active spawn point.
+- **Next: weapons become one more thing an `ObjectSpawn` can hold** (Gal). `feat/weapons` has its own `WeaponSpawn` /
+  `WeaponPlacer` / `WeaponSpawner`; replace them with this system when the branches meet (a weapon pickup prefab per weapon,
+  which must be reachable). `ModelPictureMaker` exists on both branches: keep the one in `Editor/Objects`.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
 - **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
   locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
@@ -363,6 +378,12 @@ Style:
   `HordeEmitter` feeds it game time and spawns from the pool; the Inspector preview (`PatternPreview`) uses the same player.
   Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `PatternStepDrawer` (shows only fields the shape uses),
   `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
+- **Object spawns (`Assets/Scripts/Objects/`)**: `ObjectSpawn` (on prefabs: `SpawnGroup`s of `SpawnChance`s), `ObjectPlacer` (plain
+  C#: rolls what, where, seeded), `ObjectSpawner` (creates them a frame after `FloorStarted`; items on items up to 3 deep),
+  `LooseItem` (rides a desk, flies, slides), `LooseItemPusher` (zombies, player, `PlayerShot.Moved`), `RandomLook` (random picture /
+  size per copy). `Desk.Hit` tells riders about hits; `Desk` can have its own hit points, shove and debris color.
+  Editor (`Scripts/Editor/Objects/`): `ObjectSpawnEditor`, `SpawnChanceDrawer`, `ObjectSpawnSetup`, `BloodSetup`,
+  `ModelPictureMaker` (3D model -> sprite, side or top view).
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, refills ammo, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
@@ -385,7 +406,7 @@ Style:
 
 ### Folders
 `Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 only, each with its license; list new packs in `CREDITS.md`.
-`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
+`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
 
