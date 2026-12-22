@@ -30,6 +30,7 @@ public class RunManager : MonoBehaviour
     public GeneratedFloor Current => level != null ? level.Current : null;
     public bool IsPlaying => state == State.Playing;
     public RunSettings Settings => settings;
+    public PlayerShooter Shooter => shooter;
 
     /// <summary>A floor is ready and play begins on it.</summary>
     public event Action<GeneratedFloor, FloorStartReason> FloorStarted;
@@ -71,6 +72,7 @@ public class RunManager : MonoBehaviour
         runSeed = UnityEngine.Random.Range(1, int.MaxValue);
         regenerations = 0;
         health.Restore();
+        if (shooter != null) shooter.EquipStartingWeapon();
         EnterFloor(FloorStartReason.RunStart);
     }
 
