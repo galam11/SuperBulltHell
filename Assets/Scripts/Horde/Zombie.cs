@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,6 +13,9 @@ public class Zombie : MonoBehaviour
 {
     /// <summary>Every active zombie. Order changes when zombies die (swap-remove).</summary>
     public static readonly List<Zombie> All = new();
+
+    /// <summary>A zombie was killed by the player or an item (not by a wall or a desk).</summary>
+    public static event Action<Zombie> Killed;
 
     public Bullet Body { get; private set; }
     public float Radius => Body.HitRadius;
@@ -35,8 +39,8 @@ public class Zombie : MonoBehaviour
         entered = false;
         if (sprite != null)
         {
-            float v = Random.Range(0.82f, 1.08f);
-            sprite.color = new Color(baseColor.r * v, baseColor.g * Random.Range(0.9f, 1.05f), baseColor.b * v, baseColor.a);
+            float v = UnityEngine.Random.Range(0.82f, 1.08f);
+            sprite.color = new Color(baseColor.r * v, baseColor.g * UnityEngine.Random.Range(0.9f, 1.05f), baseColor.b * v, baseColor.a);
         }
     }
 
@@ -89,10 +93,26 @@ public class Zombie : MonoBehaviour
         }
     }
 
+    /// <summary>Turn around and walk away from a point. Zombies still coming in through a wall are not affected.</summary>
+    public void PushFrom(Vector2 center, float speed)
+    {
+        if (!entered || Body.IsEntering) return;
+        Vector2 away = (Vector2)transform.position - center;
+        if (away.sqrMagnitude < 1e-6f) away = -Body.Velocity;
+        Body.Velocity = away.normalized * Mathf.Max(speed, Body.Velocity.magnitude);
+        Body.AngularVelocity = 0f;
+        Body.Acceleration = 0f;
+    }
+
     /// <summary>Killed by the player: leave a splat and despawn.</summary>
     public void Kill()
     {
         if (DecalLayer.Instance != null) DecalLayer.Instance.AddSplat(transform.position);
         Body.Despawn();
+        Killed?.Invoke(this);
     }
+
+    // Reset statics when domain reload is disabled (Enter Play Mode options).
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => Killed = null;
 }

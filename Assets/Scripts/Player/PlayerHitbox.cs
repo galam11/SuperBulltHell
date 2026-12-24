@@ -1,32 +1,31 @@
 using System;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>
 /// The player's tiny bullet-hell hitbox. Bullets test against it with <see cref="Overlaps"/>.
+/// Its size and the safe time after a hit come from <see cref="PlayerStats"/>.
 /// After a hit the player is invulnerable for a short real-time window and blinks.
 /// </summary>
+[RequireComponent(typeof(PlayerStats))]
 public class PlayerHitbox : MonoBehaviour
 {
     public static PlayerHitbox Instance { get; private set; }
 
-    [Tooltip("Hitbox hitRadius in world units (keep it much smaller than the sprite).")]
-    [FormerlySerializedAs("radius")]
-    [SerializeField, Min(0f)] float hitRadius = 0.08f;
-    [Tooltip("Real-time seconds of invulnerability after a hit.")]
-    [SerializeField, Min(0f)] float invulnerableTime = 1.5f;
     [Tooltip("Sprite to blink while invulnerable. Defaults to the one on this object.")]
     [SerializeField] SpriteRenderer blinkRenderer;
     [SerializeField, Min(1f)] float blinkRate = 12f;
 
     public int HitCount { get; private set; }
     public bool IsInvulnerable => Time.unscaledTime < invulnerableUntil;
-    public float Radius => hitRadius;
+    public float Radius => Stats.Get(PlayerStat.HitboxRadius);
 
     /// <summary>Raised on every hit that lands. Argument is total hit count.</summary>
     public event Action<int> Hit;
 
+    PlayerStats stats;
     float invulnerableUntil;
+
+    PlayerStats Stats => stats != null ? stats : stats = GetComponent<PlayerStats>();
 
     void Awake()
     {
@@ -44,7 +43,7 @@ public class PlayerHitbox : MonoBehaviour
     /// <summary>True if a circle at <paramref name="point"/> touches the hitbox.</summary>
     public bool Overlaps(Vector2 point, float otherRadius)
     {
-        float r = hitRadius + otherRadius;
+        float r = Radius + otherRadius;
         return ((Vector2)transform.position - point).sqrMagnitude <= r * r;
     }
 
@@ -54,7 +53,7 @@ public class PlayerHitbox : MonoBehaviour
         if (IsInvulnerable) return false;
 
         HitCount++;
-        invulnerableUntil = Time.unscaledTime + invulnerableTime;
+        invulnerableUntil = Time.unscaledTime + Stats.Get(PlayerStat.SafeSecondsAfterHit);
         Debug.Log($"Player hit ({HitCount})", this);
         Hit?.Invoke(HitCount);
         return true;
@@ -68,7 +67,8 @@ public class PlayerHitbox : MonoBehaviour
 
     void OnDrawGizmos()
     {
+        if (!Application.isPlaying) return;
         Gizmos.color = Color.magenta;
-        Gizmos.DrawWireSphere(transform.position, hitRadius);
+        Gizmos.DrawWireSphere(transform.position, Radius);
     }
 }

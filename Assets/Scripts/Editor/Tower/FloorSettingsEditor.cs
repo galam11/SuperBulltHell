@@ -33,17 +33,16 @@ public class FloorSettingsEditor : Editor
         foreach (var pattern in settings.allowedPatterns)
             if (pattern != null && !inTowers.Contains(pattern))
                 EditorGUILayout.HelpBox($"'{pattern.name}' is not in any tower's pattern list: random floors never pick it, " +
-                                        "but you can give it to a spawn on a locked floor.", MessageType.Info);
+                                        "but you can give it to a spawn on a hand-made special floor.", MessageType.Info);
     }
 
     /// <summary>Spawns come only from room stamps: warn when none of this template's stamps has one.</summary>
     static void DrawSpawnWarning(FloorSettings settings)
     {
-        if (settings.safeFloor) return;
         if (settings.roomStamps != null)
             foreach (var choice in settings.roomStamps)
                 if (choice != null && choice.IsUsable && choice.stamp.HasSpawns) return;
         EditorGUILayout.HelpBox("No room here has a spawn (door, elevator, window or vent), so floors from this " +
-                                "template have no zombies.", MessageType.Warning);
+                                "template have no zombies. Fine for a special floor without them.", MessageType.Warning);
     }
 }

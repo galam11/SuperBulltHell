@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a13183eff3d448d187211142b8b959e, type: 3}
+  m_Name: Shockwave
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  picture: {fileID: 21300000, guid: 3171aec1a925046e49cb0be3f58e77c3, type: 3}
+  pictureTint: {r: 1, g: 1, b: 1, a: 1}
+  size: 0.5
+  story: They feel it too.
+  use: 0
+  effects: []
+  rules:
+  - when: 2
+    everyNth: 1
+    conditions: []
+    effects:
+    - rid: 1353610419229687905
+    lasts:
+      lifetime: 2
+      seconds: 5
+      until: 1
+    maxStacks: 1
+    cooldown: 0
+    timesPerFloor: 0
+  lasts:
+    lifetime: 0
+    seconds: 5
+    until: 1
+  maxCopies: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 1353610419229687905
+      type: {class: ZombiesAroundEffect, ns: , asm: Assembly-CSharp}
+      data:
+        kill: 0
+        radius: 6
+        pushSpeed: 7

@@ -1,0 +1,1 @@
+Drop floor pictures (sprites, one per cell) here: each gets a button in the Texture brush of the Special Floors window.

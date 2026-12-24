@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f10a0f6176ea4b4081a7432c2138775, type: 3}
+  m_Name: Kitchen
+  m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
+  anchor: 1
+  canMirror: 1
+  canRotate: 1
+  editorColor: {r: 1, g: 0.4392157, b: 0.4392157, a: 1}
+  shape:
+    width: 9
+    height: 4
+    zoneCount: 3
+    clearColumns: 4
+    cells: 000000000000000000000000000000000000000000000000000000000000000000000000
+    desks: []
+    furniture:
+    - prefab: {fileID: 7256099540474160782, guid: bc5b6b2994c4e45618b584037d8dfc06, type: 3}
+      cell: {x: 0, y: 0}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 8309920502745436254, guid: 55b2118aca2c04c659cc1ecd6fb0d459, type: 3}
+      cell: {x: 1, y: 0}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 25165929430325149, guid: d34f0dfdf750d40a89b53ec23750af77, type: 3}
+      cell: {x: 2, y: 0}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 8309920502745436254, guid: 55b2118aca2c04c659cc1ecd6fb0d459, type: 3}
+      cell: {x: 6, y: 0}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 2143803818031715724, guid: 9f24bf8234e5c4255bf2f15da5945a3a, type: 3}
+      cell: {x: 7, y: 0}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 2716448607506830045, guid: f71531ebe8ed1490885a5cd46f439a9a, type: 3}
+      cell: {x: 0, y: 3}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 1010849538464273052, guid: 3e0e192944ca84a45877fa4cb0f82f02, type: 3}
+      cell: {x: 1, y: 3}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 2716448607506830045, guid: f71531ebe8ed1490885a5cd46f439a9a, type: 3}
+      cell: {x: 2, y: 3}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 2716448607506830045, guid: f71531ebe8ed1490885a5cd46f439a9a, type: 3}
+      cell: {x: 6, y: 3}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 1010849538464273052, guid: 3e0e192944ca84a45877fa4cb0f82f02, type: 3}
+      cell: {x: 7, y: 3}
+      quarterTurns: 0
+      mirrored: 0
+    - prefab: {fileID: 2716448607506830045, guid: f71531ebe8ed1490885a5cd46f439a9a, type: 3}
+      cell: {x: 8, y: 3}
+      quarterTurns: 0
+      mirrored: 0
+    entrance: {x: -1, y: -1}
+    exit: {x: -1, y: -1}
+    spawns: []
+    rooms: []
+  wallSpawns:
+  - kind: 0
+    cell: {x: 4, y: 0}
+    width: 1
+    side: 1
+    hordePattern: {fileID: 0}
+    oldPatternName: 
+    partnerIndex: -1
+    startDelay: -1

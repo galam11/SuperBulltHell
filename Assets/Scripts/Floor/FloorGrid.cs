@@ -95,10 +95,21 @@ public class FloorGrid
 
     public readonly List<SpawnPoint> SpawnPoints = new();
     public readonly List<Zone> Zones = new();
-    /// <summary>Cells where desks start. Used by the path validator; live desks can move afterwards.</summary>
+    /// <summary>
+    /// Cells where movable objects start: desks, and every cell under a piece of <see cref="Furniture"/>.
+    /// Used by the path validator; live desks can move afterwards.
+    /// </summary>
     public readonly List<Vector2Int> DeskCells = new();
+    /// <summary>Cells where nothing random may be put, because something special stands there.</summary>
+    public readonly List<Vector2Int> KeepClear = new();
+    /// <summary>Cells closed by things placed by hand (<see cref="FloorObjects"/>). They stand there only once the floor starts.</summary>
+    public readonly List<Vector2Int> ObjectCells = new();
+    /// <summary>Pieces of furniture (any size). Add with <see cref="AddFurniture"/>.</summary>
+    public readonly List<PlacedFurniture> Furniture = new();
     /// <summary>Room stamps placed on this floor (for editor labels; the cells are already written).</summary>
     public readonly List<PlacedRoom> Rooms = new();
+    /// <summary>What each cell's floor looks like, null = like the rest. Empty when no cell differs.</summary>
+    FloorSurface[] surfaces;
     public Vector2Int Entrance;
     public Vector2Int Exit;
 
@@ -107,6 +118,32 @@ public class FloorGrid
         Width = width;
         Height = height;
         cells = new CellType[width * height];
+    }
+
+    /// <summary>Add a piece and block the cells under it (a flat piece blocks nothing).</summary>
+    public void AddFurniture(PlacedFurniture piece)
+    {
+        if (piece.prefab == null) return;
+        Furniture.Add(piece);
+        if (piece.IsFlat) return;
+        foreach (var cell in piece.Rect.allPositionsWithin) DeskCells.Add(cell);
+    }
+
+    /// <summary>Is this desk cell part of a piece of furniture, not a plain desk?</summary>
+    public bool IsFurniture(Vector2Int cell)
+    {
+        foreach (var piece in Furniture)
+            if (piece.Covers(cell) && !piece.IsFlat) return true;
+        return false;
+    }
+
+    public FloorSurface SurfaceAt(Vector2Int cell) => surfaces != null && InGrid(cell.x, cell.y) ? surfaces[cell.y * Width + cell.x] : null;
+
+    public void SetSurface(Vector2Int cell, FloorSurface surface)
+    {
+        if (!InGrid(cell.x, cell.y)) return;
+        surfaces ??= new FloorSurface[Width * Height];
+        surfaces[cell.y * Width + cell.x] = surface;
     }
 
     public Rect Bounds => new(0f, 0f, Width, Height);

@@ -47,9 +47,9 @@ Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe flo
 
 ## Where we are (status)
 
-_Last updated: 2026-12-22 (Gal + Claude)._
+_Last updated: 2026-12-24 (Gal + Claude)._
 
-Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
+Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, hand-made special
 floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
 
 Done:
@@ -91,10 +91,10 @@ Done:
 - **Cleanup**: removed the first prototype (SampleScene, `BulletEmitter`, `EnemySpawner`, `Prefabs/Enemies`,
   `Prefabs/Bullet.prefab`) and the unused URP scene template. Every remaining script and asset is in use.
 - **Tower Builder** (`feat/tower-builder`): menu **SuperBulltHell > Tower Builder**. Structure side panel (toggle in the toolbar) = sections
-  (template `FloorSettings` + any floor count); floor list + selected floor = every floor, Random (preview + seed) or Locked
-  (baked, then edited in a grid: cells, desks, in/out, spawns + pattern/partner/delay per spawn), regenerate,
-  unlock, copy/paste, Play from here. Last floor -> ESCAPED -> new run. `Assets/Settings/Game/Tower.asset`
-  (Offices x5, ServerRoom x5, no locked floors; no safe floor right now) is wired into Game.unity.
+  (template `FloorSettings` + any floor count); floor list + selected floor: "This floor is" = Random or any special floor of the project,
+  a preview, Play from here. **Nothing is painted here**; "Make special floor from this" keeps the random floor you see as a new special
+  floor and opens it in the Special Floors window, where all painting is. Last floor -> ESCAPED -> new run. `Assets/Settings/Game/Tower.asset`
+  (Offices, Cafeteria, Gym, ServerRoom, Parking Garage, 5 floors each = 25; no special floors picked yet) is wired into Game.unity.
 - **Room stamps** (`feat/room-stamps`): floors are built **only** from hand-painted pieces; the random
   interior walls / glass / desk clusters are gone (Gal: "only what I create"). `RoomStamp` asset = cells, desks,
   vents, size, anchor (Anywhere / AgainstWall), mirror, rotate (`canRotate`: Anywhere stamps may turn
@@ -107,7 +107,7 @@ Done:
   floors have zombies. The random wall/side/zone spawns and their template fields are gone. Empty list = an
   open floor with no zombies (warnings in the template Inspector and the Tower Builder).
   Every room shows as a colored box with its name in the Tower Builder and the Scene-view gizmos.
-  **Room brush** (locked floors): pick a stamp + flips + rotation (R turns 90 degrees) in the side panel, click to place; the side panel lists
+  **Room brush** (Special Floors window): pick a stamp + flips + rotation (R turns 90 degrees), click to place; under the map is a list of
   the floor's rooms with Remove. Examples: `Assets/Settings/Rooms/Offices` (spawn rooms: Elevator Lobby, Office Door,
   Window Bay), `Rooms/Server Room` (Freight Elevator, Service Door), used by `OfficeFloorSettings`,
   `ServerRoomFloorSettings` (Server Room look) and the tower's `FloorSettings` (4-9 spawns per floor over 100 seeds).
@@ -117,7 +117,7 @@ Done:
   density / budget for its floors (`extraDensity`, `extraBudget`). Edit in the Tower Builder side panel ("Structure" and
   "Difficulty & patterns" tabs) or in the tower Inspector; both show the **Density per floor** graph
   (bars = density really placed, line = the most that fits, colors = sections).
-- Procedural templates now also have: safe flag, allowed patterns, door/window/
+- Procedural templates now also have: allowed patterns, door/window/
   elevator weights, budget multiplier/bonus, side-wall spawn chance.
 - **Object spawns** (`feat/object-spawns`): every floor prefab (tile, wall, desk, door...) has an `ObjectSpawn` with groups:
   how many (per copy or per floor) + a chance in percent per prefab. Edit it in the prefab's Inspector, drop prefabs in.
@@ -125,15 +125,54 @@ Done:
   Small items (`LooseItem`) fly off desks that are hit and get pushed by zombies, the player and shots; chairs, boxes and
   big plants block like desks. New item: any prefab; add `LooseItem` (moves) or `Desk` (blocks), or neither (stays put).
   Menu SuperBulltHell > Set Up Object Spawns creates missing items and groups.
+- **Items are assets** (`feat/items`): `ItemDefinition` in `Assets/Settings/Items` = picture, one line of story, how
+  it is used (at once / from the pocket with **Q**), a list of effects to mix (Stat, Heal, Armor) and how long it lasts (run / floor / seconds,
+  max copies). Make them in **SuperBulltHell > Item Builder**, then drop the item into a group of an object's `ObjectSpawn`. Taken with E like
+  weapons. **Rules** make an item react: when (12 events, or all the time) + if (conditions) + do (effects), with stacks, cooldown and a limit per floor, all
+  chosen in the Item Builder without code. Six upgrades that last the whole run are made only of these blocks: Steady Hand, Zero Pulse,
+  Adrenaline, No Looking Back, Thick Skin, Shockwave. They no longer lie on the floor: **the Safe Zone offers 3 different ones, the player takes one**
+  (`UpgradePool.asset`: which, weights, how many). The groundwork works, but **no floor of the tower is safe yet**, so upgrades can't be found in a run. First six: Serum Syringe, Stable Serum, Security Vest, First Aid Kit, Running Shoes, Coffee; about one item every nine floors (14 in 120).
+  All the player's numbers are in `PlayerSettings`.
+- **Special floors are assets** (`feat/items`): `SpecialFloor` in `Assets/Settings/Special Floors` = opening words, a template (or a floor painted by hand),
+  zombies on / off and a mix of **parts**: Heal, Survivors, Upgrades, Guide (lines of text that wait for a time or for something the player does), Place (any prefab,
+  can come back), Hold Out, Boss (HP, phases of horde patterns). A part can keep the **stairwell closed** until it is done. Make them in
+  **SuperBulltHell > Special Floors** ("Play this floor" plays it alone), then pick it for a floor in the Tower Builder: it replaces that floor, the tower keeps its length.
+  All hand painting is here too: brushes, rooms (picked from pictures), zones, pattern of each door or vent, copy / paste of a map.
+  **Texture brush**: another floor under a whole room (a click fills the stamp or the closed room) or cell by cell: tiles of any look, a picture, a color. Own pictures: drop sprites into `Assets/Art/Floor Textures`.
+  **"Place people, items and objects in the Scene"**: opens the real floor in the Scene view with a palette (people, items, weapons, furniture, objects, blood); click to place, then move / turn / scale with Unity's own tools.
+  Any prefab can be dragged in. **People** (`Npc`, 10 in `Assets/Prefabs/People`) say their lines when the player comes close; write the lines in the Inspector. Menu Set Up People creates missing ones.
+  Examples, all first drafts: Roof (first lesson), Safe Zone, Subject Zero (boss). **None is in the tower yet**; the areas Gal wanted first are ready now.
+- **Furniture of any size** (`claude/tower-areas-7b1973`): `Furniture` on a prefab = one piece of N x M cells, painted with the Furniture brush
+  (palette, R turns, Flip) in room stamps and on special floors. With a `Desk` it blocks (`fixedInPlace` = never moves or breaks);
+  without one it lies flat (lines, mats). New piece: SuperBulltHell > Furniture Maker, or right-click a model / picture > Make Furniture.
+  To change how a piece looks, replace the sprite on the `Art` child of its prefab in `Assets/Prefabs/Furniture`.
+- **Cafeteria** (floors 6-10): `CafeteriaFloorSettings`, 8 stamps in `Rooms/Cafeteria`, look `Cafeteria`. Models from KayKit Restaurant and
+  Furniture Bits. 40 seeds per floor: always a safe path and zombies. Seen in Play, not played by hand.
+- **Gym** (floors 11-15) and **Parking Garage** (21-25): `GymFloorSettings`, `ParkingGarageFloorSettings`, 10 stamps each in `Rooms/Gym` and
+  `Rooms/Parking Garage`, a look each. Cars take 2x4 cells, trucks 2x5; one Car prefab picks a random picture. Models: VNB-Leo gym set
+  (CC BY 4.0, **credit required**) and Kenney Car Kit. 30 seeds per floor over all 25 floors: always a safe path and zombies.
+  Density climbs 5, 12 (floor 5), 15 (10), 16 (15), 22 (20), 22 (25). ServerRoom has `extraBudget` -16 to keep that climb smooth.
+  Both seen in Play, not played by hand.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
+Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
+
 Not verified yet:
+- Items, special floors and the new areas together (merged 2026-12-24): 500 generated floors and one scripted walk through all 25 floors in Play, no errors.
+  Nobody played them by hand. Painting furniture on a special floor was not tried.
+- Floor editing: textures, rooms and placing in the Scene were tested with simulated clicks, Undo included, and one such floor in Play by script. Not used by hand yet; dragging a prefab from the Project window was not tried.
+- Special floors: every part and a whole tower of special and normal floors were run in Play by script, not by hand. The boss was never fought for real: its HP,
+  phases and the pistols that come back are guesses. Painting a special floor by mouse and the "Add part" menu were not clicked.
+- Rules: every condition, every effect except Create Object, and 8 of the 12 events (plus "All the time") were run in Play by script (some raised by hand), not played. How strong the upgrades are, alone and together, is a guess.
+- The choice on safe floors was run by script on a tower that existed only in memory: not with the E key and not in the real tower.
+- Items: every effect, timers, the end of a floor, a new run, picking up and swapping were checked in Play by script, not with the real Q / E keys.
+  Numbers and chances are first guesses. In the Item Builder, drawing and adding effects were checked, not clicking by hand.
 - Weapons: swap, shot, time push, last-shot throw and picking up unarmed were checked in Play by script, not with a real mouse
   click or the E key. Burst Rifle, SMG, Revolver and Sniper Rifle numbers are first guesses, not played. In the Weapon
   Builder the drawing was checked; the "In the world" part and dropping a weapon asset into a spawn group were not; dragging the hand / muzzle points and shooting in the range by mouse were not.
 - Difficulty of the 12 newer patterns (all but the first 6): drawn, simulated and run on autopilot, not played by hand. Numbers are first guesses.
-- Tower Builder painting by hand (mouse) in the window: drawing, lock, edit view, Play from here and the
+- Special Floors painting by hand (mouse): the drawing of both windows, picking a floor, its Undo, Play from here and the
   ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
 - The shot time-pulse (`TimePulseEffector`) compiles and is wired but was not play-tested with a real click.
   Test: Play, stand still, click -> HUD shows `TIME xN (Shot)` and time jumps then fades.
@@ -144,8 +183,7 @@ Not verified yet:
   stamps and hand-placed rooms were made by script: add/remove/clone round trip tested).
   All example stamps use anchor Anywhere (Gal: rooms anywhere on the floor, not only by a wall). AgainstWall
   stays available; wide AgainstWall stamps fit rarely (solid cells must avoid the space in front of wall spawns).
-- Survivor prefab on a safe floor (`SurvivorGroup`) after the prefab change: not seen in Play yet.
-  Floor, desks, debris, splats, spawn markers and the debug overlay were play-tested.
+- Floor, desks, debris, splats, spawn markers and the debug overlay were play-tested.
 
 ## Five-week plan (2026-12-16 to 2027-01-19)
 
@@ -165,7 +203,7 @@ Why this order (found by reading the code before `feat/pattern-definitions` was 
   patterns and 4-9 random spawns. **Since addressed**: the cap and the rooms with spawns now grow with depth (see Next steps 0).
 - **The knapsack picks patterns that cannot be placed**: it checks total density, but `Place` caps density per zone and
   drops what does not fit without picking a replacement. Still open.
-- **The tower has no safe floor** (Offices x5, ServerRoom x5), so 3 HP must last the whole run.
+- **The tower has no safe floor**, so 3 HP must last the whole run (25 floors now).
 
 If time runs short: cut the extra floor type, the third boss phase and story first. Keep the director fix, charts,
 safe floor, basic sound and the build. After submission: permanent meta-progression and more floor types.
@@ -176,19 +214,26 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
-0. **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
+- **Play floors 6-25 by hand.** Density is flat inside the gym (~16) and the garage (~22). The budget reaches its cap (60) around floor 19, and
+  there is no safe floor in the tower, so 3 HP must last 25 floors.
+- Add the VNB-Leo credit to the game's credits screen or the submission document (CC BY 4.0).
+0. **Early floors are too easy** (measured 2026-12-24): an autopilot that never dodges cleared floors 1-6 in both runs and died on 7. Gal agrees.
+   **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
    checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
    knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
    **Weaker, abstract weapons** (Gal, idea, shape not decided; ask before starting): things the player finds around the office
    (office supplies, a printer that spits pages) as weak weapons, maybe only pushing zombies without killing them. Real guns stay
    the rare, really strong finds. Needs: a push effect next to killing in `WeaponDefinition`, and new objects that hold them (`ObjectSpawn`).
+   **Safe zone with a choice of 1 of 3 strong upgrades** (Gal, the goal). Ready: pool, draw, laying out, taking, the Safe Zone floor. Still to do: put it in the
+   tower between the areas (Gal wanted the areas first, they are done), a real look for the place, more upgrades in the pool (6 now; 5 safe floors would use 5), balancing.
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
    Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
    between random and fully hand-made. Gal is still thinking about the shape of this; ask before starting.
    Also for Gal: a demo video and the story.
-3. Tower Builder follow-ups: resize a locked floor; preview a template from its own inspector; boss floor
-   flag/hook on a locked floor.
+   **Special floors, next** (Gal: "continue later"): the real roof (look, introduction to the world), the real boss, then all of them in the tower.
+   Ideas for parts: things that move, a boss that walks, music and camera per floor, several rooms with doors that open.
+3. Tower Builder follow-ups: resize a hand-made floor; preview a template from its own inspector.
 4. Real art: replace the placeholder shapes inside the prefabs (`Assets/Prefabs/Environment`, `SpawnPoints`,
    `Decals`) using `Assets/ThirdParty`. Its FBX models need rendering to top-down sprites first; its sprites are ready.
    Still missing: zombie voices, gunshot, music, server racks, elevator. The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
@@ -228,11 +273,14 @@ Later (from the design doc):
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
   (`Assets/Prefabs/`): swap sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.
 - **Look order for a floor**: tower section `environmentOverride` > template `environment` > the view's
-  `defaultPrefabs`, slot by slot (a look may leave slots empty). Locked floors use their section's look.
+  `defaultPrefabs`, slot by slot (a look may leave slots empty). Special floors: their own look first, then the same order, then the template of the section they are in.
   Layout rules (`FloorSettings`) and look (`EnvironmentPrefabs`) stay separate, so one template can wear many looks.
 - **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
   `AddComponent` + sprite setup). Code only `Instantiate`s prefabs and positions/scales/tints them. Empty grouping
   parents (`Layout`, `Decals`, ...) are the only code-made objects; `BulletPool` keeps a last-resort fallback.
+- **Art is found, never made by AI** (Gal): use packs already in `Assets/ThirdParty`, or free ones from itch.io, Kenney and the like, after Gal
+  approves the download. `ModelPictureMaker` may turn an existing 3D model into a top-down picture.
+- **Extra spawn rooms come after the template's own rooms**, at most `TowerRules.maxExtraSpawnRooms`, so a deep floor still looks like its area.
 - **Room stamps, not Wave Function Collapse**: WFC at cell level gives "similar-looking" noise, cannot
   promise rectangular desk blocks or a free path, and can hit contradictions. Hand-painted stamps give the
   same "pieces that fit" idea at room level with full control. A stamp reuses `FloorLayout` (its entrance,
@@ -245,8 +293,8 @@ Later (from the design doc):
 - **A pattern is one asset** (Gal): movement and director numbers sit together in `PatternDefinition`;
   a tower's `rules.patterns` is only the list of patterns in that tower, with a table that edits the assets' numbers
   (so a pattern's cost is the same in every tower).
-  Templates and locked floors point to the asset, so renaming is safe (`SpawnSpec.oldPatternName` still reads floors
-  locked by name). No `[Header]` on the numbers: it would be drawn inside the table rows.
+  Templates and hand-made floors point to the asset, so renaming is safe (`SpawnSpec.oldPatternName` still reads floors
+  saved by name). No `[Header]` on the numbers: it would be drawn inside the table rows.
 - **No code hook for special patterns**: layers + "Partner Spawn" cover Crossfire. A ring fired from a wall keeps only
   the half facing the room (Burst from a door is 4-5 zombies, was 6).
 - **Rows never appear out of the wall** (Gal): all zombies of a row leave the spawn point together, spread into a
@@ -254,16 +302,33 @@ Later (from the design doc):
   `ZombieSeparation` skips them (`Bullet.IsEntering`). A door inside a small room: the row opens further in, where
   walls and desks stop the fewest zombies.
 - **A spawn's Pattern list shows only what its floor type allows** (Gal): `FloorSettings.allowedPatterns` (empty =
-  all) limits both random floors and the list in the Tower Builder. It is a plain list you drag pattern assets into, not
-  ticks for every pattern (Gal). A pattern picked before it was disallowed keeps playing on the locked floor, with a warning.
+  all) limits both random floors and the list in Special Floors. It is a plain list you drag pattern assets into, not
+  ticks for every pattern (Gal). A pattern picked before it was disallowed keeps playing on the hand-made floor, with a warning.
 - **Difficulty and patterns belong to the tower, not to the game** (Gal): one tower can be hard from floor 1 and another
   easy. `RunSettings` keeps only what every tower shares (path validation, transition times, safe floors of a tower without
-  sections). Density is set per tower + per section, not per floor; a single special floor is a locked floor.
+  sections). Density is set per tower + per section, not per floor; a single different floor is a special floor.
 - **Deeper floors get more rooms with doors** (Gal): on top of the template's `spawnRoomsMin`, set per tower. Without more
   places to come out of, a higher budget and density cap change nothing.
 - **What appears on an object is set on that object's prefab** (Gal), tile by tile kind, never in a central list. Looks
   inherit it through prefab variants. `Tile Alt` has the kind "Tile", so
   both tiles share the groups set on `Tile` and count together.
+- **Items, not abstract power-ups** (Gal): real things found on the floor, with a reason in the story. Slowing time comes from the
+  lab's serum the cop injects, never from a magic pickup.
+- **What a bullet does belongs to the weapon** (Gal): no item gives pierce, damage or spread. Want pierce? Make a weapon that has it.
+- **Lasting or temporary is set per item**, not one rule for the game (Gal). Real seconds, so slowing time does not make an item last longer.
+- **Everything about an item is built from blocks in the Editor** (Gal: "I can really create everything"). A new idea should be a new event,
+  count, condition or effect that every item can use, never code for one item.
+- **What items cause waits for the next frame**, so items that trigger each other can't loop forever inside one frame.
+- **A special floor is its own asset, mixed from parts** (Gal wants many kinds: safe zone, boss, first floor). A new kind of moment is a new `FloorPart` that every
+  floor can use, never code for one floor. "Safe floor" is no longer a flag on a template: it is a special floor without zombies and with Heal, Survivors, Upgrades.
+- **The map is data, the things on it are a prefab** (Gal asked to weigh "every floor is a scene"): the safe-path check, zombies and desks need the grid, and a scene per floor would copy
+  all managers and merge badly. So the map is painted in the Special Floors window, and what stands freely is one prefab per floor (`SpecialFloor.objects`), edited in the Scene view on top of the real floor.
+- **People are safe**: zombies ignore them and they block nothing. They speak on real time, so the player can stand still and read.
+- **The Tower Builder only chooses, Special Floors edits** (Gal): a floor is random or one of the special floors; locked floors are gone, a hand-made
+  special floor does the same and can be used on several floors and towers.
+- **Few items on the floor, strong upgrades on safe floors** (Gal): what lies around is a rare small help; what builds a run is the choice of 1 of 3.
+  Any item can be in the pool; one the player can't take again is not offered.
+- **One pocket item**, swapped like a weapon. An item that would change nothing (healing at full HP) stays on the floor.
 - **"Beside it" belongs to the object** (Gal): the desk says "a chair may stand beside me", the tile does not say "near a
   desk". A spawn group has a place: On It or Beside It (`BesideRule`: distance, facing). A scatter percent on the first and on
   the last floor, blended in between, sends things anywhere instead: tidy at the top, as if the horde already passed at the
@@ -272,10 +337,10 @@ Later (from the design doc):
   before they are placed stays true. Small items never block anything.
 - **Blood is dark**, because bright red marks an active spawn point.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
-- **Tower**: locks belong to the **floor number**, not the section (changing counts keeps locks in place;
-  locks past the end are kept and shown as "past the end"). Unlocked floors re-roll every run. A locked floor
+- **Tower**: special floors belong to the **floor number**, not the section (changing counts keeps them in place;
+  those past the end are kept and shown as "past the end"). Random floors re-roll every run. A hand-made floor
   is fixed entirely (layout + patterns, no director); a missing safe path is only a warning (boss arenas).
-  With a tower, safe floors come from `FloorSettings.safeFloor`; `RunSettings.safeFloorEvery` is only for a
+  With a tower, safe floors are special floors in it; `RunSettings.safeFloorEvery` + `safeFloor` are only for a
   tower without sections (the endless demo). The game always needs a tower: it holds the patterns.
 - **`LevelGenerator.fallbackFloorSettings` is kept** (renamed from `floorSettings`, under a "Fallback" header) as a
   safety net: a tower without sections, and sections with an empty template. With a full tower it is unused.
@@ -343,7 +408,7 @@ Style:
 
 1. Open `Assets/Scenes/Game.unity` (or menu **SuperBulltHell > Open Game Scene**) and press Play.
 2. Controls: **WASD** move, **mouse** aim, **click** shoot.
-   **E** pick up a weapon. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
+   **E** pick up a weapon or item, **Q** use the pocket item. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
 3. Edit-mode preview: select `Level > Floor Preview (edit mode)`; its component menu has next/previous seed
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
@@ -358,7 +423,8 @@ Style:
   `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`, `shooting`,
   `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
   `feat/tower-builder` (+ `feat/remove-prototype`), `feat/env-prefabs`, `feat/naming-pass`,
-  `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns` -> `main`.
+  `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns` -> `main`;
+  `feat/items` + `claude/tower-areas-7b1973`, merged into `feat/items`; then `feat/special-floor-picker`, `feat/floor-editing` -> `main` (2026-12-24).
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
@@ -392,6 +458,8 @@ Style:
   `TowerPipeline` by the section). `FloorView`, `SpawnMarkers`, `DecalLayer` read slots through
   `EnvironmentPrefabs.Pick(look, defaultPrefabs, slot)`. `EnvironmentThemeCreator` (editor) clones a set as variants.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (walls, entrance/exit, zones, spawns; `RoomPlacer` stamps the template's `RoomStamp`s) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
+- **Furniture**: `PlacedFurniture` (prefab, cell, turns, flip) on `FloorLayout.furniture` and `FloorGrid.Furniture`; blocked cells also go into
+  `DeskCells`. Editor: `FurniturePalette`, `FurniturePicture`, `FurnitureMaker` + window.
 - **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when the tower has no sections / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **Patterns (`Assets/Scripts/Horde/Patterns/`)**: `PatternDefinition` > `PatternLayer` > `PatternStep` (data),
   `PatternStage` (spawn, partner, zone, grid, tuning), `PatternPlayer` (plain C#: when and where each zombie comes out;
@@ -407,20 +475,39 @@ Style:
   `ModelPictureMaker` (3D model -> sprite, side or top view).
 - **Weapons (`Assets/Scripts/Weapons/`)**: `WeaponDefinition` (data), `WeaponFirer` (plain C#: ammo, cooldown, burst; shared by the
   game and the editor preview), `WeaponView` (draws the held weapon), `ThrownWeapon`, `WeaponPickup` (on a `LooseItem`; base prefab + a
-  variant per weapon), `WeaponPicker` (E). Placed by the object spawns.
+  variant per weapon). Placed by the object spawns.
   `PlayerShooter` = aim + trigger for the equipped weapon. Editor (`Scripts/Editor/Weapons/`): `WeaponBuilderWindow`,
   `WeaponDefinitionEditor`, `WeaponPreview`, `WeaponPickupPrefabs` (finds / makes the variant), `WeaponPresets`, `WeaponSetup`.
+- **Player numbers**: `PlayerSettings` (values without items) -> `PlayerStats` (plus active `StatEffect`s; flat first, then percents) -> read by
+  `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets `TimeManager.StillFactor / MovingFactor`. New number:
+  add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`.
+- **Items (`Assets/Scripts/Items/`)**: `ItemDefinition` (data), `ItemEffect` (base; subclass it and it appears in the "Add effect" menu;
+  stateless, renaming needs `[MovedFrom]`), `ItemRule` (when / if / do, data) played by `ItemRuleRun`, `ItemCondition` (base, same way as
+  effects), `EffectDuration`, `EffectRun` (lasting effects that end together), `ItemWords` (parts in plain words), `PlayerItems` (pocket, active items, timers; `RunManager` calls `EndFloor` / `Clear`), `ItemPickup`.
+  `Upgrades/`: `UpgradePool` (data + the draw), `UpgradeOffer` (lays the choices out when `UpgradesPart` asks, `UpgradeChoice` prefab).
+  `PlayerMonitor` (on the player) raises `PlayerEvent`s and counts `PlayerCount`s; add new ones there.
+  UI: `ItemsView`. Editor (`Scripts/Editor/Items/`): `PartListGUI` (add menu + fields for effects and conditions), `ItemBuilderWindow`, `ItemDefinitionEditor`, `ItemPresets`, `ItemSetup`.
+- **Special floors (`Assets/Scripts/SpecialFloors/`)**: `SpecialFloor` (data), `FloorPart` (base; subclass it and it appears in the "Add part" menu; no run state in it) ->
+  `FloorPartRun` (its state on the floor: `Tick`, `On(PlayerEvent)`, `IsDone`, `Goal`, `End`), `SpecialFloorRunner` (scene: plays the parts, `ExitIsOpen` read by `RunManager`,
+  `Say`), `FloorSpot` (a place on a floor of any size), `ShotTarget` (stops bullets; base of `Boss`). `TowerAsset.SpecialAt / SetSpecial` / `GeneratedFloor.Special`; `FloorGrid.KeepClear` =
+  cells where nothing random goes; `HordeManager.Play / Stop` = patterns outside the director. UI: `SpecialFloorView`. Editor (`Scripts/Editor/SpecialFloors/`):
+  `FloorObjectsStage` (opens a floor's things in Prefab Mode, draws the floor under them, never saved), `FloorObjectsOverlay` (its palette), `RoomPalette`, `SurfacePalette`, `PrefabPicture`, `PeopleSetup`,
+  `SpecialFloorsWindow`, `SpecialFloorEditor`, `FloorLayoutTools` (brushes, rooms, zones, spawn patterns around the painted grid), `SpecialFloorPresets`, `SpecialFloorSetup`.
+  `FloorObjects` (root of the things placed by hand: connects desks, loose items and people to the floor; `BlockedCells` go to `FloorGrid.ObjectCells` for the path check), `Npc` (lines).
+- **Floor drawing**: `FloorBuilder` places a floor's prefabs, for the game (`FloorView`, `SpawnMarkers`) and for the editor. `FloorSurface` = texture of some cells, stored in `FloorLayout.surfaces` + `surfaceOfCell`, read through `FloorGrid.SurfaceAt`.
+- **Pickups (`Assets/Scripts/Pickups/`)**: `Pickup` (base of `WeaponPickup`, `ItemPickup`), `PickupCollector` (E), `PickupPromptView`. Editor
+  (`Scripts/Editor/Pickups/`): `PickupPrefabs` (a prefab variant per asset), `DefinitionWindow` (base of the Weapon, Item and Special Floors windows).
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
-- **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
-- **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `LockedFloor` by number), `FloorLayout` (a whole
+- **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SpecialFloorRunner` listen.
+- **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `SpecialFloorSlot` by number), `FloorLayout` (a whole
   floor as data; `FromGenerated` bakes a pipeline result, `ToGrid` rebuilds it), `TowerPipeline.Generate`
-  (locked -> `FloorPipeline.FromLayout`; section template -> `FloorPipeline.Generate`; tower without sections -> fallback).
+  (hand-made special floor -> `FloorPipeline.FromLayout`; section template -> `FloorPipeline.Generate`; tower without sections -> fallback).
   `LevelGenerator.tower` selects it. `RunManager.Won` after the last floor; `DevStartFloor` carries the
   window's start floor into Play. `SpawnPoint.Create` derives mouth/inward from a `WallSide` (top/bottom/left/right/inside).
 - **Tower rules UI**: `TowerRulesGUI` (fields + pattern table) and `TowerDensityGraph` (generates 10 seeds per floor, a little per
   repaint) are shared by `TowerAssetEditor` and `TowerBuilderWindow`. `GeneratedFloor.Rules` carries the rules to `HordeManager`.
-- **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (Structure side panel, floor list, lock/regenerate/play),
+- **Tower editor (`Assets/Scripts/Editor/Tower/`)**: `TowerBuilderWindow` (Structure side panel, floor list, choice of special floor, play),
   `FloorLayoutPainter` (draws + paints a layout, brushes), `TowerAssetEditor` (Open button, double-click),
   `FloorSettingsEditor` (template fields + allowed patterns), `RoomStampEditor` (size + paint grid; painter `StampMode`).
   `FloorLayout.AddRoom/RemoveRoom` back the Room brush (a hand-placed AgainstWall room adds its wall
@@ -431,8 +518,8 @@ Style:
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
-`Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 only, each with its license; list new packs in `CREDITS.md`.
-`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
+`Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 (one CC BY pack: VNB-Leo), each with its license; list new packs in `CREDITS.md`.
+`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `SpecialFloors/`, `Pickups/`, `Items/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
 

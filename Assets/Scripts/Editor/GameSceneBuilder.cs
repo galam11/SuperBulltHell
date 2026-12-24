@@ -34,6 +34,8 @@ public static class GameSceneBuilder
         var env = EnvironmentPrefabBuilder.LoadOrCreate(s.art, s.horde);
         ObjectSpawnSetup.CreateItemsAndSpawns(env, s.art);
         WeaponSetup.AddWeaponSpawns(env, s.art);
+        ItemSetup.AddItemSpawns(env, s.art);
+        SpecialFloorSetup.CreateAssets(s.art, s.run);
 
         // Camera and light.
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -94,8 +96,6 @@ public static class GameSceneBuilder
         Set(run, "spawner", spawner);
         Set(run, "health", health);
         Set(run, "shooter", shooter);
-        var survivors = Child(levelGo, "Survivors").AddComponent<SurvivorGroup>();
-        Set(survivors, "run", run);
         ObjectSpawnSetup.AddToLevel(levelGo.transform, run);
         var autopilot = runGo.AddComponent<PathAutopilot>();
         Set(autopilot, "level", level);
@@ -115,6 +115,8 @@ public static class GameSceneBuilder
         Set(ui.AddComponent<BannerView>(), "run", run);
         Set(ui.AddComponent<DebugPanelView>(), "level", level);
         WeaponSetup.ConnectScene();
+        ItemSetup.ConnectScene();
+        SpecialFloorSetup.ConnectScene();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildSettings();
@@ -255,7 +257,7 @@ public static class GameSceneBuilder
         var go = new GameObject("Player");
         go.AddComponent<PlayerMovement>(); // adds Rigidbody2D
         var hitbox = go.AddComponent<PlayerHitbox>();
-        Set(go.AddComponent<PlayerHealth>(), "settings", s.player);
+        go.AddComponent<PlayerHealth>();
         Set(go.AddComponent<PlayerGridCollider>(), "settings", s.player);
 
         // Time effectors: the TimeManager runs time at the strongest of these.
@@ -276,6 +278,7 @@ public static class GameSceneBuilder
         Set(shooter, "reticle", reticle.transform);
         Set(shooter, "shotPulse", shotPulse);
         WeaponSetup.AddToPlayer(go, s.art); // held weapon, thrown weapon, picker
+        ItemSetup.AddToPlayer(go, s.player); // stats, items
         return go;
     }
 

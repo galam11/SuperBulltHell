@@ -47,8 +47,8 @@ public class ObjectSpawner : MonoBehaviour
 
     void Fill(GeneratedFloor floor)
     {
-        // A locked floor has a fixed layout, but the things lying on it still change from run to run.
-        int seed = floor.IsLocked ? Random.Range(0, int.MaxValue) : floor.Seed;
+        // A hand-made floor has a fixed layout, but the things lying on it still change from run to run.
+        int seed = floor.IsHandMade ? Random.Range(0, int.MaxValue) : floor.Seed;
         var placer = new ObjectPlacer(floor.Grid, floor.SafePath, new System.Random(seed), Depth(floor));
         var spawns = new List<ObjectSpawn>(ObjectSpawn.All);
         for (int round = 0; round < MaxStackedRounds && spawns.Count > 0; round++)

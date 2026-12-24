@@ -14,8 +14,8 @@ public struct ObjectPlacement
 
 /// <summary>
 /// Rolls the <see cref="ObjectSpawn"/>s of a floor: what appears, on which copy and where on it. Creates nothing itself.
-/// Things that block the way (prefabs with a <see cref="Desk"/>) stay off the safe path and away from zombie entrances. Weapons
-/// (<see cref="WeaponPickup"/>) lie where the player can get to, away from the entrance, the stairwell and each other.
+/// Things that block the way (prefabs with a <see cref="Desk"/>) stay off the safe path and away from zombie entrances. Weapons and items
+/// (<see cref="Pickup"/>) lie where the player can get to, away from the entrance, the stairwell and each other.
 /// </summary>
 public class ObjectPlacer
 {
@@ -25,8 +25,8 @@ public class ObjectPlacer
     const float KeepApart = 0.75f;
     const float BlockerToSpawnPoint = 2.5f;
     const int BlockerToDoors = 1;
-    const int WeaponToDoors = 3;
-    const int WeaponToWeapon = 3;
+    const int PickupToDoors = 3;
+    const int PickupToPickup = 3;
     static readonly Vector2 FloorSpotArea = new(0.7f, 0.7f);
 
     readonly FloorGrid grid;
@@ -35,7 +35,7 @@ public class ObjectPlacer
     readonly List<Vector2Int> floorCells = new();
     readonly HashSet<Vector2Int> noBlockers = new();
     readonly HashSet<Vector2Int> blockers = new();
-    readonly List<Vector2Int> weaponCells = new();
+    readonly List<Vector2Int> pickupCells = new();
     readonly HashSet<Vector2Int> covered = new();
     readonly Dictionary<Vector2Int, List<(Vector2 position, float radius)>> usedSpots = new();
 
@@ -49,6 +49,7 @@ public class ObjectPlacer
         noBlockers.UnionWith(safePath ?? PathValidator.FindSafePath(grid, null) ?? new List<Vector2Int>());
         noBlockers.UnionWith(grid.DeskCells);
         covered.UnionWith(grid.DeskCells);
+        covered.UnionWith(grid.KeepClear);
         blockers.UnionWith(grid.DeskCells);
         foreach (var point in grid.SpawnPoints)
             for (int i = 0; i < point.Width; i++)
@@ -72,9 +73,9 @@ public class ObjectPlacer
 
         var placed = new List<ObjectPlacement>();
         foreach (var copies in kinds.Values) copies.Sort((a, b) => Order(a).CompareTo(Order(b)));
-        // Weapons last: only then is it known which cells the blocking things leave open.
-        ChooseGroups(kinds.Values, g => !HasWeapon(g), placed);
-        ChooseGroups(kinds.Values, HasWeapon, placed);
+        // Pickups last: only then is it known which cells the blocking things leave open.
+        ChooseGroups(kinds.Values, g => !HasPickup(g), placed);
+        ChooseGroups(kinds.Values, HasPickup, placed);
         return placed;
     }
 
@@ -93,7 +94,7 @@ public class ObjectPlacer
             }
     }
 
-    static bool HasWeapon(SpawnGroup group) => group.choices.Exists(c => c.prefab != null && c.prefab.TryGetComponent<WeaponPickup>(out _));
+    static bool HasPickup(SpawnGroup group) => group.choices.Exists(c => c.prefab != null && c.prefab.TryGetComponent<Pickup>(out _));
 
     /// <summary>The groups of every different prefab among the copies, each once.</summary>
     static List<SpawnGroup> GroupsOf(List<ObjectSpawn> copies)
@@ -131,16 +132,16 @@ public class ObjectPlacer
     bool TryPlace(GameObject prefab, SpawnGroup group, ObjectSpawn source, List<ObjectPlacement> placed)
     {
         if (prefab == null) return false;
-        if (group.place == SpawnPlace.BesideIt) return TryPlaceBeside(prefab, group, CellOf(source), placed);
-        return !IsHidden(source) && TryPlaceAt(prefab, source.transform.position, source.area, source, Turn(group), placed);
+        if (group.place == SpawnPlace.BesideIt) return TryPlaceBeside(prefab, group, source.CellsOnFloor, placed);
+        return !IsHidden(source) && TryPlaceAt(prefab, source.transform.position, source.AreaOnFloor, source, Turn(group), placed);
     }
 
     /// <summary>Put it on a random free floor cell next to the object, or anywhere when it is scattered.</summary>
-    bool TryPlaceBeside(GameObject prefab, SpawnGroup group, Vector2Int source, List<ObjectPlacement> placed)
+    bool TryPlaceBeside(GameObject prefab, SpawnGroup group, RectInt source, List<ObjectPlacement> placed)
     {
         var rule = group.beside;
         bool scattered = rng.NextDouble() * 100.0 < rule.ScatteredPercent(depth);
-        var cells = scattered ? new List<Vector2Int>(floorCells) : floorCells.FindAll(c => c != source && Steps(c, source) <= rule.distance);
+        var cells = scattered ? new List<Vector2Int>(floorCells) : floorCells.FindAll(c => !source.Contains(c) && Steps(c, Nearest(source, c)) <= rule.distance);
         while (cells.Count > 0)
         {
             int index = rng.Next(cells.Count);
@@ -149,7 +150,7 @@ public class ObjectPlacer
             if (covered.Contains(cell)) continue;
             float angle = !rule.faceIt ? Turn(group)
                 : scattered ? Between(-180f, 180f) // thrown around
-                : Vector2.SignedAngle(Vector2.down, source - cell) + Turn(group);
+                : Vector2.SignedAngle(Vector2.down, Nearest(source, cell) - cell) + Turn(group);
             if (TryPlaceAt(prefab, FloorGrid.Center(cell), FloorSpotArea, null, angle, placed)) return true;
         }
         return false;
@@ -163,8 +164,8 @@ public class ObjectPlacer
         bool isLoose = prefab.TryGetComponent<LooseItem>(out var loose);
         // Loose things lie on open floor or on a desk, not inside a wall or glass (glass has a tile under it).
         if (isLoose && grid.Get(cell) != CellType.Floor) return false;
-        bool isWeapon = prefab.TryGetComponent<WeaponPickup>(out _);
-        if (isWeapon && !WeaponFits(cell)) return false;
+        bool isPickup = prefab.TryGetComponent<Pickup>(out _);
+        if (isPickup && !PickupFits(cell)) return false;
 
         float radius = isLoose ? loose.Radius : DefaultItemRadius;
         if (!usedSpots.TryGetValue(cell, out var used)) usedSpots[cell] = used = new List<(Vector2, float)>();
@@ -179,7 +180,7 @@ public class ObjectPlacer
                 covered.Add(cell);
                 blockers.Add(cell);
             }
-            if (isWeapon) weaponCells.Add(cell);
+            if (isPickup) pickupCells.Add(cell);
             placed.Add(new ObjectPlacement { Prefab = prefab, On = on, Position = spot, Angle = angle });
             return true;
         }
@@ -190,6 +191,10 @@ public class ObjectPlacer
 
     /// <summary>Cells to walk from one to the other: beside means sideways or up and down, not diagonal.</summary>
     static int Steps(Vector2Int a, Vector2Int b) => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+
+    /// <summary>The cell of an object closest to <paramref name="from"/>.</summary>
+    static Vector2Int Nearest(RectInt cells, Vector2Int from) =>
+        new(Mathf.Clamp(from.x, cells.xMin, cells.xMax - 1), Mathf.Clamp(from.y, cells.yMin, cells.yMax - 1));
 
     /// <summary>Floor under a desk or a vent, wall under a door: nothing placed on it could be seen.</summary>
     bool IsHidden(ObjectSpawn spawn) =>
@@ -205,11 +210,11 @@ public class ObjectPlacer
         return true;
     }
 
-    /// <summary>The player can stand on the cell or beside it (a weapon on a desk is taken from the next cell).</summary>
-    bool WeaponFits(Vector2Int cell)
+    /// <summary>The player can stand on the cell or beside it (a pickup on a desk is taken from the next cell).</summary>
+    bool PickupFits(Vector2Int cell)
     {
-        if (Distance(cell, grid.Entrance) < WeaponToDoors || Distance(cell, grid.Exit) < WeaponToDoors) return false;
-        if (weaponCells.Exists(c => Distance(c, cell) < WeaponToWeapon)) return false;
+        if (Distance(cell, grid.Entrance) < PickupToDoors || Distance(cell, grid.Exit) < PickupToDoors) return false;
+        if (pickupCells.Exists(c => Distance(c, cell) < PickupToPickup)) return false;
         var reachable = PathValidator.ReachableCells(grid, blockers);
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)

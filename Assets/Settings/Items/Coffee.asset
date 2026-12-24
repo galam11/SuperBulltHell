@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a13183eff3d448d187211142b8b959e, type: 3}
+  m_Name: Coffee
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  picture: {fileID: 21300000, guid: 6ae26bc19bbcb4b16a2216d45746a59e, type: 3}
+  pictureTint: {r: 1, g: 1, b: 1, a: 1}
+  size: 0.42
+  story: Still warm. They left in a hurry.
+  use: 0
+  effects:
+  - rid: 1353610419229687882
+  rules: []
+  lasts:
+    lifetime: 1
+    seconds: 5
+    until: 1
+  maxCopies: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 1353610419229687882
+      type: {class: StatEffect, ns: , asm: Assembly-CSharp}
+      data:
+        stat: 1
+        unit: 0
+        amount: 25
+        grows: 0
+        forEach: 1
+        atMost: 10

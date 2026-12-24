@@ -70,6 +70,8 @@ public static class PathValidator
                 blocked[y * w + x] = grid.Get(x, y) != CellType.Floor || (danger != null && danger[y * w + x]);
         foreach (var desk in grid.DeskCells)
             blocked[desk.y * w + desk.x] = true;
+        foreach (var cell in grid.ObjectCells)
+            if (grid.InGrid(cell.x, cell.y)) blocked[cell.y * w + cell.x] = true;
 
         var cameFrom = new int[w * h];
         for (int i = 0; i < cameFrom.Length; i++) cameFrom[i] = -1;

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 207e318dbb3204310bf1be6ea805e35c, type: 3}
+  m_Name: UpgradePool
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradePool
+  choices: 3
+  upgrades:
+  - item: {fileID: 11400000, guid: 434076ac2514941bbbee3c725febaa84, type: 2}
+    weight: 1
+  - item: {fileID: 11400000, guid: 44040667d3e7a4a58a3290ad2153364c, type: 2}
+    weight: 1
+  - item: {fileID: 11400000, guid: 8a40a26eb4615486eb10e2f498c0fee9, type: 2}
+    weight: 1
+  - item: {fileID: 11400000, guid: 9dc307041917848c0be32845a33856ac, type: 2}
+    weight: 1
+  - item: {fileID: 11400000, guid: 7a0327a9a9d994c80b1b924d46a9066c, type: 2}
+    weight: 1
+  - item: {fileID: 11400000, guid: 471b6c073bb1f4e23aa3c960d18d211f, type: 2}
+    weight: 1

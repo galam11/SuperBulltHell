@@ -43,6 +43,8 @@ public class WeaponFirer
         return shots;
     }
 
+    public void AddAmmo(int bullets) => Ammo = Mathf.Clamp(Ammo + bullets, 0, Weapon.ammo);
+
     /// <summary>Drop what is left of a burst (floor transitions).</summary>
     public void CancelBurst() => burstLeft = 0;
 

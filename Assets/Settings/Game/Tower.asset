@@ -19,6 +19,7 @@ MonoBehaviour:
     zoneDensityCap: 5
     zoneDensityPerFloor: 0.5
     spawnRoomsPerFloor: 1
+    maxExtraSpawnRooms: 10
     maxCopies: 3
     repeatDecay: 0.5
     interestJitter: 0.137
@@ -53,10 +54,28 @@ MonoBehaviour:
     floorCount: 5
     extraDensity: 0
     extraBudget: 0
+  - name: Cafeteria
+    template: {fileID: 11400000, guid: 21e7b7c82476b4388ad92f84280d75a3, type: 2}
+    environmentOverride: {fileID: 0}
+    floorCount: 5
+    extraDensity: 0
+    extraBudget: 0
+  - name: Gym
+    template: {fileID: 11400000, guid: 75d09a496c9d548598b527755d378b72, type: 2}
+    environmentOverride: {fileID: 0}
+    floorCount: 5
+    extraDensity: 0
+    extraBudget: 0
   - name: ServerRoom
     template: {fileID: 11400000, guid: 46d912bdb2000402b988b8fb11ebca80, type: 2}
     environmentOverride: {fileID: 11400000, guid: 75de84387471741e5998637837bffd7b, type: 2}
     floorCount: 5
     extraDensity: 0
+    extraBudget: -16
+  - name: Parking Garage
+    template: {fileID: 11400000, guid: 715289d1662b1423990427b60b06c264, type: 2}
+    environmentOverride: {fileID: 0}
+    floorCount: 5
+    extraDensity: 0
     extraBudget: 0
-  lockedFloors: []
+  specialFloors: []

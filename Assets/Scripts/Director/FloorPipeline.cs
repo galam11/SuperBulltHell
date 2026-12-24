@@ -5,8 +5,11 @@ using UnityEngine;
 public class GeneratedFloor
 {
     public int FloorNumber;
-    public bool IsSafe;
-    /// <summary>Template the floor came from (desk tuning etc.). Locked floors keep their section's template.</summary>
+    /// <summary>No horde on this floor.</summary>
+    public bool NoZombies;
+    /// <summary>What makes this floor special, or null on a normal floor.</summary>
+    public SpecialFloor Special;
+    /// <summary>Template the floor came from (desk tuning etc.). </summary>
     public FloorSettings Template;
     /// <summary>Horde rules of the tower this floor belongs to.</summary>
     public TowerRules Rules;
@@ -16,8 +19,8 @@ public class GeneratedFloor
     public string SectionName = "";
     /// <summary>Floors in the tower, 0 = endless (no tower).</summary>
     public int TowerFloorCount;
-    /// <summary>True when the floor is a fixed, hand-edited layout (no director).</summary>
-    public bool IsLocked;
+    /// <summary>True when the floor is a fixed, hand-painted layout (no director).</summary>
+    public bool IsHandMade;
     public int Seed;
     public int Attempts;
     public bool UsedEmptyLayout;
@@ -36,9 +39,9 @@ public class GeneratedFloor
 public static class FloorPipeline
 {
     public static GeneratedFloor Generate(int floor, int seed, FloorSettings template, RunSettings run,
-        TowerRules rules, TowerSection section, bool isSafe)
+        TowerRules rules, TowerSection section, bool noZombies)
     {
-        var result = new GeneratedFloor { FloorNumber = floor, IsSafe = isSafe, Seed = seed, Template = template, Rules = rules,
+        var result = new GeneratedFloor { FloorNumber = floor, NoZombies = noZombies, Seed = seed, Template = template, Rules = rules,
             Environment = template != null ? template.environment : null };
         int zoneDensityCap = rules.ZoneDensityCapFor(floor, section);
         int budget = template.AdjustBudget(rules.BudgetFor(floor, section));
@@ -51,7 +54,7 @@ public static class FloorPipeline
 
             DirectorResult picks = null;
             var active = new List<SpawnPoint>();
-            if (!result.IsSafe)
+            if (!result.NoZombies)
             {
                 picks = KnapsackDirector.Choose(grid, budget, zoneDensityCap, rules, rng, template);
                 KnapsackDirector.Place(picks, grid, zoneDensityCap, rng);
@@ -78,19 +81,20 @@ public static class FloorPipeline
 
     /// <summary>
     /// A fixed floor: the layout's own cells and spawns, and the patterns written on each spawn
-    /// (whether or not the tower lists them). No director, no retries; a missing safe path is only warned.
+    /// (whether or not the tower lists them). <paramref name="objects"/> = what was placed on it by hand. No director, no retries; a missing safe path is only warned.
     /// </summary>
     public static GeneratedFloor FromLayout(int floor, FloorLayout layout, FloorSettings template, RunSettings run,
-        TowerRules rules, TowerSection section, bool isSafe)
+        TowerRules rules, TowerSection section, bool noZombies, FloorObjects objects = null)
     {
         var grid = layout.ToGrid();
+        if (objects != null) grid.ObjectCells.AddRange(objects.BlockedCells());
         var result = new GeneratedFloor
         {
-            FloorNumber = floor, IsSafe = isSafe, Template = template, Rules = rules, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsLocked = true,
+            FloorNumber = floor, NoZombies = noZombies, Template = template, Rules = rules, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsHandMade = true,
         };
 
         var active = new List<SpawnPoint>();
-        if (!isSafe)
+        if (!noZombies)
         {
             var picks = new DirectorResult { DensityCap = grid.Zones.Count * rules.ZoneDensityCapFor(floor, section) };
             for (int i = 0; i < layout.spawns.Count; i++)

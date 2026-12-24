@@ -42,6 +42,24 @@ public class PlacedRoom
         return origin + local;
     }
 
+    /// <summary>The stamp's piece of furniture as it stands on the floor: flipped and turned with the room.</summary>
+    public PlacedFurniture ToFloor(PlacedFurniture piece)
+    {
+        var rect = piece.Rect;
+        Vector2Int a = ToFloor(rect.xMin, rect.yMin), b = ToFloor(rect.xMax - 1, rect.yMax - 1);
+        int turns = piece.quarterTurns;
+        // Flipping a turned piece = flipping it first and turning it the other way; top-bottom = left-right + half a turn.
+        if (mirrored) turns = -turns;
+        if (upsideDown) turns = 2 - turns;
+        return new PlacedFurniture
+        {
+            prefab = piece.prefab,
+            cell = Vector2Int.Min(a, b),
+            quarterTurns = (turns + quarterTurns) & 3,
+            mirrored = piece.mirrored ^ mirrored ^ upsideDown,
+        };
+    }
+
     /// <summary>
     /// Where one of the stamp's wall spawns lands: first wall cell and which wall. False if the stamp has no
     /// wall spawns in use or this copy does not touch the top/bottom outer wall of a floor <paramref name="floorHeight"/> tall.

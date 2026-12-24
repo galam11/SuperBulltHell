@@ -20,6 +20,8 @@ public class RunManager : MonoBehaviour
     [SerializeField] PlayerSpawner spawner;
     [SerializeField] PlayerHealth health;
     [SerializeField] PlayerShooter shooter;
+    [SerializeField] PlayerItems items;
+    [SerializeField] SpecialFloorRunner specialFloors;
     [Tooltip("Distance from the stairwell center that counts as reaching it.")]
     [SerializeField, Min(0.05f)] float exitRadius = 0.45f;
 
@@ -70,7 +72,8 @@ public class RunManager : MonoBehaviour
         BestFloor = Mathf.Max(BestFloor, FloorNumber);
         runSeed = UnityEngine.Random.Range(1, int.MaxValue);
         regenerations = 0;
-        health.Restore();
+        if (items != null) items.Clear();
+        health.ResetForRun();
         if (shooter != null) shooter.EquipStartingWeapon();
         EnterFloor(FloorStartReason.RunStart);
     }
@@ -89,7 +92,6 @@ public class RunManager : MonoBehaviour
         var floor = level.Generate(FloorNumber, seed);
         horde.Spawn(floor);
         spawner.Spawn(floor.Grid);
-        if (floor.IsSafe) health.Restore(); // survivors resupply you
 
         health.Invincible = false;
         state = State.Playing;
@@ -103,6 +105,7 @@ public class RunManager : MonoBehaviour
             if (Time.unscaledTime < stateUntil) return;
             if (state == State.Descending)
             {
+                if (items != null) items.EndFloor();
                 FloorNumber++;
                 BestFloor = Mathf.Max(BestFloor, FloorNumber);
                 EnterFloor(FloorStartReason.Descend);
@@ -115,7 +118,7 @@ public class RunManager : MonoBehaviour
         }
 
         var grid = level.Current?.Grid;
-        if (grid == null) return;
+        if (grid == null || specialFloors != null && !specialFloors.ExitIsOpen) return;
         Vector2 exit = FloorGrid.Center(grid.Exit);
         if (((Vector2)spawner.Player.transform.position - exit).sqrMagnitude < exitRadius * exitRadius)
         {

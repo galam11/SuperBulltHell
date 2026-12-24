@@ -21,7 +21,7 @@ public class TowerAssetEditor : Editor
     {
         var tower = (TowerAsset)target;
         EditorGUILayout.LabelField($"{tower.sections.Count} sections, {tower.TotalFloors} floors, " +
-                                   $"{tower.lockedFloors.Count} locked", EditorStyles.boldLabel);
+                                   $"{tower.specialFloors.Count} special", EditorStyles.boldLabel);
         if (GUILayout.Button("Open Tower Builder", GUILayout.Height(28))) TowerBuilderWindow.Open(tower);
         EditorGUILayout.Space(6);
         EditorGUILayout.LabelField(TowerBuilderWindow.GraphTitle, EditorStyles.boldLabel);

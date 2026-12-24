@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b0d2e01fc86447af831d7ad4af9346b, type: 3}
+  m_Name: Roof
+  m_EditorClassIdentifier: Assembly-CSharp::SpecialFloor
+  title: ROOF
+  openingLine: The helicopter leaves. The only way is down.
+  titleSeconds: 2.4
+  template: {fileID: 11400000, guid: a94526217c582449887dd01543066eb7, type: 2}
+  environment: {fileID: 0}
+  handMade: 0
+  layout:
+    width: 0
+    height: 0
+    zoneCount: 3
+    clearColumns: 4
+    cells: 
+    desks: []
+    entrance: {x: 0, y: 0}
+    exit: {x: 0, y: 0}
+    spawns: []
+    rooms: []
+  zombies: 0
+  hordeSpeedsUp: 1
+  parts:
+  - rid: 1353610419229687906
+  references:
+    version: 2
+    RefIds:
+    - rid: 1353610419229687906
+      type: {class: GuidePart, ns: , asm: Assembly-CSharp}
+      data:
+        steps:
+        - text: Move with WASD.
+          ends: 1
+          seconds: 4
+          until: 10
+        - text: Now stand still, and the world almost stops with you.
+          ends: 1
+          seconds: 4
+          until: 11
+        - text: Aim with the mouse and click to shoot. Every shot pushes time forward.
+          ends: 1
+          seconds: 4
+          until: 6
+        - text: You have only a few bullets. Reach the stairwell on the other side.
+          ends: 0
+          seconds: 5
+          until: 10
+        onlyFirstRun: 1
+        holdsExit: 0

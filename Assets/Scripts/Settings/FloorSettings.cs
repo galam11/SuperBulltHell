@@ -14,10 +14,6 @@ public class FloorSettings : ScriptableObject
              "Empty = the scene's default set. A tower section can override it.")]
     public EnvironmentPrefabs environment;
 
-    [Header("Floor kind")]
-    [Tooltip("Survivors floor: no zombies, HP restored. In a tower this replaces RunSettings.safeFloorEvery.")]
-    public bool safeFloor;
-
     [Header("Size (cells, 1 cell = 1 unit)")]
     [Min(12)] public int width = 28;
     [Min(8)] public int height = 16;

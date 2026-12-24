@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 /// <summary>
-/// Generates floors of a <see cref="TowerAsset"/>: each floor comes from its section's template or its locked
-/// layout. A tower without sections is endless and uses <see cref="fallbackFloorSettings"/> for every floor. Runs the PCG pipeline,
+/// Generates floors of a <see cref="TowerAsset"/>: each floor comes from its section's template, or is a
+/// <see cref="SpecialFloor"/>. A tower without sections is endless and uses <see cref="fallbackFloorSettings"/> for every floor. Runs the PCG pipeline,
 /// makes the result the <see cref="CurrentFloor"/> and announces it with <see cref="Generated"/>.
 /// It does not draw anything or spawn anything: views and the HordeManager react to the event.
 /// </summary>
@@ -31,6 +31,18 @@ public class LevelGenerator : MonoBehaviour
     /// <summary>Raised after a floor is generated and set as current.</summary>
     public event Action<GeneratedFloor> Generated;
 
+    void Awake()
+    {
+        // "Play this floor" in Special Floors: a tower of only that floor, with this tower's rules.
+        var special = DevStartFloor.ConsumeSpecial();
+        if (special == null) return;
+        var only = ScriptableObject.CreateInstance<TowerAsset>();
+        if (tower != null) only.rules = tower.rules;
+        only.sections.Add(new TowerSection { name = special.name, template = special.template, floorCount = 1 });
+        only.SetSpecial(1, special);
+        tower = only;
+    }
+
     public GeneratedFloor Generate(int floorNumber, int seed)
     {
         if (tower == null)
@@ -39,8 +51,8 @@ public class LevelGenerator : MonoBehaviour
             tower = ScriptableObject.CreateInstance<TowerAsset>();
         }
         Current = TowerPipeline.Generate(tower, floorNumber, seed, fallbackFloorSettings, runSettings);
-        if (Current.IsLocked && Current.SafePath == null)
-            Debug.LogWarning($"Floor {floorNumber} (locked): no safe path from entrance to stairwell. Fix it in the Tower Builder.");
+        if (Current.IsHandMade && Current.SafePath == null)
+            Debug.LogWarning($"Floor {floorNumber} ({Current.Special.name}): no safe path from entrance to stairwell. Fix it in SuperBulltHell > Special Floors.");
         CurrentFloor.Set(Current.Grid);
         Generated?.Invoke(Current);
         return Current;

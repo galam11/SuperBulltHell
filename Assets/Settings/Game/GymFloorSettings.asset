@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22cebfa5883c145258aadddd8c80b424, type: 3}
+  m_Name: GymFloorSettings
+  m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
+  environment: {fileID: 11400000, guid: b7e79d9bc5e554ef98b8c822034534eb, type: 2}
+  safeFloor: 0
+  width: 28
+  height: 16
+  zoneCount: 3
+  clearColumns: 3
+  allowedPatterns:
+  - {fileID: 11400000, guid: 0ddb94ba309c64e5b9b088c52b9ed9ca, type: 2}
+  - {fileID: 11400000, guid: 3967fc1b427d94aa1aca1df5c2d26f22, type: 2}
+  - {fileID: 11400000, guid: 5a0256140aea94d3dbcdc92b8de25121, type: 2}
+  - {fileID: 11400000, guid: f55043296d0fd4b3ca5cb3b7c8f56b97, type: 2}
+  - {fileID: 11400000, guid: 20778423142d8473292f9cadc9aca8b1, type: 2}
+  - {fileID: 11400000, guid: 02d184cb44b1a4bc499ddfb8897e2e4b, type: 2}
+  - {fileID: 11400000, guid: 37c4178725a5c450cb998dc07c778b94, type: 2}
+  - {fileID: 11400000, guid: cdb95b4f9b28849e0a5350ec2d49eefb, type: 2}
+  budgetMultiplier: 1
+  budgetBonus: 0
+  roomStamps:
+  - stamp: {fileID: 11400000, guid: 448f08e4b69264628969517d427ff334, type: 2}
+    weight: 1.6
+  - stamp: {fileID: 11400000, guid: f7162ffc7db964b06af252b70dd28004, type: 2}
+    weight: 1.4
+  - stamp: {fileID: 11400000, guid: e98e45f19d6104da0aa88e720038e068, type: 2}
+    weight: 1.1
+  - stamp: {fileID: 11400000, guid: d68081def0ea44980a0f7f2eb3268509, type: 2}
+    weight: 1.3
+  - stamp: {fileID: 11400000, guid: a7463faa8a2e0435dad0f36bacaad4cb, type: 2}
+    weight: 1.2
+  - stamp: {fileID: 11400000, guid: aa1e6c05dfd214637a2c9d61d245a487, type: 2}
+    weight: 0.8
+  - stamp: {fileID: 11400000, guid: a2bec086d35cf48299262e73109d4a73, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: 964750f358d4c411e9339d4dfb347b22, type: 2}
+    weight: 0.8
+  - stamp: {fileID: 11400000, guid: 8889ed68083174b98bba845e9ffe421d, type: 2}
+    weight: 0.8
+  - stamp: {fileID: 11400000, guid: 15f2ca2c0ea894effa50161b47b63eec, type: 2}
+    weight: 0.8
+  roomsMin: 7
+  roomsMax: 9
+  spawnRoomsMin: 4
+  deskHp: 6
+  deskShove: 0.06
