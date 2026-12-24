@@ -10,16 +10,9 @@ public enum ItemUse
     WithKey,
 }
 
-/// <summary>How long the lasting effects of an item stay.</summary>
-public enum ItemLifetime
-{
-    RestOfRun,
-    ThisFloor,
-    Seconds,
-}
-
 /// <summary>
-/// One item as an asset: its picture, its story line, how it is used and a list of effects to mix freely.
+/// One item as an asset: its picture, its story line, how it is used, effects that start with it, and rules
+/// ("when this happens, if this is true, do that") to mix freely.
 /// Make items in SuperBulltHell > Item Builder (or in this asset's Inspector).
 /// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Item", fileName = "New Item")]
@@ -36,26 +29,31 @@ public class ItemDefinition : ScriptableObject
 
     [Tooltip("When Picked Up: works at once. With Key: goes to the pocket (one item) and works when the player presses the use key.")]
     public ItemUse use;
-    [Tooltip("What it does. Mix as many as you like.")]
+    [Tooltip("What it does as soon as it works. Mix as many as you like.")]
     [SerializeReference] public List<ItemEffect> effects = new();
-    [Tooltip("How long the lasting effects stay. Healing and armor happen once and don't end.")]
-    public ItemLifetime lifetime;
-    [Tooltip("Real seconds, not slowed with the world.")]
-    [Min(0.1f)] public float seconds = 5f;
+    [Tooltip("What it does later, whenever something happens.")]
+    public List<ItemRule> rules = new();
+    [Tooltip("How long the item works: its lasting effects and its rules. Healing and armor happen once and don't end.")]
+    public EffectDuration lasts = new();
     [Tooltip("How many can work at the same time. With Seconds, one more than this restarts the clock.")]
     [Min(1)] public int maxCopies = 1;
 
-    public bool HasLastingEffect => effects.Exists(e => e != null && e.Lasts);
+    /// <summary>False for items that do something once and are gone (a first aid kit).</summary>
+    public bool KeepsWorking => rules.Count > 0 || effects.Exists(e => e != null && e.Lasts);
 
-    /// <summary>What it does, in words: "Move speed +15%, this floor".</summary>
+    /// <summary>What it does, in words: "Move speed +15%, this floor". One line for the effects and one for each rule.</summary>
     public string Summary()
     {
         var parts = new List<string>();
         foreach (var effect in effects)
             if (effect != null) parts.Add(effect.Describe());
-        if (HasLastingEffect && lifetime == ItemLifetime.ThisFloor) parts.Add("this floor");
-        if (HasLastingEffect && lifetime == ItemLifetime.Seconds) parts.Add($"{seconds:0.#} seconds");
-        return string.Join(", ", parts);
+        string duration = KeepsWorking ? lasts.Describe() : "";
+        if (duration != "" && parts.Count > 0) parts.Add(duration);
+        var lines = new List<string>();
+        if (parts.Count > 0) lines.Add(string.Join(", ", parts));
+        foreach (var rule in rules) lines.Add(rule.Describe());
+        if (duration != "" && parts.Count == 0) lines.Add($"Works: {duration}");
+        return string.Join("\n", lines);
     }
 
     /// <summary>Give a renderer the item's picture, tint and world size.</summary>

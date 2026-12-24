@@ -128,7 +128,9 @@ Done:
 - **Items are assets** (`feat/items`, not merged yet): `ItemDefinition` in `Assets/Settings/Items` = picture, one line of story, how
   it is used (at once / from the pocket with **Q**), a list of effects to mix (Stat, Heal, Armor) and how long it lasts (run / floor / seconds,
   max copies). Make them in **SuperBulltHell > Item Builder**, then drop the item into a group of an object's `ObjectSpawn`. Taken with E like
-  weapons. First six: Serum Syringe, Stable Serum, Security Vest, First Aid Kit, Running Shoes, Coffee; about one item every two floors.
+  weapons. **Rules** make an item react: when (12 events, or all the time) + if (conditions) + do (effects), with stacks, cooldown and a limit per floor, all
+  chosen in the Item Builder without code. Six upgrades that last the whole run are made only of these blocks: Steady Hand, Zero Pulse,
+  Adrenaline, No Looking Back, Thick Skin, Shockwave (`Tile`, group "Upgrades", about one every two floors). First six: Serum Syringe, Stable Serum, Security Vest, First Aid Kit, Running Shoes, Coffee; about one item every two floors.
   All the player's numbers are in `PlayerSettings`.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
@@ -136,6 +138,7 @@ Done:
 Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
 
 Not verified yet:
+- Rules: every condition, every effect except Create Object, and 8 of the 12 events (plus "All the time") were run in Play by script (some raised by hand), not played. How often upgrades appear and how strong they are together is a guess.
 - Items: every effect, timers, the end of a floor, a new run, picking up and swapping were checked in Play by script, not with the real Q / E keys.
   Numbers and chances are first guesses. In the Item Builder, drawing and adding effects were checked, not clicking by hand.
 - Weapons: swap, shot, time push, last-shot throw and picking up unarmed were checked in Play by script, not with a real mouse
@@ -193,6 +196,7 @@ Agreed / likely next:
    **Weaker, abstract weapons** (Gal, idea, shape not decided; ask before starting): things the player finds around the office
    (office supplies, a printer that spits pages) as weak weapons, maybe only pushing zombies without killing them. Real guns stay
    the rare, really strong finds. Needs: a push effect next to killing in `WeaponDefinition`, and new objects that hold them (`ObjectSpawn`).
+   **Choice of 1 of 3 upgrades on safe floors** (proposed to Gal, not decided): the upgrades exist, the choice screen and safe floors do not.
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
    Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
@@ -279,6 +283,9 @@ Later (from the design doc):
   lab's serum the cop injects, never from a magic pickup.
 - **What a bullet does belongs to the weapon** (Gal): no item gives pierce, damage or spread. Want pierce? Make a weapon that has it.
 - **Lasting or temporary is set per item**, not one rule for the game (Gal). Real seconds, so slowing time does not make an item last longer.
+- **Everything about an item is built from blocks in the Editor** (Gal: "I can really create everything"). A new idea should be a new event,
+  count, condition or effect that every item can use, never code for one item.
+- **What items cause waits for the next frame**, so items that trigger each other can't loop forever inside one frame.
 - **One pocket item**, swapped like a weapon. An item that would change nothing (healing at full HP) stays on the floor.
 - **"Beside it" belongs to the object** (Gal): the desk says "a chair may stand beside me", the tile does not say "near a
   desk". A spawn group has a place: On It or Beside It (`BesideRule`: distance, facing). A scatter percent on the first and on
@@ -430,8 +437,10 @@ Style:
   `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets `TimeManager.StillFactor / MovingFactor`. New number:
   add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`.
 - **Items (`Assets/Scripts/Items/`)**: `ItemDefinition` (data), `ItemEffect` (base; subclass it and it appears in the "Add effect" menu;
-  stateless, renaming needs `[MovedFrom]`), `PlayerItems` (pocket, active items, timers; `RunManager` calls `EndFloor` / `Clear`), `ItemPickup`.
-  UI: `ItemsView`. Editor (`Scripts/Editor/Items/`): `ItemBuilderWindow`, `ItemDefinitionEditor`, `ItemPresets`, `ItemSetup`.
+  stateless, renaming needs `[MovedFrom]`), `ItemRule` (when / if / do, data) played by `ItemRuleRun`, `ItemCondition` (base, same way as
+  effects), `EffectDuration`, `EffectRun` (lasting effects that end together), `ItemWords` (parts in plain words), `PlayerItems` (pocket, active items, timers; `RunManager` calls `EndFloor` / `Clear`), `ItemPickup`.
+  `PlayerMonitor` (on the player) raises `PlayerEvent`s and counts `PlayerCount`s; add new ones there.
+  UI: `ItemsView`. Editor (`Scripts/Editor/Items/`): `PartListGUI` (add menu + fields for effects and conditions), `ItemBuilderWindow`, `ItemDefinitionEditor`, `ItemPresets`, `ItemSetup`.
 - **Pickups (`Assets/Scripts/Pickups/`)**: `Pickup` (base of `WeaponPickup`, `ItemPickup`), `PickupCollector` (E), `PickupPromptView`. Editor
   (`Scripts/Editor/Pickups/`): `PickupPrefabs` (a prefab variant per asset), `DefinitionWindow` (base of the Weapon and Item Builder).
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.

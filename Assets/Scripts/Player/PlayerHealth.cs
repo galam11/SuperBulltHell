@@ -20,6 +20,8 @@ public class PlayerHealth : MonoBehaviour
     /// <summary>Raised when HP changes. Argument is the new HP.</summary>
     public event Action<int> Changed;
     public event Action Died;
+    public event Action LostHp;
+    public event Action ArmorBroke;
 
     PlayerHitbox hitbox;
     PlayerStats stats;
@@ -79,9 +81,11 @@ public class PlayerHealth : MonoBehaviour
         if (Armor > 0)
         {
             Armor--;
+            ArmorBroke?.Invoke();
             return;
         }
         SetHp(Hp - 1);
+        LostHp?.Invoke();
         if (IsDead) Died?.Invoke();
     }
 }

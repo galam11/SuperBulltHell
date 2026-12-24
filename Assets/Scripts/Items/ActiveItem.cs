@@ -1,19 +1,50 @@
 using System.Collections.Generic;
 
-/// <summary>One copy of an item that works on the player right now.</summary>
+/// <summary>One copy of an item that works on the player right now: its own lasting effects and its rules.</summary>
 public class ActiveItem
 {
-    public ItemDefinition Item { get; }
-    /// <summary>Real seconds left. Only counts for items that last a number of seconds.</summary>
-    public float SecondsLeft { get; set; }
-    /// <summary>What was really turned on, so the same is turned off even if the asset is edited while playing.</summary>
-    public List<ItemEffect> Effects { get; } = new();
-    public ItemLifetime Lifetime { get; }
+    readonly EffectRun effects;
+    readonly List<ItemRuleRun> rules = new();
 
-    public ActiveItem(ItemDefinition item)
+    public ItemDefinition Item { get; }
+    public bool IsTimed => effects.IsTimed;
+    /// <summary>Real seconds left, only when <see cref="IsTimed"/>.</summary>
+    public float SecondsLeft => effects.SecondsLeft;
+    public bool Ended => effects.Ended;
+
+    public ActiveItem(PlayerItems player, ItemDefinition item)
     {
         Item = item;
-        Lifetime = item.lifetime;
-        SecondsLeft = item.seconds;
+        effects = new EffectRun(player, item.effects, item.lasts);
+        foreach (var rule in item.rules) rules.Add(new ItemRuleRun(player, rule));
+    }
+
+    public void Restart() => effects.Restart(Item.lasts.seconds);
+
+    public void On(PlayerEvent happened)
+    {
+        effects.On(happened);
+        if (Ended) End();
+        else foreach (var rule in rules) rule.On(happened);
+    }
+
+    public void Tick(float realSeconds)
+    {
+        effects.Tick(realSeconds);
+        if (Ended) End();
+        else foreach (var rule in rules) rule.Tick(realSeconds);
+    }
+
+    public void EndFloor()
+    {
+        effects.EndFloor();
+        if (Ended) End();
+        else foreach (var rule in rules) rule.EndFloor();
+    }
+
+    public void End()
+    {
+        effects.End();
+        foreach (var rule in rules) rule.Stop();
     }
 }

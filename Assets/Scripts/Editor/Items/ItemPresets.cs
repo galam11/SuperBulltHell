@@ -15,6 +15,8 @@ public static class ItemPresets
         /// <summary>Also the name of its picture.</summary>
         public string Name;
         public Action<ItemDefinition> Fill;
+        /// <summary>Lasts the whole run and is found in its own spawn group.</summary>
+        public bool IsUpgrade;
     }
 
     public static readonly List<Preset> All = new()
@@ -22,7 +24,7 @@ public static class ItemPresets
         new Preset { Name = "Serum Syringe", Fill = i =>
         {
             i.story = "The lab's serum. A second becomes long enough to think in.";
-            i.use = ItemUse.WithKey; i.lifetime = ItemLifetime.Seconds; i.seconds = 4f; i.size = 0.6f;
+            i.use = ItemUse.WithKey; i.lasts = new() { lifetime = ItemLifetime.Seconds, seconds = 4f }; i.size = 0.6f;
             Stat(i, PlayerStat.TimeWhenMoving, -60f);
         } },
         new Preset { Name = "Stable Serum", Fill = i =>
@@ -51,13 +53,65 @@ public static class ItemPresets
         new Preset { Name = "Coffee", Fill = i =>
         {
             i.story = "Still warm. They left in a hurry.";
-            i.lifetime = ItemLifetime.ThisFloor; i.size = 0.42f;
+            i.lasts = new() { lifetime = ItemLifetime.ThisFloor }; i.size = 0.42f;
             Stat(i, PlayerStat.MoveSpeed, 25f);
+        } },
+
+        // Upgrades: they stay the whole run and work better together. All made only of rules.
+        new Preset { Name = "Steady Hand", IsUpgrade = true, Fill = i =>
+        {
+            i.story = "Your pulse waits for the shot.";
+            i.rules.Add(new ItemRule
+            {
+                when = PlayerEvent.Always,
+                conditions = { new CountCondition { what = PlayerCount.SecondsStill, amount = 1f } },
+                effects = { Percent(PlayerStat.ShotTimePush, -100f) },
+            });
+        } },
+        new Preset { Name = "Zero Pulse", IsUpgrade = true, Fill = i =>
+        {
+            i.story = "The world almost stops. So does your heart.";
+            Stat(i, PlayerStat.TimeWhenStill, -70f);
+            i.effects.Add(new StatEffect { stat = PlayerStat.MaxHp, unit = StatUnit.Flat, amount = -1f });
+        } },
+        new Preset { Name = "Adrenaline", IsUpgrade = true, Fill = i =>
+        {
+            i.story = "Pain arrives late. Your legs don't.";
+            i.rules.Add(new ItemRule
+            {
+                when = PlayerEvent.LostHp,
+                effects = { Percent(PlayerStat.MoveSpeed, 40f) },
+                lasts = new() { lifetime = ItemLifetime.Seconds, seconds = 3f },
+            });
+        } },
+        new Preset { Name = "No Looking Back", IsUpgrade = true, Fill = i =>
+        {
+            i.story = "Every clean floor, a little faster.";
+            i.rules.Add(new ItemRule
+            {
+                when = PlayerEvent.FloorCleared,
+                conditions = { new CountCondition { what = PlayerCount.HitsThisFloor, compare = CountCompare.AtMost, amount = 0f } },
+                effects = { Percent(PlayerStat.MoveSpeed, 6f) },
+                lasts = new() { lifetime = ItemLifetime.UntilEvent, until = PlayerEvent.LostHp },
+                maxStacks = 5,
+            });
+        } },
+        new Preset { Name = "Thick Skin", IsUpgrade = true, Fill = i =>
+        {
+            i.story = "Something under it is getting harder.";
+            i.rules.Add(new ItemRule { when = PlayerEvent.FloorStarted, effects = { new ArmorEffect() } });
+        } },
+        new Preset { Name = "Shockwave", IsUpgrade = true, Fill = i =>
+        {
+            i.story = "They feel it too.";
+            i.rules.Add(new ItemRule { when = PlayerEvent.ArmorBroke, effects = { new ZombiesAroundEffect { radius = 4f } } });
         } },
     };
 
     static void Stat(ItemDefinition item, PlayerStat stat, float percent) =>
-        item.effects.Add(new StatEffect { stat = stat, unit = StatUnit.Percent, amount = percent });
+        item.effects.Add(Percent(stat, percent));
+
+    static StatEffect Percent(PlayerStat stat, float percent) => new() { stat = stat, unit = StatUnit.Percent, amount = percent };
 
     public static ItemDefinition Create(Preset preset)
     {

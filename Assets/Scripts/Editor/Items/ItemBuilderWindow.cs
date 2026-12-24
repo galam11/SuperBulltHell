@@ -8,7 +8,7 @@ public class ItemBuilderWindow : DefinitionWindow<ItemDefinition>
     public static void Open() => GetWindow<ItemBuilderWindow>("Item Builder").minSize = new Vector2(640f, 520f);
 
     protected override string Noun => "item";
-    protected override string Subtitle(ItemDefinition item) => item.Summary();
+    protected override string Subtitle(ItemDefinition item) => item.Summary().Split('\n')[0];
     protected override void DrawPicture(Rect area, ItemDefinition item) => ItemDefinitionEditor.DrawPicture(area, item);
     protected override GameObject FindPickup(ItemDefinition item) => ItemPickupPrefabs.Find(item);
 

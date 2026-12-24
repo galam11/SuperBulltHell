@@ -19,8 +19,11 @@ MonoBehaviour:
   use: 0
   effects:
   - rid: 1353610419229687878
-  lifetime: 0
-  seconds: 5
+  rules: []
+  lasts:
+    lifetime: 0
+    seconds: 5
+    until: 1
   maxCopies: 3
   references:
     version: 2
@@ -31,3 +34,6 @@ MonoBehaviour:
         stat: 2
         unit: 0
         amount: -35
+        grows: 0
+        forEach: 1
+        atMost: 10

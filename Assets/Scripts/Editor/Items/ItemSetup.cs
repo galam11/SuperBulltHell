@@ -42,16 +42,19 @@ public static class ItemSetup
         foreach (var preset in ItemPresets.All)
             if (Load(preset.Name) == null) ItemPresets.Create(preset);
         CreatePickupBase(art);
-        AddSpawn(prefabs.desk, ("Coffee", 35f), ("First Aid Kit", 25f), ("Serum Syringe", 25f));
-        AddSpawn(prefabs.tile, ("Security Vest", 30f), ("Running Shoes", 20f), ("Stable Serum", 15f));
+        AddSpawn(prefabs.desk, "Items", ("Coffee", 35f), ("First Aid Kit", 25f), ("Serum Syringe", 25f));
+        AddSpawn(prefabs.tile, "Items", ("Security Vest", 30f), ("Running Shoes", 20f), ("Stable Serum", 15f));
+        var upgrades = ItemPresets.All.Where(p => p.IsUpgrade).ToArray();
+        AddSpawn(prefabs.tile, "Upgrades", upgrades.Select(p => (p.Name, 100f / upgrades.Length)).ToArray());
         AssetDatabase.SaveAssets();
     }
 
-    /// <summary>The player's numbers and items.</summary>
+    /// <summary>The player's numbers, items and what the items react to.</summary>
     public static void AddToPlayer(GameObject player, PlayerSettings settings)
     {
         if (!player.TryGetComponent<PlayerStats>(out var stats)) stats = player.AddComponent<PlayerStats>();
         Fill(stats, "settings", settings);
+        if (!player.TryGetComponent<PlayerMonitor>(out _)) player.AddComponent<PlayerMonitor>();
         if (!player.TryGetComponent<PlayerItems>(out _)) player.AddComponent<PlayerItems>();
     }
 
@@ -59,7 +62,9 @@ public static class ItemSetup
     public static void ConnectScene()
     {
         var items = Object.FindAnyObjectByType<PlayerItems>();
-        Fill(Object.FindAnyObjectByType<RunManager>(), "items", items);
+        var run = Object.FindAnyObjectByType<RunManager>();
+        Fill(run, "items", items);
+        Fill(items.GetComponent<PlayerMonitor>(), "run", run);
         var view = Object.FindAnyObjectByType<ItemsView>();
         var hud = Object.FindAnyObjectByType<HudView>();
         if (view == null && hud != null) view = hud.gameObject.AddComponent<ItemsView>();
@@ -68,8 +73,8 @@ public static class ItemSetup
 
     static ItemDefinition Load(string name) => AssetDatabase.LoadAssetAtPath<ItemDefinition>($"{ItemPresets.ItemDir}/{name}.asset");
 
-    static void AddSpawn(Object prefab, params (string item, float percent)[] choices) =>
-        ObjectSpawnSetup.AddGroup(prefab, "Items", 0, 1, 25f,
+    static void AddSpawn(Object prefab, string group, params (string item, float percent)[] choices) =>
+        ObjectSpawnSetup.AddGroup(prefab, group, 0, 1, 25f,
             choices.Select(c => (ItemPickupPrefabs.FindOrCreate(Load(c.item)), c.percent)).ToArray());
 
     static void CreatePickupBase(PrefabDefaults art)

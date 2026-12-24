@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>Shows "E: Shotgun (4)" above the thing the player can pick up, and what an item does.</summary>
 public class PickupPromptView : MonoBehaviour
 {
-    const float Width = 640f, TitleHeight = 40f, DetailsHeight = 60f;
+    const float Width = 760f, TitleHeight = 40f, BottomSpace = 8f;
 
     [SerializeField] PickupCollector picker;
     [Tooltip("Cells above the thing.")]
@@ -21,9 +21,10 @@ public class PickupPromptView : MonoBehaviour
         float y = (1f - view.y) * GuiStyles.ReferenceHeight - TitleHeight * 0.5f;
         if (details != "")
         {
-            y = Mathf.Max(0f, y - DetailsHeight);
-            GUI.Box(new Rect(x, y, Width, TitleHeight + DetailsHeight), GUIContent.none, GuiStyles.Panel);
-            GUI.Label(new Rect(x, y + TitleHeight, Width, DetailsHeight), details, GuiStyles.SmallCenter);
+            float detailsHeight = GuiStyles.SmallCenter.CalcHeight(new GUIContent(details), Width) + BottomSpace;
+            y = Mathf.Max(0f, y - detailsHeight);
+            GUI.Box(new Rect(x, y, Width, TitleHeight + detailsHeight), GUIContent.none, GuiStyles.Panel);
+            GUI.Label(new Rect(x, y + TitleHeight, Width, detailsHeight), details, GuiStyles.SmallCenter);
         }
         string title = picker.CanTakeNearest ? $"{picker.PickUpKey}: {pickup.Title}" : $"{pickup.Title} (no use now)";
         GUI.Label(new Rect(x, y, Width, TitleHeight), title, GuiStyles.LabelCenter);

@@ -24,7 +24,7 @@ public class ItemsView : MonoBehaviour
         foreach (var active in items.Active)
         {
             DrawPicture(active.Item, ref x);
-            if (active.Lifetime != ItemLifetime.Seconds) continue;
+            if (!active.IsTimed) continue;
             GUI.Label(new Rect(x, Top + 4f, SecondsWidth, Picture), active.SecondsLeft.ToString("0.0"), GuiStyles.Label);
             x += SecondsWidth;
         }

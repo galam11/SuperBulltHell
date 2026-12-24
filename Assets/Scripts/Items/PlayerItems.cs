@@ -4,18 +4,21 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// The items the player has: the ones working now and one in the pocket, used with Q (gamepad: north button).
-/// Starts and ends their effects; what an effect does is up to each <see cref="ItemEffect"/>.
+/// Passes what happens (<see cref="PlayerMonitor"/>) to the working items; what they do is up to their effects and rules.
 /// </summary>
 [RequireComponent(typeof(PlayerStats), typeof(PlayerHealth), typeof(PlayerShooter))]
+[RequireComponent(typeof(PlayerMonitor))]
 public class PlayerItems : MonoBehaviour
 {
     [SerializeField] Key useKey = Key.Q;
 
     readonly List<ActiveItem> active = new();
-    PlayerShooter shooter;
+    readonly List<PlayerEvent> happened = new();
 
     public PlayerStats Stats { get; private set; }
     public PlayerHealth Health { get; private set; }
+    public PlayerShooter Shooter { get; private set; }
+    public PlayerMonitor Monitor { get; private set; }
     public IReadOnlyList<ActiveItem> Active => active;
     /// <summary>The item waiting for the use key, or null.</summary>
     public ItemDefinition Pocket { get; private set; }
@@ -25,22 +28,27 @@ public class PlayerItems : MonoBehaviour
     {
         Stats = GetComponent<PlayerStats>();
         Health = GetComponent<PlayerHealth>();
-        shooter = GetComponent<PlayerShooter>();
+        Shooter = GetComponent<PlayerShooter>();
+        Monitor = GetComponent<PlayerMonitor>();
     }
+
+    void OnEnable() => Monitor.Happened += happened.Add;
+    void OnDisable() => Monitor.Happened -= happened.Add;
 
     void Update()
     {
         if (Time.timeScale <= 0f) return;
-        for (int i = active.Count - 1; i >= 0; i--)
-        {
-            if (active[i].Lifetime != ItemLifetime.Seconds) continue;
-            active[i].SecondsLeft -= Time.unscaledDeltaTime;
-            if (active[i].SecondsLeft <= 0f) End(i);
-        }
+        // Only what happened until now: what the items cause waits for the next frame, so a chain of items can't loop forever.
+        int count = happened.Count;
+        for (int e = 0; e < count; e++)
+            for (int i = active.Count - 1; i >= 0; i--) active[i].On(happened[e]);
+        happened.RemoveRange(0, count);
+        for (int i = active.Count - 1; i >= 0; i--) active[i].Tick(Time.unscaledDeltaTime);
+        active.RemoveAll(a => a.Ended);
 
         bool pressed = (Keyboard.current != null && Keyboard.current[useKey].wasPressedThisFrame) ||
                        (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame);
-        if (pressed && shooter.CanShoot) UsePocket();
+        if (pressed && Shooter.CanShoot) UsePocket();
     }
 
     /// <summary>True when taking the item from the floor would change something.</summary>
@@ -49,6 +57,7 @@ public class PlayerItems : MonoBehaviour
     /// <summary>Take an item. Returns the item that had to leave the pocket for it, or null.</summary>
     public ItemDefinition Take(ItemDefinition item)
     {
+        Monitor.Raise(PlayerEvent.TookItem);
         if (item.use == ItemUse.WhenPickedUp)
         {
             Apply(item);
@@ -66,67 +75,55 @@ public class PlayerItems : MonoBehaviour
         var item = Pocket;
         Pocket = null;
         Apply(item);
+        Monitor.Raise(PlayerEvent.UsedPocket);
     }
 
-    /// <summary>A new floor: items that last one floor end.</summary>
+    /// <summary>A new floor: what lasts one floor ends.</summary>
     public void EndFloor()
     {
-        for (int i = active.Count - 1; i >= 0; i--)
-            if (active[i].Lifetime == ItemLifetime.ThisFloor) End(i);
+        foreach (var item in active) item.EndFloor();
+        active.RemoveAll(a => a.Ended);
     }
 
     /// <summary>A new run: lose everything.</summary>
     public void Clear()
     {
-        for (int i = active.Count - 1; i >= 0; i--) End(i);
+        foreach (var item in active) item.End();
+        active.Clear();
+        happened.Clear();
         Pocket = null;
     }
 
-    bool CanApply(ItemDefinition item)
-    {
-        bool roomForCopy = item.lifetime == ItemLifetime.Seconds || Copies(item) < item.maxCopies;
-        foreach (var effect in item.effects)
-            if (effect != null && (effect.Lasts ? roomForCopy : effect.IsUseful(this))) return true;
-        return false;
-    }
-
-    void Apply(ItemDefinition item)
-    {
-        foreach (var effect in item.effects)
-            if (effect != null && !effect.Lasts) effect.Apply(this);
-        if (!item.HasLastingEffect) return;
-
-        if (Copies(item) >= item.maxCopies)
-        {
-            // Full: the copy closest to its end starts over (only items with seconds run out by themselves).
-            ActiveItem oldest = null;
-            foreach (var other in active)
-                if (other.Item == item && (oldest == null || other.SecondsLeft < oldest.SecondsLeft)) oldest = other;
-            oldest.SecondsLeft = item.seconds;
-            return;
-        }
-        var started = new ActiveItem(item);
-        foreach (var effect in item.effects)
-        {
-            if (effect == null || !effect.Lasts) continue;
-            effect.Apply(this);
-            started.Effects.Add(effect);
-        }
-        active.Add(started);
-    }
-
-    void End(int index)
-    {
-        var ended = active[index];
-        active.RemoveAt(index);
-        foreach (var effect in ended.Effects) effect.Remove(this);
-    }
-
-    int Copies(ItemDefinition item)
+    /// <summary>How many of this item work now.</summary>
+    public int Copies(ItemDefinition item)
     {
         int copies = 0;
         foreach (var other in active)
             if (other.Item == item) copies++;
         return copies;
+    }
+
+    bool CanApply(ItemDefinition item)
+    {
+        if (item.KeepsWorking && (item.lasts.lifetime == ItemLifetime.Seconds || Copies(item) < item.maxCopies)) return true;
+        return item.effects.Exists(e => e != null && !e.Lasts && e.IsUseful(this));
+    }
+
+    void Apply(ItemDefinition item)
+    {
+        foreach (var effect in item.effects)
+            if (effect != null && !effect.Lasts && effect.IsUseful(this)) effect.Apply(this);
+        if (!item.KeepsWorking) return;
+
+        if (Copies(item) < item.maxCopies)
+        {
+            active.Add(new ActiveItem(this, item));
+            return;
+        }
+        // Full: the copy closest to its end starts over (matters only for items with seconds).
+        ActiveItem oldest = null;
+        foreach (var other in active)
+            if (other.Item == item && (oldest == null || other.SecondsLeft < oldest.SecondsLeft)) oldest = other;
+        oldest.Restart();
     }
 }

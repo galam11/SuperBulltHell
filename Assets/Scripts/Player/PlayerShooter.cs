@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,6 +8,7 @@ using UnityEngine.InputSystem;
 /// left click (or right trigger). The last shot throws the weapon away; the player is then unarmed until
 /// <see cref="WeaponPicker"/> finds a new one.
 /// </summary>
+[RequireComponent(typeof(PlayerStats))]
 public class PlayerShooter : MonoBehaviour
 {
     [SerializeField] PlayerSettings settings;
@@ -23,6 +25,12 @@ public class PlayerShooter : MonoBehaviour
 
     readonly List<Vector2> directions = new();
     WeaponFirer firer;
+    PlayerStats stats;
+
+    /// <summary>A shot left the weapon.</summary>
+    public event Action Fired;
+    /// <summary>The last bullet is gone and the weapon was thrown away.</summary>
+    public event Action RanOut;
 
     /// <summary>The weapon in hand, null when unarmed.</summary>
     public WeaponDefinition Weapon => firer?.Weapon;
@@ -33,7 +41,11 @@ public class PlayerShooter : MonoBehaviour
 
     Vector2 Hand => (Vector2)transform.position + AimDirection * handDistance;
 
-    void Awake() => EquipStartingWeapon();
+    void Awake()
+    {
+        stats = GetComponent<PlayerStats>();
+        EquipStartingWeapon();
+    }
 
     /// <summary>Start of a run: back to the first weapon, fully loaded.</summary>
     public void EquipStartingWeapon()
@@ -48,6 +60,9 @@ public class PlayerShooter : MonoBehaviour
         firer = weapon != null ? new WeaponFirer(weapon, ammo) : null;
         if (weaponView != null) weaponView.Show(weapon);
     }
+
+    /// <summary>More bullets for the weapon in hand, up to a full one.</summary>
+    public void AddAmmo(int bullets) => firer?.AddAmmo(bullets);
 
     void Update()
     {
@@ -113,12 +128,14 @@ public class PlayerShooter : MonoBehaviour
         WeaponFirer.BulletDirections(weapon, AimDirection, directions);
         foreach (var direction in directions)
             Instantiate(shotPrefab, start, Quaternion.identity).Launch(direction, weapon);
-        if (shotPulse != null) shotPulse.Pulse(weapon.timePush, weapon.timePushSeconds);
+        if (shotPulse != null) shotPulse.Pulse(weapon.timePush * stats.Get(PlayerStat.ShotTimePush), weapon.timePushSeconds);
+        Fired?.Invoke();
     }
 
     void ThrowAway()
     {
         if (thrownPrefab != null) Instantiate(thrownPrefab, Hand, Quaternion.identity).Throw(firer.Weapon, AimDirection);
         Equip(null, 0);
+        RanOut?.Invoke();
     }
 }
