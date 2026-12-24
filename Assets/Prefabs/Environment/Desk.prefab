@@ -242,8 +242,8 @@ MonoBehaviour:
       scatteredLastFloor: 0
     choices:
     - prefab: {fileID: 7047204158014233551, guid: dbf5d9fca46c24c38be96842f2818e77, type: 3}
-      percent: 35
+      percent: 10
     - prefab: {fileID: 5044138685424484867, guid: 8566f25cbacc44b4abfa0a813b2b462d, type: 3}
-      percent: 25
+      percent: 8
     - prefab: {fileID: 6440555740185787144, guid: d175f09031ef9498fb2ddca827fef50c, type: 3}
-      percent: 25
+      percent: 6

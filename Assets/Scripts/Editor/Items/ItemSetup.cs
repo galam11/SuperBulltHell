@@ -12,6 +12,9 @@ public static class ItemSetup
 {
     const string PlayerPath = PickupPrefabs.BaseDir + "/Player.prefab";
     const string PickupPath = PickupPrefabs.BaseDir + "/ItemPickup.prefab";
+    const string ChoicePath = PickupPrefabs.BaseDir + "/UpgradeChoice.prefab";
+    const string PoolPath = "Assets/Settings/Game/UpgradePool.asset";
+    const float ChoiceScale = 1.6f;
     static readonly Color GlowColor = new(0.45f, 0.9f, 1f, 0.16f);
     static readonly Color HighlightColor = new(1f, 0.85f, 0.3f, 0.35f);
 
@@ -36,16 +39,16 @@ public static class ItemSetup
         Debug.Log("Items are set up. Save the scene, then try SuperBulltHell > Item Builder.");
     }
 
-    /// <summary>The first items, a pickup prefab for each, and the first places they appear: desks and the open floor.</summary>
+    /// <summary>The first items, a pickup prefab for each, and the first places they appear: desks and the open floor (rarely). Upgrades go to the pool of the safe floors.</summary>
     public static void AddItemSpawns(EnvironmentPrefabs prefabs, PrefabDefaults art)
     {
         foreach (var preset in ItemPresets.All)
             if (Load(preset.Name) == null) ItemPresets.Create(preset);
         CreatePickupBase(art);
-        AddSpawn(prefabs.desk, "Items", ("Coffee", 35f), ("First Aid Kit", 25f), ("Serum Syringe", 25f));
-        AddSpawn(prefabs.tile, "Items", ("Security Vest", 30f), ("Running Shoes", 20f), ("Stable Serum", 15f));
-        var upgrades = ItemPresets.All.Where(p => p.IsUpgrade).ToArray();
-        AddSpawn(prefabs.tile, "Upgrades", upgrades.Select(p => (p.Name, 100f / upgrades.Length)).ToArray());
+        AddSpawn(prefabs.desk, "Items", ("Coffee", 10f), ("First Aid Kit", 8f), ("Serum Syringe", 6f));
+        AddSpawn(prefabs.tile, "Items", ("Security Vest", 7f), ("Running Shoes", 5f), ("Stable Serum", 3f));
+        CreateUpgradePool();
+        CreateUpgradeChoice();
         AssetDatabase.SaveAssets();
     }
 
@@ -65,6 +68,16 @@ public static class ItemSetup
         var run = Object.FindAnyObjectByType<RunManager>();
         Fill(run, "items", items);
         Fill(items.GetComponent<PlayerMonitor>(), "run", run);
+        var offer = Object.FindAnyObjectByType<UpgradeOffer>();
+        if (offer == null)
+        {
+            offer = new GameObject("Upgrade Offer").AddComponent<UpgradeOffer>();
+            offer.transform.SetParent(Object.FindAnyObjectByType<LevelGenerator>().transform, false);
+        }
+        Fill(offer, "run", run);
+        Fill(offer, "items", items);
+        Fill(offer, "pool", AssetDatabase.LoadAssetAtPath<UpgradePool>(PoolPath));
+        Fill(offer, "choicePrefab", AssetDatabase.LoadAssetAtPath<ItemPickup>(ChoicePath));
         var view = Object.FindAnyObjectByType<ItemsView>();
         var hud = Object.FindAnyObjectByType<HudView>();
         if (view == null && hud != null) view = hud.gameObject.AddComponent<ItemsView>();
@@ -76,6 +89,26 @@ public static class ItemSetup
     static void AddSpawn(Object prefab, string group, params (string item, float percent)[] choices) =>
         ObjectSpawnSetup.AddGroup(prefab, group, 0, 1, 25f,
             choices.Select(c => (ItemPickupPrefabs.FindOrCreate(Load(c.item)), c.percent)).ToArray());
+
+    static void CreateUpgradePool()
+    {
+        if (AssetDatabase.LoadAssetAtPath<UpgradePool>(PoolPath) != null) return;
+        var pool = ScriptableObject.CreateInstance<UpgradePool>();
+        foreach (var preset in ItemPresets.All)
+            if (preset.IsUpgrade) pool.upgrades.Add(new WeightedUpgrade { item = Load(preset.Name) });
+        AssetDatabase.CreateAsset(pool, PoolPath);
+    }
+
+    /// <summary>A bigger item pickup that nothing can push away.</summary>
+    static void CreateUpgradeChoice()
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(ChoicePath) != null) return;
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PickupPath));
+        Object.DestroyImmediate(go.GetComponent<LooseItem>());
+        go.transform.localScale = Vector3.one * ChoiceScale;
+        PrefabUtility.SaveAsPrefabAsset(go, ChoicePath);
+        Object.DestroyImmediate(go);
+    }
 
     static void CreatePickupBase(PrefabDefaults art)
     {

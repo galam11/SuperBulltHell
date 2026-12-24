@@ -23,7 +23,7 @@ MonoBehaviour:
     everyNth: 1
     conditions: []
     effects:
-    - rid: 1353610419229687893
+    - rid: 1353610419229687905
     lasts:
       lifetime: 2
       seconds: 5
@@ -39,9 +39,9 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 1353610419229687893
+    - rid: 1353610419229687905
       type: {class: ZombiesAroundEffect, ns: , asm: Assembly-CSharp}
       data:
         kill: 0
-        radius: 4
+        radius: 6
         pushSpeed: 7

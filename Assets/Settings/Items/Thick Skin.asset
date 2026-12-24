@@ -23,7 +23,7 @@ MonoBehaviour:
     everyNth: 1
     conditions: []
     effects:
-    - rid: 1353610419229687892
+    - rid: 1353610419229687897
     lasts:
       lifetime: 2
       seconds: 5
@@ -39,7 +39,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 1353610419229687892
+    - rid: 1353610419229687897
       type: {class: ArmorEffect, ns: , asm: Assembly-CSharp}
       data:
         plates: 1

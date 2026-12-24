@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>An item lying in the world. Taking one for the pocket leaves the old pocket item in its place.</summary>
@@ -11,12 +12,16 @@ public class ItemPickup : Pickup
     public override string Title => item.name;
     public override string Details => item.story == "" ? item.Summary() : $"{item.Summary()}\n{item.story}";
 
+    /// <summary>The player took it.</summary>
+    public event Action<ItemPickup> Taken;
+
     void Awake()
     {
-        if (item != null) Set(item);
+        if (item != null) Show(item);
     }
 
-    void Set(ItemDefinition newItem)
+    /// <summary>Hold this item from now on.</summary>
+    public void Show(ItemDefinition newItem)
     {
         item = newItem;
         item.ShowOn(art);
@@ -28,7 +33,8 @@ public class ItemPickup : Pickup
     public override void GiveTo(PickupCollector player)
     {
         var old = player.Items.Take(item);
-        if (old != null) Set(old);
+        if (old != null) Show(old);
         else Destroy(gameObject);
+        Taken?.Invoke(this);
     }
 }

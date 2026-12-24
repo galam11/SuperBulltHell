@@ -23,10 +23,10 @@ MonoBehaviour:
     everyNth: 1
     conditions: []
     effects:
-    - rid: 1353610419229687889
+    - rid: 1353610419229687898
     lasts:
       lifetime: 2
-      seconds: 3
+      seconds: 4
       until: 1
     maxStacks: 1
     cooldown: 0
@@ -39,12 +39,12 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 1353610419229687889
+    - rid: 1353610419229687898
       type: {class: StatEffect, ns: , asm: Assembly-CSharp}
       data:
         stat: 1
         unit: 0
-        amount: 40
+        amount: 60
         grows: 0
         forEach: 1
         atMost: 10

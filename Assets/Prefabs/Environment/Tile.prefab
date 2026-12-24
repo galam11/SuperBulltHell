@@ -240,32 +240,8 @@ MonoBehaviour:
       scatteredLastFloor: 0
     choices:
     - prefab: {fileID: 1634243091492920477, guid: 1faec81ae36424717abe2bfafea4b5be, type: 3}
-      percent: 30
+      percent: 7
     - prefab: {fileID: 4151231379349595449, guid: 4b6de44989d34445597419cd53f15c64, type: 3}
-      percent: 20
+      percent: 5
     - prefab: {fileID: 1947472328766691115, guid: 820e6f8caa5294584909139f84ebc164, type: 3}
-      percent: 15
-  - name: Upgrades
-    place: 0
-    amount: 1
-    min: 0
-    max: 1
-    randomTurn: 25
-    beside:
-      distance: 1
-      faceIt: 1
-      scatteredFirstFloor: 0
-      scatteredLastFloor: 0
-    choices:
-    - prefab: {fileID: 1253709407871995078, guid: dc07147de6dfe48e688e53aa070a70dc, type: 3}
-      percent: 16.666666
-    - prefab: {fileID: 8231363588455490554, guid: 90b0185b0acd642ecb498ee735b9dd52, type: 3}
-      percent: 16.666666
-    - prefab: {fileID: 3947959241872606392, guid: 97ddd360eeffe4e0183efefcefff5856, type: 3}
-      percent: 16.666666
-    - prefab: {fileID: 5864066334255472975, guid: 40e8216e94ca0414e93519176f1d1cc8, type: 3}
-      percent: 16.666666
-    - prefab: {fileID: 1368987605725766106, guid: a6cbce6bec7ae48d49657d52372869aa, type: 3}
-      percent: 16.666666
-    - prefab: {fileID: 3794884678512839587, guid: 7286756daf0264c03a50b8d4d9656633, type: 3}
-      percent: 16.666666
+      percent: 3

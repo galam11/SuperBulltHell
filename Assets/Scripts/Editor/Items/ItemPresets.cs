@@ -15,7 +15,7 @@ public static class ItemPresets
         /// <summary>Also the name of its picture.</summary>
         public string Name;
         public Action<ItemDefinition> Fill;
-        /// <summary>Lasts the whole run and is found in its own spawn group.</summary>
+        /// <summary>Strong and lasts the whole run: offered on safe floors, not found lying around.</summary>
         public bool IsUpgrade;
     }
 
@@ -57,21 +57,21 @@ public static class ItemPresets
             Stat(i, PlayerStat.MoveSpeed, 25f);
         } },
 
-        // Upgrades: they stay the whole run and work better together. All made only of rules.
+        // Upgrades: they stay the whole run and work better together. Stronger than what lies on the floor.
         new Preset { Name = "Steady Hand", IsUpgrade = true, Fill = i =>
         {
             i.story = "Your pulse waits for the shot.";
             i.rules.Add(new ItemRule
             {
                 when = PlayerEvent.Always,
-                conditions = { new CountCondition { what = PlayerCount.SecondsStill, amount = 1f } },
+                conditions = { new CountCondition { what = PlayerCount.SecondsStill, amount = 0.5f } },
                 effects = { Percent(PlayerStat.ShotTimePush, -100f) },
             });
         } },
         new Preset { Name = "Zero Pulse", IsUpgrade = true, Fill = i =>
         {
             i.story = "The world almost stops. So does your heart.";
-            Stat(i, PlayerStat.TimeWhenStill, -70f);
+            Stat(i, PlayerStat.TimeWhenStill, -85f);
             i.effects.Add(new StatEffect { stat = PlayerStat.MaxHp, unit = StatUnit.Flat, amount = -1f });
         } },
         new Preset { Name = "Adrenaline", IsUpgrade = true, Fill = i =>
@@ -80,8 +80,8 @@ public static class ItemPresets
             i.rules.Add(new ItemRule
             {
                 when = PlayerEvent.LostHp,
-                effects = { Percent(PlayerStat.MoveSpeed, 40f) },
-                lasts = new() { lifetime = ItemLifetime.Seconds, seconds = 3f },
+                effects = { Percent(PlayerStat.MoveSpeed, 60f) },
+                lasts = new() { lifetime = ItemLifetime.Seconds, seconds = 4f },
             });
         } },
         new Preset { Name = "No Looking Back", IsUpgrade = true, Fill = i =>
@@ -91,7 +91,7 @@ public static class ItemPresets
             {
                 when = PlayerEvent.FloorCleared,
                 conditions = { new CountCondition { what = PlayerCount.HitsThisFloor, compare = CountCompare.AtMost, amount = 0f } },
-                effects = { Percent(PlayerStat.MoveSpeed, 6f) },
+                effects = { Percent(PlayerStat.MoveSpeed, 10f) },
                 lasts = new() { lifetime = ItemLifetime.UntilEvent, until = PlayerEvent.LostHp },
                 maxStacks = 5,
             });
@@ -104,7 +104,7 @@ public static class ItemPresets
         new Preset { Name = "Shockwave", IsUpgrade = true, Fill = i =>
         {
             i.story = "They feel it too.";
-            i.rules.Add(new ItemRule { when = PlayerEvent.ArmorBroke, effects = { new ZombiesAroundEffect { radius = 4f } } });
+            i.rules.Add(new ItemRule { when = PlayerEvent.ArmorBroke, effects = { new ZombiesAroundEffect { radius = 6f } } });
         } },
     };
 

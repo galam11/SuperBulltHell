@@ -18,8 +18,8 @@ MonoBehaviour:
   story: The world almost stops. So does your heart.
   use: 0
   effects:
-  - rid: 1353610419229687887
-  - rid: 1353610419229687888
+  - rid: 1353610419229687899
+  - rid: 1353610419229687900
   rules: []
   lasts:
     lifetime: 0
@@ -29,16 +29,16 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 1353610419229687887
+    - rid: 1353610419229687899
       type: {class: StatEffect, ns: , asm: Assembly-CSharp}
       data:
         stat: 2
         unit: 0
-        amount: -70
+        amount: -85
         grows: 0
         forEach: 1
         atMost: 10
-    - rid: 1353610419229687888
+    - rid: 1353610419229687900
       type: {class: StatEffect, ns: , asm: Assembly-CSharp}
       data:
         stat: 0

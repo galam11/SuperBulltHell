@@ -40,7 +40,7 @@ public class BannerView : MonoBehaviour
                 Show($"FLOOR {floor.FloorNumber}", "Regenerated", 1f);
                 break;
             default:
-                if (floor.IsSafe) Show($"FLOOR {FloorLabel(floor)}  -  SAFE", "Survivors resupply you: HP and ammo restored.", longBannerSeconds);
+                if (floor.IsSafe) Show($"FLOOR {FloorLabel(floor)}  -  SAFE", "Survivors patch you up. Take one upgrade.", longBannerSeconds);
                 else Show($"FLOOR {FloorLabel(floor)}", Subtitle(floor), floorBannerSeconds);
                 break;
         }

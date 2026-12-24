@@ -22,9 +22,9 @@ MonoBehaviour:
   - when: 5
     everyNth: 1
     conditions:
-    - rid: 1353610419229687890
+    - rid: 1353610419229687903
     effects:
-    - rid: 1353610419229687891
+    - rid: 1353610419229687904
     lasts:
       lifetime: 3
       seconds: 5
@@ -40,18 +40,18 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 1353610419229687890
+    - rid: 1353610419229687903
       type: {class: CountCondition, ns: , asm: Assembly-CSharp}
       data:
         what: 3
         compare: 1
         amount: 0
-    - rid: 1353610419229687891
+    - rid: 1353610419229687904
       type: {class: StatEffect, ns: , asm: Assembly-CSharp}
       data:
         stat: 1
         unit: 0
-        amount: 6
+        amount: 10
         grows: 0
         forEach: 1
         atMost: 10
