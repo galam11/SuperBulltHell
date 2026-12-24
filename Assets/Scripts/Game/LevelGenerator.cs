@@ -31,6 +31,17 @@ public class LevelGenerator : MonoBehaviour
     /// <summary>Raised after a floor is generated and set as current.</summary>
     public event Action<GeneratedFloor> Generated;
 
+    void Awake()
+    {
+        // "Play this floor" in Special Floors: a tower of only that floor, with this tower's rules.
+        var special = DevStartFloor.ConsumeSpecial();
+        if (special == null) return;
+        var only = ScriptableObject.CreateInstance<TowerAsset>();
+        if (tower != null) only.rules = tower.rules;
+        only.sections.Add(new TowerSection { name = special.name, special = special });
+        tower = only;
+    }
+
     public GeneratedFloor Generate(int floorNumber, int seed)
     {
         if (tower == null)

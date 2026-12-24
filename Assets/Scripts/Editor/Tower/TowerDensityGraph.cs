@@ -71,9 +71,9 @@ public class TowerDensityGraph
     static float CapOf(TowerAsset tower, int floor)
     {
         var section = tower.SectionFor(floor);
-        var template = section?.template;
-        if (template == null || template.safeFloor) return 0f;
-        int zones = tower.TryGetLocked(floor, out var layout) ? layout.zoneCount : template.zoneCount;
+        var template = section?.Template;
+        if (template == null || section.special != null && !section.special.zombies) return 0f;
+        int zones = section.special != null && section.special.HasLayout ? section.special.layout.zoneCount : tower.TryGetLocked(floor, out var layout) ? layout.zoneCount : template.zoneCount;
         return zones * tower.rules.ZoneDensityCapFor(floor, section);
     }
 
@@ -83,7 +83,8 @@ public class TowerDensityGraph
         while (nextFloor <= floors && EditorApplication.timeSinceStartup < stop)
         {
             var template = tower.TemplateFor(nextFloor);
-            bool locked = tower.TryGetLocked(nextFloor, out _);
+            var special = tower.SectionFor(nextFloor)?.special;
+            bool locked = special != null ? special.HasLayout : tower.TryGetLocked(nextFloor, out _);
             int seeds = template == null ? 0 : locked ? 1 : SeedsPerFloor;
             if (nextSeed < seeds)
             {
@@ -106,7 +107,10 @@ public class TowerDensityGraph
         foreach (var pattern in tower.rules.patterns)
             if (pattern != null) text.Append(pattern.cost).Append(',').Append(pattern.interest).Append(',').Append(pattern.density).Append((int)pattern.placement);
         foreach (var section in tower.sections)
-            if (section.template != null) text.Append(EditorJsonUtility.ToJson(section.template));
+        {
+            if (section.special != null) text.Append(EditorJsonUtility.ToJson(section.special));
+            if (section.Template != null) text.Append(EditorJsonUtility.ToJson(section.Template));
+        }
         return text.ToString();
     }
 }

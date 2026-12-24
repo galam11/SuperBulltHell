@@ -20,6 +20,9 @@ public class HordeEmitter : MonoBehaviour
     public PatternDefinition Pattern => pattern;
     public SpawnPoint Point => point;
 
+    /// <summary>1 = the pattern's own pace.</summary>
+    public float Pace { get; set; } = 1f;
+
     public void Init(PatternDefinition horde, PatternStage stage, Bullet prefab, float startDelay)
     {
         pattern = horde;
@@ -33,7 +36,7 @@ public class HordeEmitter : MonoBehaviour
     {
         if (player == null || zombiePrefab == null) return;
         var target = PlayerMovement.Instance;
-        player.Advance(Time.deltaTime * FireRateMultiplier, target != null ? (Vector2?)target.transform.position : null);
+        player.Advance(Time.deltaTime * FireRateMultiplier * Pace, target != null ? (Vector2?)target.transform.position : null);
     }
 
     void SpawnZombie(ZombieLaunch launch)

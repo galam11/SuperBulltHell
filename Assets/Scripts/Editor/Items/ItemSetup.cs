@@ -74,9 +74,7 @@ public static class ItemSetup
             offer = new GameObject("Upgrade Offer").AddComponent<UpgradeOffer>();
             offer.transform.SetParent(Object.FindAnyObjectByType<LevelGenerator>().transform, false);
         }
-        Fill(offer, "run", run);
         Fill(offer, "items", items);
-        Fill(offer, "pool", AssetDatabase.LoadAssetAtPath<UpgradePool>(PoolPath));
         Fill(offer, "choicePrefab", AssetDatabase.LoadAssetAtPath<ItemPickup>(ChoicePath));
         var view = Object.FindAnyObjectByType<ItemsView>();
         var hud = Object.FindAnyObjectByType<HudView>();

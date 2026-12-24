@@ -49,6 +49,7 @@ public class ObjectPlacer
         noBlockers.UnionWith(safePath ?? PathValidator.FindSafePath(grid, null) ?? new List<Vector2Int>());
         noBlockers.UnionWith(grid.DeskCells);
         covered.UnionWith(grid.DeskCells);
+        covered.UnionWith(grid.KeepClear);
         blockers.UnionWith(grid.DeskCells);
         foreach (var point in grid.SpawnPoints)
             for (int i = 0; i < point.Width; i++)

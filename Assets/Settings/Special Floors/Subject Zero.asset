@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b0d2e01fc86447af831d7ad4af9346b, type: 3}
+  m_Name: Subject Zero
+  m_EditorClassIdentifier: Assembly-CSharp::SpecialFloor
+  title: SUBJECT ZERO
+  openingLine: The first one the serum broke.
+  titleSeconds: 2.4
+  template: {fileID: 11400000, guid: a94526217c582449887dd01543066eb7, type: 2}
+  environment: {fileID: 0}
+  handMade: 0
+  layout:
+    width: 0
+    height: 0
+    zoneCount: 3
+    clearColumns: 4
+    cells: 
+    desks: []
+    entrance: {x: 0, y: 0}
+    exit: {x: 0, y: 0}
+    spawns: []
+    rooms: []
+  zombies: 0
+  hordeSpeedsUp: 0
+  parts:
+  - rid: 1353610419229687910
+  - rid: 1353610419229687911
+  - rid: 1353610419229687912
+  references:
+    version: 2
+    RefIds:
+    - rid: 1353610419229687910
+      type: {class: BossPart, ns: , asm: Assembly-CSharp}
+      data:
+        name: Subject Zero
+        prefab: {fileID: 3681475591193057640, guid: 69db3bb23cb71486a8d087391c3016bb, type: 3}
+        spot:
+          from: 0
+          offset: {x: 0, y: 0}
+        hitPoints: 30
+        phases:
+        - fromHpPercent: 100
+          patterns:
+          - {fileID: 11400000, guid: 0ddb94ba309c64e5b9b088c52b9ed9ca, type: 2}
+          pace: 1
+          line: 
+        - fromHpPercent: 60
+          patterns:
+          - {fileID: 11400000, guid: 3967fc1b427d94aa1aca1df5c2d26f22, type: 2}
+          pace: 1
+          line: The whole horde moves like one hand.
+        - fromHpPercent: 25
+          patterns:
+          - {fileID: 11400000, guid: f55043296d0fd4b3ca5cb3b7c8f56b97, type: 2}
+          - {fileID: 11400000, guid: 0ddb94ba309c64e5b9b088c52b9ed9ca, type: 2}
+          pace: 1.3
+          line: It is losing control.
+    - rid: 1353610419229687911
+      type: {class: PlacePart, ns: , asm: Assembly-CSharp}
+      data:
+        prefab: {fileID: 6119623990721364510, guid: d2e7cabefccf543b9abfb596af29c408, type: 3}
+        spot:
+          from: 1
+          offset: {x: 4, y: 4}
+        againAfterSeconds: 8
+    - rid: 1353610419229687912
+      type: {class: PlacePart, ns: , asm: Assembly-CSharp}
+      data:
+        prefab: {fileID: 6119623990721364510, guid: d2e7cabefccf543b9abfb596af29c408, type: 3}
+        spot:
+          from: 1
+          offset: {x: 4, y: -4}
+        againAfterSeconds: 8

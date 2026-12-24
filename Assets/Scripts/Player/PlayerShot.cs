@@ -66,6 +66,13 @@ public class PlayerShot : MonoBehaviour
             return false;
         }
 
+        var target = ShotTarget.FindOverlap(p, radius);
+        if (target != null)
+        {
+            target.TakeShot(velocity);
+            return false;
+        }
+
         // Iterate backwards: killing swap-removes from the list.
         var zombies = Zombie.All;
         for (int i = zombies.Count - 1; i >= 0 && i < zombies.Count; i--)

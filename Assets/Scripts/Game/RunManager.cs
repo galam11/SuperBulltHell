@@ -21,6 +21,7 @@ public class RunManager : MonoBehaviour
     [SerializeField] PlayerHealth health;
     [SerializeField] PlayerShooter shooter;
     [SerializeField] PlayerItems items;
+    [SerializeField] SpecialFloorRunner specialFloors;
     [Tooltip("Distance from the stairwell center that counts as reaching it.")]
     [SerializeField, Min(0.05f)] float exitRadius = 0.45f;
 
@@ -91,7 +92,6 @@ public class RunManager : MonoBehaviour
         var floor = level.Generate(FloorNumber, seed);
         horde.Spawn(floor);
         spawner.Spawn(floor.Grid);
-        if (floor.IsSafe) health.Restore(); // survivors resupply you
 
         health.Invincible = false;
         state = State.Playing;
@@ -118,7 +118,7 @@ public class RunManager : MonoBehaviour
         }
 
         var grid = level.Current?.Grid;
-        if (grid == null) return;
+        if (grid == null || specialFloors != null && !specialFloors.ExitIsOpen) return;
         Vector2 exit = FloorGrid.Center(grid.Exit);
         if (((Vector2)spawner.Player.transform.position - exit).sqrMagnitude < exitRadius * exitRadius)
         {

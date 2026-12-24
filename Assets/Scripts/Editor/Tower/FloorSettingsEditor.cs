@@ -39,11 +39,10 @@ public class FloorSettingsEditor : Editor
     /// <summary>Spawns come only from room stamps: warn when none of this template's stamps has one.</summary>
     static void DrawSpawnWarning(FloorSettings settings)
     {
-        if (settings.safeFloor) return;
         if (settings.roomStamps != null)
             foreach (var choice in settings.roomStamps)
                 if (choice != null && choice.IsUsable && choice.stamp.HasSpawns) return;
         EditorGUILayout.HelpBox("No room here has a spawn (door, elevator, window or vent), so floors from this " +
-                                "template have no zombies.", MessageType.Warning);
+                                "template have no zombies. Fine for a special floor without them.", MessageType.Warning);
     }
 }

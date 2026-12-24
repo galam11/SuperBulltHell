@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Base of the builder windows (weapons, items): every asset of one kind on the left (new, duplicate, rename, delete), the
+/// Base of the builder windows (weapons, items, special floors): every asset of one kind on the left (new, duplicate, rename, delete), the
 /// selected one on the right in its own Inspector.
 /// </summary>
 public abstract class DefinitionWindow<T> : EditorWindow where T : ScriptableObject
@@ -106,7 +106,7 @@ public abstract class DefinitionWindow<T> : EditorWindow where T : ScriptableObj
             if (GUILayout.Button("Show in Project", EditorStyles.toolbarButton, GUILayout.Width(100))) EditorGUIUtility.PingObject(selected);
             if (GUILayout.Button("Duplicate", EditorStyles.toolbarButton, GUILayout.Width(70))) Duplicate();
             if (GUILayout.Button("Delete", EditorStyles.toolbarButton, GUILayout.Width(55)) &&
-                EditorUtility.DisplayDialog($"Delete {Noun}", $"Move {selected.name} and its pickup prefab to the trash?", "Delete", "Cancel"))
+                EditorUtility.DisplayDialog($"Delete {Noun}", $"Move {selected.name}{(FindPickup(selected) != null ? " and its pickup prefab" : "")} to the trash?", "Delete", "Cancel"))
             {
                 var pickup = FindPickup(selected);
                 if (pickup != null) AssetDatabase.MoveAssetToTrash(AssetDatabase.GetAssetPath(pickup));

@@ -31,6 +31,12 @@ public class BannerView : MonoBehaviour
 
     void OnFloorStarted(GeneratedFloor floor, FloorStartReason reason)
     {
+        var special = floor.Special;
+        if (special != null && reason != FloorStartReason.Regenerate)
+        {
+            Show(special.title, special.openingLine, special.titleSeconds);
+            return;
+        }
         switch (reason)
         {
             case FloorStartReason.RunStart:
@@ -40,8 +46,7 @@ public class BannerView : MonoBehaviour
                 Show($"FLOOR {floor.FloorNumber}", "Regenerated", 1f);
                 break;
             default:
-                if (floor.IsSafe) Show($"FLOOR {FloorLabel(floor)}  -  SAFE", "Survivors patch you up. Take one upgrade.", longBannerSeconds);
-                else Show($"FLOOR {FloorLabel(floor)}", Subtitle(floor), floorBannerSeconds);
+                Show($"FLOOR {FloorLabel(floor)}", Subtitle(floor), floorBannerSeconds);
                 break;
         }
     }

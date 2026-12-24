@@ -226,7 +226,7 @@ public class TowerBuilderWindow : EditorWindow
         var property = serializedTower.FindProperty("sections");
         var list = new ReorderableList(serializedTower, property, true, true, true, true)
         {
-            elementHeight = EditorGUIUtility.singleLineHeight * 4 + 16,
+            elementHeight = EditorGUIUtility.singleLineHeight * 5 + 18,
             drawHeaderCallback = r => EditorGUI.LabelField(r, "Structure  (top = first floors)"),
         };
         list.onAddCallback = l =>
@@ -236,6 +236,7 @@ public class TowerBuilderWindow : EditorWindow
             var element = property.GetArrayElementAtIndex(i);
             element.FindPropertyRelative("name").stringValue = $"Section {i + 1}";
             element.FindPropertyRelative("floorCount").intValue = 5;
+            element.FindPropertyRelative("special").objectReferenceValue = null;
             if (i == 0) element.FindPropertyRelative("template").objectReferenceValue = FindFirst<FloorSettings>();
         };
         list.drawElementCallback = (rect, index, active, focused) =>
@@ -247,24 +248,39 @@ public class TowerBuilderWindow : EditorWindow
             var row3 = new Rect(rect.x, rect.y + 8 + line * 2, rect.width, line);
 
             int first = tower.FirstFloorOf(index);
-            int count = Mathf.Max(1, element.FindPropertyRelative("floorCount").intValue);
+            var specialProp = element.FindPropertyRelative("special");
+            bool special = specialProp.objectReferenceValue != null;
+            int count = special ? 1 : Mathf.Max(1, element.FindPropertyRelative("floorCount").intValue);
             var template = element.FindPropertyRelative("template").objectReferenceValue as FloorSettings;
             string range = count == 1 ? $"Floor {first}" : $"Floors {first}-{first + count - 1}";
-            if (template != null && template.safeFloor) range += "  SAFE";
 
             float nameWidth = Mathf.Min(120f, row1.width * 0.4f);
             EditorGUI.PropertyField(new Rect(row1.x, row1.y, nameWidth, line), element.FindPropertyRelative("name"), GUIContent.none);
-            EditorGUI.PropertyField(new Rect(row1.x + nameWidth + 4, row1.y, row1.width - nameWidth - 4, line),
-                element.FindPropertyRelative("template"), GUIContent.none);
+            using (new EditorGUI.DisabledScope(special))
+                EditorGUI.PropertyField(new Rect(row1.x + nameWidth + 4, row1.y, row1.width - nameWidth - 4, line),
+                    element.FindPropertyRelative("template"), GUIContent.none);
+
+            // One special floor (roof, safe zone, boss) in place of the template and the floor count.
+            var row5 = new Rect(rect.x, rect.y + 12 + line * 4, rect.width, line);
+            EditorGUI.LabelField(new Rect(row5.x, row5.y, 50, line), new GUIContent("Special",
+                "Makes this section one special floor (roof, safe zone, boss). Make them in SuperBulltHell > Special Floors."));
+            EditorGUI.PropertyField(new Rect(row5.x + 50, row5.y, row5.width - 104, line), specialProp, GUIContent.none);
+            using (new EditorGUI.DisabledScope(!special))
+                if (GUI.Button(new Rect(row5.xMax - 50, row5.y, 50, line), "Edit"))
+                    SpecialFloorsWindow.Open((SpecialFloor)specialProp.objectReferenceValue);
 
             EditorGUI.LabelField(new Rect(row2.x, row2.y, 50, line), "Floors");
             var countProp = element.FindPropertyRelative("floorCount");
-            if (GUI.Button(new Rect(row2.x + 50, row2.y, 22, line), "-")) countProp.intValue = Mathf.Max(1, countProp.intValue - 1);
-            countProp.intValue = Mathf.Max(1, EditorGUI.IntField(new Rect(row2.x + 74, row2.y, 40, line), countProp.intValue));
-            if (GUI.Button(new Rect(row2.x + 116, row2.y, 22, line), "+")) countProp.intValue++;
-            if (template == null) range += "  (no template: fallback)";
+            using (new EditorGUI.DisabledScope(special))
+            {
+                if (GUI.Button(new Rect(row2.x + 50, row2.y, 22, line), "-")) countProp.intValue = Mathf.Max(1, countProp.intValue - 1);
+                countProp.intValue = Mathf.Max(1, EditorGUI.IntField(new Rect(row2.x + 74, row2.y, 40, line), countProp.intValue));
+                if (GUI.Button(new Rect(row2.x + 116, row2.y, 22, line), "+")) countProp.intValue++;
+            }
+            if (special) range += "  SPECIAL";
+            else if (template == null) range += "  (no template: fallback)";
             EditorGUI.LabelField(new Rect(row2.x + 144, row2.y, row2.width - 144, line), range,
-                template == null ? EditorStyles.boldLabel : EditorStyles.miniLabel);
+                template == null && !special ? EditorStyles.boldLabel : EditorStyles.miniLabel);
 
             // How much more (or less) these floors hold than the tower's own rules give them.
             var row4 = new Rect(rect.x, rect.y + 10 + line * 3, rect.width, line);
@@ -326,7 +342,7 @@ public class TowerBuilderWindow : EditorWindow
                 lastSection = sectionIndex;
                 EditorGUILayout.LabelField(tower.sections[sectionIndex].name, EditorStyles.boldLabel);
             }
-            FloorRow(floor, tower.FindLocked(floor) != null, tower.TemplateFor(floor));
+            FloorRow(floor, tower.FindLocked(floor) != null, tower.sections[sectionIndex].special);
         }
 
         bool header = false;
@@ -342,10 +358,9 @@ public class TowerBuilderWindow : EditorWindow
         }
     }
 
-    void FloorRow(int floor, bool locked, FloorSettings template)
+    void FloorRow(int floor, bool locked, SpecialFloor special)
     {
-        string label = $"{floor,3}  {(locked ? "LOCKED" : "random")}";
-        if (template != null && template.safeFloor) label += "  SAFE";
+        string label = $"{floor,3}  {(special != null ? special.title : locked ? "LOCKED" : "random")}";
         var style = new GUIStyle(EditorStyles.label) { fontStyle = locked ? FontStyle.Bold : FontStyle.Normal };
         bool selected = floor == selectedFloor;
         var rect = GUILayoutUtility.GetRect(new GUIContent(label), style);
@@ -370,17 +385,47 @@ public class TowerBuilderWindow : EditorWindow
         var section = tower.SectionFor(floor);
         var template = section?.template;
         var locked = tower.FindLocked(floor);
-        bool safe = template != null && template.safeFloor;
+        if (section?.special != null)
+        {
+            DrawSpecialFloor(floor, section.special, locked != null);
+            return;
+        }
 
         EditorGUILayout.LabelField(
             $"Floor {floor}   {(section != null ? section.name : "past the end")}   " +
-            $"{(template != null ? template.name : "")}{(safe ? "   SAFE" : "")}", EditorStyles.boldLabel);
+            $"{(template != null ? template.name : "")}", EditorStyles.boldLabel);
 
-        if (locked == null) DrawRandomFloor(floor, template, safe);
-        else DrawLockedFloor(floor, locked, template, safe);
+        if (locked == null) DrawRandomFloor(floor, template);
+        else DrawLockedFloor(floor, locked, template);
     }
 
-    void DrawRandomFloor(int floor, FloorSettings template, bool safe)
+    /// <summary>A special floor is only shown here; it is edited in its own window.</summary>
+    void DrawSpecialFloor(int floor, SpecialFloor special, bool alsoLocked)
+    {
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField($"Floor {floor}   {special.name}   SPECIAL", EditorStyles.boldLabel);
+            if (GUILayout.Button("Edit", GUILayout.Width(70))) SpecialFloorsWindow.Open(special);
+            if (GUILayout.Button("Play from here", GUILayout.Width(110))) PlayFrom(floor);
+        }
+        if (alsoLocked)
+            EditorGUILayout.HelpBox("This floor number is also locked. The special floor wins; the locked one is not played.", MessageType.Warning);
+        if (special.template == null)
+        {
+            EditorGUILayout.HelpBox("This special floor has no template.", MessageType.Warning);
+            return;
+        }
+        if (Event.current.type == EventType.Layout || preview == null)
+        {
+            preview = TowerPipeline.Generate(tower, floor, 1000 + floor * 7919, special.template, runSettings);
+            previewLayout = FloorLayout.FromGenerated(preview, special.template);
+        }
+        DrawStatus(preview);
+        var area = GUILayoutUtility.GetRect(10, 10, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+        painter.OnGUI(area, previewLayout, preview, false);
+    }
+
+    void DrawRandomFloor(int floor, FloorSettings template)
     {
         if (template == null)
         {
@@ -407,7 +452,7 @@ public class TowerBuilderWindow : EditorWindow
 
         if (Event.current.type == EventType.Layout || preview == null)
         {
-            preview = FloorPipeline.Generate(floor, seed, template, runSettings, tower.rules, tower.SectionFor(floor), safe);
+            preview = FloorPipeline.Generate(floor, seed, template, runSettings, tower.rules, tower.SectionFor(floor), false);
             previewLayout = FloorLayout.FromGenerated(preview, template);
         }
         DrawStatus(preview);
@@ -415,7 +460,7 @@ public class TowerBuilderWindow : EditorWindow
         painter.OnGUI(area, previewLayout, preview, false);
     }
 
-    void DrawLockedFloor(int floor, LockedFloor locked, FloorSettings template, bool safe)
+    void DrawLockedFloor(int floor, LockedFloor locked, FloorSettings template)
     {
         var layout = locked.layout;
         using (new EditorGUILayout.HorizontalScope())
@@ -423,7 +468,7 @@ public class TowerBuilderWindow : EditorWindow
             if (GUILayout.Button("Regenerate", GUILayout.Width(100)) && template != null &&
                 EditorUtility.DisplayDialog("Regenerate floor", $"Replace floor {floor}'s layout with a new random one? (Undo works)", "Regenerate", "Cancel"))
             {
-                var fresh = FloorPipeline.Generate(floor, Random.Range(1, 999999), template, runSettings, tower.rules, tower.SectionFor(floor), safe);
+                var fresh = FloorPipeline.Generate(floor, Random.Range(1, 999999), template, runSettings, tower.rules, tower.SectionFor(floor), false);
                 Undo.RecordObject(tower, "Regenerate floor");
                 locked.layout = FloorLayout.FromGenerated(fresh, template);
                 EditorUtility.SetDirty(tower);
@@ -454,7 +499,7 @@ public class TowerBuilderWindow : EditorWindow
         DrawBrushBar();
 
         if (Event.current.type == EventType.Layout || preview == null || preview.Grid == null)
-            preview = FloorPipeline.FromLayout(floor, layout, template, runSettings, tower.rules, tower.SectionFor(floor), safe);
+            preview = FloorPipeline.FromLayout(floor, layout, template, runSettings, tower.rules, tower.SectionFor(floor), false);
         DrawStatus(preview);
 
         using (new EditorGUILayout.HorizontalScope())
@@ -499,7 +544,7 @@ public class TowerBuilderWindow : EditorWindow
         if (floor == null) return;
         int patterns = floor.Director?.Picks.Count ?? 0;
         string budget = floor.Director != null ? $"   cost {floor.Director.Spent}   density {floor.Director.DensityUsed}/{floor.Director.DensityCap}" : "";
-        if (!floor.IsSafe && floor.Grid != null && floor.Grid.SpawnPoints.Count == 0)
+        if (!floor.NoZombies && floor.Grid != null && floor.Grid.SpawnPoints.Count == 0)
             EditorGUILayout.HelpBox("No spawn points: no zombies on this floor. Spawns come only from rooms: give the " +
                                     "template stamps with doors / elevators / windows / vents.", MessageType.Warning);
         if (floor.SafePath == null)

@@ -35,6 +35,7 @@ public static class GameSceneBuilder
         ObjectSpawnSetup.CreateItemsAndSpawns(env, s.art);
         WeaponSetup.AddWeaponSpawns(env, s.art);
         ItemSetup.AddItemSpawns(env, s.art);
+        SpecialFloorSetup.CreateAssets(s.art, s.run);
 
         // Camera and light.
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -95,8 +96,6 @@ public static class GameSceneBuilder
         Set(run, "spawner", spawner);
         Set(run, "health", health);
         Set(run, "shooter", shooter);
-        var survivors = Child(levelGo, "Survivors").AddComponent<SurvivorGroup>();
-        Set(survivors, "run", run);
         ObjectSpawnSetup.AddToLevel(levelGo.transform, run);
         var autopilot = runGo.AddComponent<PathAutopilot>();
         Set(autopilot, "level", level);
@@ -117,6 +116,7 @@ public static class GameSceneBuilder
         Set(ui.AddComponent<DebugPanelView>(), "level", level);
         WeaponSetup.ConnectScene();
         ItemSetup.ConnectScene();
+        SpecialFloorSetup.ConnectScene();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildSettings();
