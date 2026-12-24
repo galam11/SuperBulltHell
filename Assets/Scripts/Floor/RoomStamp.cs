@@ -17,7 +17,7 @@ public enum RoomAnchor
 /// A small hand-painted piece of a floor (meeting room, desk row, server racks, closet...).
 /// Templates list stamps in <see cref="FloorSettings.roomStamps"/> (with a weight per template);
 /// <see cref="RoomPlacer"/> puts copies on the floor.
-/// The shape reuses <see cref="FloorLayout"/>: cells (floor / wall / glass), desks and vents.
+/// The shape reuses <see cref="FloorLayout"/>: cells (floor / wall / glass), desks, furniture and vents.
 /// Its entrance, exit and zone fields are ignored. AgainstWall stamps can also hold doors, elevators and
 /// windows for the outer wall (<see cref="wallSpawns"/>): spawn points come only from stamps.
 /// </summary>
@@ -79,6 +79,8 @@ public class RoomStamp : ScriptableObject
                     resized.Set(x, y, old.Get(x, y));
             foreach (var desk in old.desks)
                 if (resized.InGrid(desk.x, desk.y)) resized.desks.Add(desk);
+            foreach (var piece in old.furniture)
+                if (resized.Holds(piece.Rect)) resized.furniture.Add(piece);
             foreach (var spawn in old.spawns)
                 if (spawn.kind == SpawnKind.Vent && resized.InGrid(spawn.cell.x, spawn.cell.y)) resized.spawns.Add(spawn);
         }

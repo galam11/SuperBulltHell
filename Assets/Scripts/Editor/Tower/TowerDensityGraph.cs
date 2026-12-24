@@ -15,6 +15,7 @@ public class TowerDensityGraph
     static readonly Color[] SectionColors =
     {
         new(0.36f, 0.62f, 0.9f), new(0.35f, 0.75f, 0.6f), new(0.9f, 0.66f, 0.33f), new(0.75f, 0.52f, 0.85f),
+        new(0.88f, 0.45f, 0.45f),
     };
     static readonly Color Background = new(0f, 0f, 0f, 0.2f), CapColor = new(1f, 1f, 1f, 0.75f);
 

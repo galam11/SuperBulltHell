@@ -101,6 +101,7 @@ public static class ModelPictureMaker
             if (mesh == null) continue;
 
             var points = mesh.vertices;
+            var uvs = mesh.uv;
             var bones = BoneMatrices(skinned, mesh);
             var weights = mesh.boneWeights;
             for (int i = 0; i < points.Length; i++)
@@ -109,10 +110,20 @@ public static class ModelPictureMaker
             var materials = renderer.sharedMaterials;
             for (int s = 0; s < mesh.subMeshCount; s++)
             {
-                var color = ColorOf(materials.Length > 0 ? materials[Mathf.Min(s, materials.Length - 1)] : null);
+                var material = materials.Length > 0 ? materials[Mathf.Min(s, materials.Length - 1)] : null;
+                var color = ColorOf(material);
+                var paint = uvs.Length == points.Length ? PaintOf(material) : null;
                 var indices = mesh.GetTriangles(s);
                 for (int i = 0; i < indices.Length; i += 3)
+                {
+                    if (paint != null)
+                    {
+                        var uv = (uvs[indices[i]] + uvs[indices[i + 1]] + uvs[indices[i + 2]]) / 3f;
+                        color = paint.GetPixelBilinear(uv.x, uv.y);
+                    }
                     triangles.Add(new Triangle { A = points[indices[i]], B = points[indices[i + 1]], C = points[indices[i + 2]], Color = color });
+                }
+                if (paint != null) Object.DestroyImmediate(paint);
             }
         }
         RemoveFarParts(triangles);
@@ -132,6 +143,18 @@ public static class ModelPictureMaker
             triangles[i] = new Triangle { A = turn(t.A), B = turn(t.B), C = turn(t.C), Color = t.Color };
         }
         return triangles;
+    }
+
+    /// <summary>A readable copy of the material's texture (KayKit models take their colors from one), or null.</summary>
+    static Texture2D PaintOf(Material material)
+    {
+        var texture = material == null ? null : material.HasProperty("_BaseMap") ? material.GetTexture("_BaseMap")
+            : material.HasProperty("_MainTex") ? material.GetTexture("_MainTex") : null;
+        string path = texture != null ? AssetDatabase.GetAssetPath(texture) : "";
+        if (!path.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase)) return null;
+        var copy = new Texture2D(2, 2);
+        copy.LoadImage(File.ReadAllBytes(path));
+        return copy;
     }
 
     /// <summary>The material's color. Models without colors (white materials) get one from the material's name.</summary>

@@ -4,9 +4,9 @@ using UnityEngine;
 /// <summary>
 /// Puts copies of a template's hand-painted <see cref="RoomStamp"/>s on a floor.
 /// For each room: pick a stamp by the template's weight (another one if it does not fit; the first
-/// <see cref="FloorSettings.spawnRoomsMin"/> rooms, plus the tower's extra ones, only from stamps with spawns), try random spots (against the
+/// <see cref="FloorSettings.spawnRoomsMin"/> rooms, and the tower's extra ones at the end, only from stamps with spawns), try random spots (against the
 /// top/bottom wall or anywhere, optionally mirrored, Anywhere stamps also turned 90/180/270 degrees) and keep the first spot where
-///   - every wall, glass, desk and vent cell lands inside the floor on a free, non-reserved cell
+///   - every wall, glass, desk, furniture and vent cell lands inside the floor on a free, non-reserved cell
 ///     (reserved = entrance/exit columns and the space around vents),
 ///   - its doors / elevators / windows land in the outer wall on cells no other spawn uses, and
 ///   - the room keeps at least one empty cell between itself and every other room (a corridor).
@@ -28,15 +28,16 @@ public static class RoomPlacer
         int clear = Mathf.Clamp(template.clearColumns, 2, w / 3);
         int firstColumn = clear, lastColumn = w - 1 - clear;
         var roomCells = new bool[w * h]; // every cell covered by an already placed room
-        int roomCount = FloorGenerator.Range(rng, template.roomsMin, Mathf.Max(template.roomsMin, template.roomsMax)) + extraSpawnRooms;
-        int spawnRooms = template.spawnRoomsMin + extraSpawnRooms;
+        // The template's own rooms first, so a deep floor full of extra spawns still looks like its area.
+        int ownRooms = FloorGenerator.Range(rng, template.roomsMin, Mathf.Max(template.roomsMin, template.roomsMax));
+        int roomCount = ownRooms + extraSpawnRooms;
         int placed = 0;
 
         for (int i = 0; i < roomCount; i++)
         {
             for (int pick = 0; pick < StampsPerRoom; pick++)
             {
-                var stamp = PickStamp(template.roomStamps, rng, mustHaveSpawns: i < spawnRooms);
+                var stamp = PickStamp(template.roomStamps, rng, mustHaveSpawns: i < template.spawnRoomsMin || i >= ownRooms);
                 if (stamp == null) return placed;
                 if (TryPlace(grid, stamp, rng, firstColumn, lastColumn, reserved, occupied, roomCells))
                 {
@@ -146,6 +147,15 @@ public static class RoomPlacer
             grid.DeskCells.Add(cell);
         }
 
+        foreach (var piece in shape.furniture)
+        {
+            if (piece.prefab == null) continue;
+            var placed = placement.ToFloor(piece);
+            if (!piece.IsFlat)
+                foreach (var cell in placed.Rect.allPositionsWithin) occupied[cell.y * w + cell.x] = true;
+            grid.AddFurniture(placed);
+        }
+
         foreach (var spawn in shape.spawns)
         {
             if (spawn.kind != SpawnKind.Vent) continue;
@@ -162,12 +172,12 @@ public static class RoomPlacer
                     grid.SpawnPoints.Add(SpawnPoint.Create(spawn.kind, first, Mathf.Max(1, spawn.width), side, grid));
     }
 
-    /// <summary>Wall, glass, desk or vent: cells that need a free spot on the floor.</summary>
+    /// <summary>Wall, glass, desk, furniture or vent: cells that need a free spot on the floor.</summary>
     public static bool IsSolid(FloorLayout shape, int x, int y)
     {
         if (shape.Get(x, y) != CellType.Floor) return true;
         var cell = new Vector2Int(x, y);
-        if (shape.desks.Contains(cell)) return true;
+        if (shape.desks.Contains(cell) || shape.FurnitureAt(cell) >= 0) return true;
         foreach (var spawn in shape.spawns)
             if (spawn.kind == SpawnKind.Vent && spawn.cell == cell) return true;
         return false;

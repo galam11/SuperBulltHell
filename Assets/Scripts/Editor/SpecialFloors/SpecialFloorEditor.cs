@@ -10,14 +10,19 @@ using UnityEngine;
 public class SpecialFloorEditor : Editor
 {
     const float MaxCellSize = 26f;
+    /// <summary>The list on the left of the Special Floors window, and margins.</summary>
+    const float PaletteMargin = 250f;
     const int PreviewFloorNumber = 5;
 
     readonly FloorLayoutPainter painter = new();
+    readonly FurniturePalette palette = new();
     int previewSeed = 1;
     GeneratedFloor preview;
     string previewState = "";
 
     SpecialFloor Floor => (SpecialFloor)target;
+
+    public override bool RequiresConstantRepaint() => painter.HasGhost; // the ghost follows the mouse
 
     void OnEnable() => painter.Changing = () => Undo.RecordObject(Floor, "Paint special floor");
 
@@ -122,6 +127,12 @@ public class SpecialFloorEditor : Editor
                     if (GUILayout.Toggle(painter.Brush == brush, new GUIContent(label, tip), EditorStyles.miniButton)) painter.Brush = brush;
         if (painter.Brush == LayoutBrush.Room)
             painter.RoomStamp = (RoomStamp)EditorGUILayout.ObjectField("Room", painter.RoomStamp, typeof(RoomStamp), false);
+        if (painter.Brush == LayoutBrush.Furniture) palette.Draw(painter, EditorGUIUtility.currentViewWidth - PaletteMargin);
+        if (painter.HasGhost && Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R && !EditorGUIUtility.editingTextField)
+        {
+            painter.Turn();
+            Event.current.Use();
+        }
     }
 
     bool DrawGrid(FloorLayout layout, bool editable)

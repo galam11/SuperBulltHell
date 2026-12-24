@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f10a0f6176ea4b4081a7432c2138775, type: 3}
+  m_Name: Pillars
+  m_EditorClassIdentifier: Assembly-CSharp::RoomStamp
+  anchor: 0
+  canMirror: 1
+  canRotate: 1
+  editorColor: {r: 0.6901961, g: 0.6901961, b: 0.6901961, a: 1}
+  shape:
+    width: 6
+    height: 4
+    zoneCount: 3
+    clearColumns: 4
+    cells: 010000000001000000000000000000000000010000000001
+    desks: []
+    furniture: []
+    entrance: {x: -1, y: -1}
+    exit: {x: -1, y: -1}
+    spawns: []
+    rooms: []
+  wallSpawns: []

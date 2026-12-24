@@ -22,6 +22,13 @@ public class ObjectSpawn : MonoBehaviour
 
     public string Kind => kind != "" ? kind : name.Replace("(Clone)", "");
 
+    /// <summary><see cref="area"/> as it lies on the floor (width and height swap on a turned object).</summary>
+    public Vector2 AreaOnFloor => Desk.IsSideways(transform) ? new Vector2(area.y, area.x) : area;
+
+    /// <summary>The cells it stands on: one, or all cells of a piece of <see cref="Furniture"/>.</summary>
+    public RectInt CellsOnFloor => TryGetComponent<Furniture>(out var furniture) ? furniture.CellsOnFloor
+        : new RectInt(FloorGrid.CellOf(transform.position), Vector2Int.one);
+
     void OnEnable() => All.Add(this);
     void OnDisable() => All.Remove(this);
 

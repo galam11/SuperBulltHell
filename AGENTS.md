@@ -94,7 +94,7 @@ Done:
   (template `FloorSettings` + any floor count); floor list + selected floor = every floor, Random (preview + seed) or Locked
   (baked, then edited in a grid: cells, desks, in/out, spawns + pattern/partner/delay per spawn), regenerate,
   unlock, copy/paste, Play from here. Last floor -> ESCAPED -> new run. `Assets/Settings/Game/Tower.asset`
-  (Offices x5, ServerRoom x5, no locked floors; no safe floor right now) is wired into Game.unity.
+  (Offices, Cafeteria, Gym, ServerRoom, Parking Garage, 5 floors each = 25; no locked floors; no safe floor right now) is wired into Game.unity.
 - **Room stamps** (`feat/room-stamps`): floors are built **only** from hand-painted pieces; the random
   interior walls / glass / desk clusters are gone (Gal: "only what I create"). `RoomStamp` asset = cells, desks,
   vents, size, anchor (Anywhere / AgainstWall), mirror, rotate (`canRotate`: Anywhere stamps may turn
@@ -125,7 +125,7 @@ Done:
   Small items (`LooseItem`) fly off desks that are hit and get pushed by zombies, the player and shots; chairs, boxes and
   big plants block like desks. New item: any prefab; add `LooseItem` (moves) or `Desk` (blocks), or neither (stays put).
   Menu SuperBulltHell > Set Up Object Spawns creates missing items and groups.
-- **Items are assets** (`feat/items`, not merged yet): `ItemDefinition` in `Assets/Settings/Items` = picture, one line of story, how
+- **Items are assets** (`feat/items`): `ItemDefinition` in `Assets/Settings/Items` = picture, one line of story, how
   it is used (at once / from the pocket with **Q**), a list of effects to mix (Stat, Heal, Armor) and how long it lasts (run / floor / seconds,
   max copies). Make them in **SuperBulltHell > Item Builder**, then drop the item into a group of an object's `ObjectSpawn`. Taken with E like
   weapons. **Rules** make an item react: when (12 events, or all the time) + if (conditions) + do (effects), with stacks, cooldown and a limit per floor, all
@@ -137,13 +137,26 @@ Done:
   zombies on / off and a mix of **parts**: Heal, Survivors, Upgrades, Guide (lines of text that wait for a time or for something the player does), Place (any prefab,
   can come back), Hold Out, Boss (HP, phases of horde patterns). A part can keep the **stairwell closed** until it is done. Make them in
   **SuperBulltHell > Special Floors** ("Play this floor" plays it alone), then put one in the "Special" row of a tower section: that section is this one floor.
-  Examples, all first drafts: Roof (first lesson), Safe Zone, Subject Zero (boss). **None is in the tower yet**: Gal wants the areas first.
+  Examples, all first drafts: Roof (first lesson), Safe Zone, Subject Zero (boss). **None is in the tower yet**; the areas Gal wanted first are ready now.
+- **Furniture of any size** (`claude/tower-areas-7b1973`): `Furniture` on a prefab = one piece of N x M cells, painted with the Furniture brush
+  (palette, R turns, Flip) in room stamps and on locked floors. With a `Desk` it blocks (`fixedInPlace` = never moves or breaks);
+  without one it lies flat (lines, mats). New piece: SuperBulltHell > Furniture Maker, or right-click a model / picture > Make Furniture.
+  To change how a piece looks, replace the sprite on the `Art` child of its prefab in `Assets/Prefabs/Furniture`.
+- **Cafeteria** (floors 6-10): `CafeteriaFloorSettings`, 8 stamps in `Rooms/Cafeteria`, look `Cafeteria`. Models from KayKit Restaurant and
+  Furniture Bits. 40 seeds per floor: always a safe path and zombies. Seen in Play, not played by hand.
+- **Gym** (floors 11-15) and **Parking Garage** (21-25): `GymFloorSettings`, `ParkingGarageFloorSettings`, 10 stamps each in `Rooms/Gym` and
+  `Rooms/Parking Garage`, a look each. Cars take 2x4 cells, trucks 2x5; one Car prefab picks a random picture. Models: VNB-Leo gym set
+  (CC BY 4.0, **credit required**) and Kenney Car Kit. 30 seeds per floor over all 25 floors: always a safe path and zombies.
+  Density climbs 5, 12 (floor 5), 15 (10), 16 (15), 22 (20), 22 (25). ServerRoom has `extraBudget` -16 to keep that climb smooth.
+  Both seen in Play, not played by hand.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
 Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
 
 Not verified yet:
+- Items, special floors and the new areas together (merged 2026-12-24): 500 generated floors and one scripted walk through all 25 floors in Play, no errors.
+  Nobody played them by hand. Painting furniture on a special floor was not tried.
 - Special floors: every part and a whole tower of special and normal floors were run in Play by script, not by hand. The boss was never fought for real: its HP,
   phases and the pistols that come back are guesses. Painting a special floor by mouse and the "Add part" menu were not clicked.
 - Rules: every condition, every effect except Create Object, and 8 of the 12 events (plus "All the time") were run in Play by script (some raised by hand), not played. How strong the upgrades are, alone and together, is a guess.
@@ -185,7 +198,7 @@ Why this order (found by reading the code before `feat/pattern-definitions` was 
   patterns and 4-9 random spawns. **Since addressed**: the cap and the rooms with spawns now grow with depth (see Next steps 0).
 - **The knapsack picks patterns that cannot be placed**: it checks total density, but `Place` caps density per zone and
   drops what does not fit without picking a replacement. Still open.
-- **The tower has no safe floor** (Offices x5, ServerRoom x5), so 3 HP must last the whole run.
+- **The tower has no safe floor**, so 3 HP must last the whole run (25 floors now).
 
 If time runs short: cut the extra floor type, the third boss phase and story first. Keep the director fix, charts,
 safe floor, basic sound and the build. After submission: permanent meta-progression and more floor types.
@@ -196,8 +209,10 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
+- **Play floors 6-25 by hand.** Density is flat inside the gym (~16) and the garage (~22). The budget reaches its cap (60) around floor 19, and
+  there is no safe floor in the tower, so 3 HP must last 25 floors.
+- Add the VNB-Leo credit to the game's credits screen or the submission document (CC BY 4.0).
 0. **Early floors are too easy** (measured 2026-12-24): an autopilot that never dodges cleared floors 1-6 in both runs and died on 7. Gal agrees.
-   Also wanted by Gal, not started: 3 more areas of the office building with their own rooms, 5 floors each (25 floors in all).
    **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
    checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
    knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
@@ -205,7 +220,7 @@ Agreed / likely next:
    (office supplies, a printer that spits pages) as weak weapons, maybe only pushing zombies without killing them. Real guns stay
    the rare, really strong finds. Needs: a push effect next to killing in `WeaponDefinition`, and new objects that hold them (`ObjectSpawn`).
    **Safe zone with a choice of 1 of 3 strong upgrades** (Gal, the goal). Ready: pool, draw, laying out, taking, the Safe Zone floor. Still to do: put it in the
-   tower **after the areas** (Gal; branch `claude/tower-areas-7b1973`), a real look for the place, more upgrades in the pool (6 now; 5 safe floors would use 5), balancing.
+   tower between the areas (Gal wanted the areas first, they are done), a real look for the place, more upgrades in the pool (6 now; 5 safe floors would use 5), balancing.
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel,
    Double spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
@@ -258,6 +273,9 @@ Later (from the design doc):
 - **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
   `AddComponent` + sprite setup). Code only `Instantiate`s prefabs and positions/scales/tints them. Empty grouping
   parents (`Layout`, `Decals`, ...) are the only code-made objects; `BulletPool` keeps a last-resort fallback.
+- **Art is found, never made by AI** (Gal): use packs already in `Assets/ThirdParty`, or free ones from itch.io, Kenney and the like, after Gal
+  approves the download. `ModelPictureMaker` may turn an existing 3D model into a top-down picture.
+- **Extra spawn rooms come after the template's own rooms**, at most `TowerRules.maxExtraSpawnRooms`, so a deep floor still looks like its area.
 - **Room stamps, not Wave Function Collapse**: WFC at cell level gives "similar-looking" noise, cannot
   promise rectangular desk blocks or a free path, and can hit contradictions. Hand-painted stamps give the
   same "pieces that fit" idea at room level with full control. A stamp reuses `FloorLayout` (its entrance,
@@ -396,7 +414,8 @@ Style:
   `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`, `shooting`,
   `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
   `feat/tower-builder` (+ `feat/remove-prototype`), `feat/env-prefabs`, `feat/naming-pass`,
-  `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns` -> `main`.
+  `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns` -> `main`;
+  `feat/items` + `claude/tower-areas-7b1973`, merged into `feat/items`.
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
@@ -430,6 +449,8 @@ Style:
   `TowerPipeline` by the section). `FloorView`, `SpawnMarkers`, `DecalLayer` read slots through
   `EnvironmentPrefabs.Pick(look, defaultPrefabs, slot)`. `EnvironmentThemeCreator` (editor) clones a set as variants.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (walls, entrance/exit, zones, spawns; `RoomPlacer` stamps the template's `RoomStamp`s) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
+- **Furniture**: `PlacedFurniture` (prefab, cell, turns, flip) on `FloorLayout.furniture` and `FloorGrid.Furniture`; blocked cells also go into
+  `DeskCells`. Editor: `FurniturePalette`, `FurniturePicture`, `FurnitureMaker` + window.
 - **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when the tower has no sections / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **Patterns (`Assets/Scripts/Horde/Patterns/`)**: `PatternDefinition` > `PatternLayer` > `PatternStep` (data),
   `PatternStage` (spawn, partner, zone, grid, tuning), `PatternPlayer` (plain C#: when and where each zombie comes out;
@@ -485,7 +506,7 @@ Style:
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
-`Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 only, each with its license; list new packs in `CREDITS.md`.
+`Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 (one CC BY pack: VNB-Leo), each with its license; list new packs in `CREDITS.md`.
 `Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `SpecialFloors/`, `Pickups/`, `Items/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
