@@ -47,7 +47,7 @@ Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe flo
 
 ## Where we are (status)
 
-_Last updated: 2026-12-22 (Gal + Claude)._
+_Last updated: 2026-12-24 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
 floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -94,7 +94,7 @@ Done:
   (template `FloorSettings` + any floor count); floor list + selected floor = every floor, Random (preview + seed) or Locked
   (baked, then edited in a grid: cells, desks, in/out, spawns + pattern/partner/delay per spawn), regenerate,
   unlock, copy/paste, Play from here. Last floor -> ESCAPED -> new run. `Assets/Settings/Game/Tower.asset`
-  (Offices x5, ServerRoom x5, no locked floors; no safe floor right now) is wired into Game.unity.
+  (Offices x5, Cafeteria x5, ServerRoom x5, no locked floors; no safe floor right now) is wired into Game.unity.
 - **Room stamps** (`feat/room-stamps`): floors are built **only** from hand-painted pieces; the random
   interior walls / glass / desk clusters are gone (Gal: "only what I create"). `RoomStamp` asset = cells, desks,
   vents, size, anchor (Anywhere / AgainstWall), mirror, rotate (`canRotate`: Anywhere stamps may turn
@@ -125,6 +125,12 @@ Done:
   Small items (`LooseItem`) fly off desks that are hit and get pushed by zombies, the player and shots; chairs, boxes and
   big plants block like desks. New item: any prefab; add `LooseItem` (moves) or `Desk` (blocks), or neither (stays put).
   Menu SuperBulltHell > Set Up Object Spawns creates missing items and groups.
+- **Furniture of any size** (`claude/tower-areas-7b1973`): `Furniture` on a prefab = one piece of N x M cells, painted with the Furniture brush
+  (palette, R turns, Flip) in room stamps and on locked floors. With a `Desk` it blocks (`fixedInPlace` = never moves or breaks);
+  without one it lies flat (lines, mats). New piece: SuperBulltHell > Furniture Maker, or right-click a model / picture > Make Furniture.
+  To change how a piece looks, replace the sprite on the `Art` child of its prefab in `Assets/Prefabs/Furniture`.
+- **Cafeteria** (floors 6-10): `CafeteriaFloorSettings`, 8 stamps in `Rooms/Cafeteria`, look `Cafeteria`. Models from KayKit Restaurant and
+  Furniture Bits. 40 seeds per floor: always a safe path and zombies. Seen in Play, not played by hand.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
@@ -176,6 +182,8 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
+- **Gym and parking garage** (Claude, `claude/tower-areas-7b1973`), 5 floors each, to reach 25. Waiting for Gal to approve asset packs.
+- Difficulty jumps from the cafeteria (density ~13) to the server room (~19): big cafeteria rooms leave less space for spawns.
 0. **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
    checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
    knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
@@ -233,6 +241,9 @@ Later (from the design doc):
 - **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
   `AddComponent` + sprite setup). Code only `Instantiate`s prefabs and positions/scales/tints them. Empty grouping
   parents (`Layout`, `Decals`, ...) are the only code-made objects; `BulletPool` keeps a last-resort fallback.
+- **Art is found, never made by AI** (Gal): use packs already in `Assets/ThirdParty`, or free ones from itch.io, Kenney and the like, after Gal
+  approves the download. `ModelPictureMaker` may turn an existing 3D model into a top-down picture.
+- **Extra spawn rooms come after the template's own rooms**, at most `TowerRules.maxExtraSpawnRooms`, so a deep floor still looks like its area.
 - **Room stamps, not Wave Function Collapse**: WFC at cell level gives "similar-looking" noise, cannot
   promise rectangular desk blocks or a free path, and can hit contradictions. Hand-painted stamps give the
   same "pieces that fit" idea at room level with full control. A stamp reuses `FloorLayout` (its entrance,
@@ -392,6 +403,8 @@ Style:
   `TowerPipeline` by the section). `FloorView`, `SpawnMarkers`, `DecalLayer` read slots through
   `EnvironmentPrefabs.Pick(look, defaultPrefabs, slot)`. `EnvironmentThemeCreator` (editor) clones a set as variants.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (walls, entrance/exit, zones, spawns; `RoomPlacer` stamps the template's `RoomStamp`s) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
+- **Furniture**: `PlacedFurniture` (prefab, cell, turns, flip) on `FloorLayout.furniture` and `FloorGrid.Furniture`; blocked cells also go into
+  `DeskCells`. Editor: `FurniturePalette`, `FurniturePicture`, `FurnitureMaker` + window.
 - **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when the tower has no sections / a section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **Patterns (`Assets/Scripts/Horde/Patterns/`)**: `PatternDefinition` > `PatternLayer` > `PatternStep` (data),
   `PatternStage` (spawn, partner, zone, grid, tuning), `PatternPlayer` (plain C#: when and where each zombie comes out;

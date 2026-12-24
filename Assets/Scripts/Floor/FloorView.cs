@@ -4,7 +4,7 @@ using UnityEngine.Serialization;
 /// <summary>
 /// Builds the static layout of the current floor from the floor's <see cref="EnvironmentPrefabs"/> look
 /// (<see cref="GeneratedFloor.Environment"/>, else <see cref="defaultPrefabs"/>): tiles, walls,
-/// glass, entrance, stairwell, the dark outside band (hides zombies before they pour in) and the desks.
+/// glass, entrance, stairwell, the dark outside band (hides zombies before they pour in), the desks and the furniture.
 /// Rebuilds itself whenever the <see cref="LevelGenerator"/> generates a floor.
 /// </summary>
 public class FloorView : MonoBehaviour
@@ -73,10 +73,18 @@ public class FloorView : MonoBehaviour
         Place(Get(p => p.stairwell), root, grid.Exit);
 
         var settings = floor.Template != null ? floor.Template : level.FallbackFloorSettings;
+        foreach (var piece in grid.Furniture)
+        {
+            var item = Instantiate(piece.prefab, piece.Center, piece.Rotation, desks);
+            if (piece.mirrored) item.transform.localScale = Vector3.Scale(item.transform.localScale, new Vector3(-1f, 1f, 1f));
+            if (item.TryGetComponent<Desk>(out var blocker)) blocker.Init(grid, settings.deskHp, settings.deskShove);
+        }
+
         var deskPrefab = Get(p => p.desk);
         if (deskPrefab != null)
             foreach (var cell in grid.DeskCells)
             {
+                if (grid.IsFurniture(cell)) continue;
                 var desk = Instantiate(deskPrefab, FloorGrid.Center(cell), Quaternion.identity, desks);
                 desk.Init(grid, settings.deskHp, settings.deskShove);
             }

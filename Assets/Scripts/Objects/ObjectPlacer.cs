@@ -131,16 +131,16 @@ public class ObjectPlacer
     bool TryPlace(GameObject prefab, SpawnGroup group, ObjectSpawn source, List<ObjectPlacement> placed)
     {
         if (prefab == null) return false;
-        if (group.place == SpawnPlace.BesideIt) return TryPlaceBeside(prefab, group, CellOf(source), placed);
-        return !IsHidden(source) && TryPlaceAt(prefab, source.transform.position, source.area, source, Turn(group), placed);
+        if (group.place == SpawnPlace.BesideIt) return TryPlaceBeside(prefab, group, source.CellsOnFloor, placed);
+        return !IsHidden(source) && TryPlaceAt(prefab, source.transform.position, source.AreaOnFloor, source, Turn(group), placed);
     }
 
     /// <summary>Put it on a random free floor cell next to the object, or anywhere when it is scattered.</summary>
-    bool TryPlaceBeside(GameObject prefab, SpawnGroup group, Vector2Int source, List<ObjectPlacement> placed)
+    bool TryPlaceBeside(GameObject prefab, SpawnGroup group, RectInt source, List<ObjectPlacement> placed)
     {
         var rule = group.beside;
         bool scattered = rng.NextDouble() * 100.0 < rule.ScatteredPercent(depth);
-        var cells = scattered ? new List<Vector2Int>(floorCells) : floorCells.FindAll(c => c != source && Steps(c, source) <= rule.distance);
+        var cells = scattered ? new List<Vector2Int>(floorCells) : floorCells.FindAll(c => !source.Contains(c) && Steps(c, Nearest(source, c)) <= rule.distance);
         while (cells.Count > 0)
         {
             int index = rng.Next(cells.Count);
@@ -149,7 +149,7 @@ public class ObjectPlacer
             if (covered.Contains(cell)) continue;
             float angle = !rule.faceIt ? Turn(group)
                 : scattered ? Between(-180f, 180f) // thrown around
-                : Vector2.SignedAngle(Vector2.down, source - cell) + Turn(group);
+                : Vector2.SignedAngle(Vector2.down, Nearest(source, cell) - cell) + Turn(group);
             if (TryPlaceAt(prefab, FloorGrid.Center(cell), FloorSpotArea, null, angle, placed)) return true;
         }
         return false;
@@ -190,6 +190,10 @@ public class ObjectPlacer
 
     /// <summary>Cells to walk from one to the other: beside means sideways or up and down, not diagonal.</summary>
     static int Steps(Vector2Int a, Vector2Int b) => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+
+    /// <summary>The cell of an object closest to <paramref name="from"/>.</summary>
+    static Vector2Int Nearest(RectInt cells, Vector2Int from) =>
+        new(Mathf.Clamp(from.x, cells.xMin, cells.xMax - 1), Mathf.Clamp(from.y, cells.yMin, cells.yMax - 1));
 
     /// <summary>Floor under a desk or a vent, wall under a door: nothing placed on it could be seen.</summary>
     bool IsHidden(ObjectSpawn spawn) =>

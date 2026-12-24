@@ -20,6 +20,8 @@ public class Desk : MonoBehaviour
     [SerializeField, Min(0)] int ownHitPoints;
     [Tooltip("How far one hit moves it. 0 = Desk Shove of the floor's template.")]
     [SerializeField, Min(0f)] float ownShove;
+    [Tooltip("Never moves and never breaks (a car, a stove). Zombies that hit it die, shots stop.")]
+    [SerializeField] bool fixedInPlace;
     [Tooltip("Color of its debris. Transparent = the body's color.")]
     [SerializeField] Color debrisColor = Color.clear;
 
@@ -48,10 +50,13 @@ public class Desk : MonoBehaviour
     {
         grid = floor;
         if (body != null) baseColor = body.color;
-        halfSize = size * 0.5f;
+        halfSize = (IsSideways(transform) ? new Vector2(size.y, size.x) : size) * 0.5f;
         hp = maxHp = Mathf.Max(1, ownHitPoints > 0 ? ownHitPoints : hitPoints);
         shove = ownShove > 0f ? ownShove : shoveDistance;
     }
+
+    /// <summary>Turned closer to 90 or 270 degrees than to 0 or 180: width and height swap.</summary>
+    public static bool IsSideways(Transform t) => Mathf.Abs(t.right.y) > Mathf.Abs(t.right.x);
 
     void OnEnable() => All.Add(this);
     void OnDisable() => All.Remove(this);
@@ -86,6 +91,11 @@ public class Desk : MonoBehaviour
     public void TakeHit(Vector2 direction, int damage = 1)
     {
         if (broken) return;
+        if (fixedInPlace)
+        {
+            Hit?.Invoke(direction, false);
+            return;
+        }
         flashUntil = Time.unscaledTime + 0.06f;
         hp -= damage;
         if (hp <= 0)
@@ -110,7 +120,7 @@ public class Desk : MonoBehaviour
         if (broken) return;
         broken = true;
         All.Remove(this); // free the space this frame, Destroy happens at frame end
-        if (DecalLayer.Instance != null) DecalLayer.Instance.AddDebris(transform.position, debrisColor.a > 0f ? debrisColor : baseColor);
+        if (DecalLayer.Instance != null) DecalLayer.Instance.AddDebris(Rect, debrisColor.a > 0f ? debrisColor : baseColor);
         Hit?.Invoke(direction, true);
         Destroy(gameObject);
     }

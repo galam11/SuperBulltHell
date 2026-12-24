@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Inspector for <see cref="RoomStamp"/>: size fields and a small paint grid that reuses the Tower Builder's
-/// <see cref="FloorLayoutPainter"/> (walls, glass, desks, vents; doors / elevators / windows in the wall row
+/// <see cref="FloorLayoutPainter"/> (walls, glass, desks, furniture, vents; doors / elevators / windows in the wall row
 /// shown under AgainstWall stamps).
 /// </summary>
 [CustomEditor(typeof(RoomStamp))]
@@ -12,7 +12,10 @@ public class RoomStampEditor : Editor
     const float MaxCellSize = 28f;
 
     readonly FloorLayoutPainter painter = new() { StampMode = true, Brush = LayoutBrush.Wall };
+    readonly FurniturePalette palette = new();
     int newWidth, newHeight;
+
+    public override bool RequiresConstantRepaint() => painter.HasGhost; // the ghost follows the mouse
 
     void OnEnable()
     {
@@ -37,6 +40,15 @@ public class RoomStampEditor : Editor
         DrawSize(stamp);
         bool wallRow = stamp.anchor == RoomAnchor.AgainstWall;
         DrawBrushes(wallRow);
+        if (painter.Brush == LayoutBrush.Furniture)
+        {
+            palette.Draw(painter, EditorGUIUtility.currentViewWidth - 40f);
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R && !EditorGUIUtility.editingTextField)
+            {
+                painter.Turn();
+                Event.current.Use();
+            }
+        }
 
         if (wallRow)
             EditorGUILayout.HelpBox("Bottom grey row = the outer wall: paint Door / Elev / Window there (zombie spawns). " +
@@ -60,7 +72,7 @@ public class RoomStampEditor : Editor
         EditorGUILayout.Space(4);
         int vents = 0;
         foreach (var spawn in stamp.shape.spawns) if (spawn.kind == SpawnKind.Vent) vents++;
-        EditorGUILayout.LabelField($"{stamp.Width} x {stamp.Height} cells, {stamp.shape.desks.Count} desks, " +
+        EditorGUILayout.LabelField($"{stamp.Width} x {stamp.Height} cells, {stamp.shape.desks.Count} desks, {stamp.shape.furniture.Count} furniture, " +
                                    $"{vents} vents, {(wallRow ? stamp.wallSpawns.Count : 0)} wall spawns", EditorStyles.miniLabel);
     }
 
@@ -74,6 +86,7 @@ public class RoomStampEditor : Editor
             for (int x = 0; x < shape.width; x++)
                 display.Set(x, y + 1, shape.Get(x, y));
         foreach (var desk in shape.desks) display.desks.Add(desk + Vector2Int.up);
+        foreach (var piece in shape.furniture) display.furniture.Add(piece.MovedBy(Vector2Int.up));
         foreach (var spawn in shape.spawns)
             if (spawn.kind == SpawnKind.Vent)
                 display.spawns.Add(new SpawnSpec { kind = SpawnKind.Vent, cell = spawn.cell + Vector2Int.up, side = WallSide.Inside });
@@ -92,6 +105,8 @@ public class RoomStampEditor : Editor
                 shape.Set(x, y - 1, display.Get(x, y));
         foreach (var desk in display.desks)
             if (desk.y >= 1) shape.desks.Add(desk + Vector2Int.down);
+        foreach (var piece in display.furniture)
+            if (piece.cell.y >= 1) shape.furniture.Add(piece.MovedBy(Vector2Int.down));
         stamp.wallSpawns.Clear();
         foreach (var spawn in display.spawns)
         {

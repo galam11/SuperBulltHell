@@ -55,6 +55,8 @@ public class FloorLayout
     [Min(2)] public int clearColumns = 4;
     public CellType[] cells = Array.Empty<CellType>();
     public List<Vector2Int> desks = new();
+    [Tooltip("Pieces of any size: cars, tables, treadmills.")]
+    public List<PlacedFurniture> furniture = new();
     public Vector2Int entrance;
     public Vector2Int exit;
     public List<SpawnSpec> spawns = new();
@@ -103,10 +105,11 @@ public class FloorLayout
             zoneCount = template != null ? template.zoneCount : grid.Zones.Count,
             clearColumns = template != null ? template.clearColumns : 4,
             cells = new CellType[grid.Width * grid.Height],
-            desks = new List<Vector2Int>(grid.DeskCells),
+            desks = grid.DeskCells.FindAll(cell => !grid.IsFurniture(cell)),
             entrance = grid.Entrance,
             exit = grid.Exit,
         };
+        foreach (var piece in grid.Furniture) layout.furniture.Add(piece.Copy());
         foreach (var room in grid.Rooms) layout.rooms.Add(room.Copy());
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
@@ -146,6 +149,7 @@ public class FloorLayout
         grid.Entrance = entrance;
         grid.Exit = exit;
         grid.DeskCells.AddRange(desks);
+        foreach (var piece in furniture) grid.AddFurniture(piece.Copy());
         if (rooms != null)
             foreach (var room in rooms) grid.Rooms.Add(room.Copy());
         FloorGenerator.AddZones(grid, clearColumns, zoneCount);
@@ -157,6 +161,51 @@ public class FloorLayout
 
     /// <summary>Deep copy (for copy/paste and "regenerate" previews).</summary>
     public FloorLayout Clone() => JsonUtility.FromJson<FloorLayout>(JsonUtility.ToJson(this));
+
+    public bool Holds(RectInt rect) => rect.xMin >= 0 && rect.yMin >= 0 && rect.xMax <= width && rect.yMax <= height;
+
+    /// <summary>Index of the piece of furniture that blocks <paramref name="cell"/> (or, with <paramref name="flat"/>, lies flat on it), or -1.</summary>
+    public int FurnitureAt(Vector2Int cell, bool flat = false)
+    {
+        for (int i = 0; i < furniture.Count; i++)
+            if (furniture[i].Covers(cell) && furniture[i].IsFlat == flat) return i;
+        return -1;
+    }
+
+    /// <summary>Can this piece stand here? Not on outer walls (<paramref name="hasBorder"/>: a floor, not a stamp), the entrance or the exit.</summary>
+    public bool CanAdd(PlacedFurniture piece, bool hasBorder)
+    {
+        var rect = piece.Rect;
+        if (piece.prefab == null || !Holds(rect)) return false;
+        foreach (var cell in rect.allPositionsWithin)
+            if (cell == entrance || cell == exit || (hasBorder && IsBorder(cell.x, cell.y))) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Put a piece down in place of whatever stood on its cells (check with <see cref="CanAdd"/> first). A flat piece goes under what
+    /// stands there and only replaces other flat pieces.
+    /// </summary>
+    public void AddFurniture(PlacedFurniture piece)
+    {
+        foreach (var cell in piece.Rect.allPositionsWithin)
+        {
+            if (!piece.IsFlat) EmptyCell(cell);
+            else if (FurnitureAt(cell, flat: true) is var under and >= 0) furniture.RemoveAt(under);
+        }
+        furniture.Add(piece);
+    }
+
+    /// <summary>Nothing stands on the cell any more: no wall, glass, desk, blocking furniture (the whole piece) or vent. Flat pieces stay.</summary>
+    public void EmptyCell(Vector2Int cell)
+    {
+        Set(cell.x, cell.y, CellType.Floor);
+        desks.Remove(cell);
+        int piece = FurnitureAt(cell);
+        if (piece >= 0) furniture.RemoveAt(piece);
+        int spawn = SpawnAt(cell);
+        if (spawn >= 0 && spawns[spawn].kind == SpawnKind.Vent) RemoveSpawn(spawn);
+    }
 
     /// <summary>Index of the spawn covering <paramref name="cell"/>, or -1.</summary>
     public int SpawnAt(Vector2Int cell)
@@ -211,6 +260,16 @@ public class FloorLayout
             var cell = room.ToFloor(desk.x, desk.y);
             if (cell != entrance && cell != exit) desks.Add(cell);
         }
+        foreach (var piece in shape.furniture)
+        {
+            var placed = room.ToFloor(piece);
+            if (CanAdd(placed, hasBorder: true) && placed.IsFlat) AddFurniture(placed);
+        }
+        foreach (var piece in shape.furniture)
+        {
+            var placed = room.ToFloor(piece);
+            if (CanAdd(placed, hasBorder: true) && !placed.IsFlat) AddFurniture(placed);
+        }
         foreach (var spawn in shape.spawns)
         {
             if (spawn.kind != SpawnKind.Vent) continue;
@@ -242,6 +301,12 @@ public class FloorLayout
         for (int sy = 0; sy < shape.height; sy++)
             for (int sx = 0; sx < shape.width; sx++)
                 if (RoomPlacer.IsSolid(shape, sx, sy)) ClearCell(room.ToFloor(sx, sy));
+        foreach (var piece in shape.furniture)
+        {
+            if (!piece.IsFlat) continue;
+            var placed = room.ToFloor(piece);
+            furniture.RemoveAll(other => other.prefab == placed.prefab && other.cell == placed.cell);
+        }
         if (room.stamp.HasWallSpawns)
             foreach (var spawn in room.stamp.wallSpawns)
                 if (room.TryWallSpawn(spawn, height, out var first, out _))
@@ -251,13 +316,9 @@ public class FloorLayout
                 }
     }
 
-    // Back to plain floor: no wall/glass, desk or vent. Outer walls are never touched.
+    // Outer walls are never touched.
     void ClearCell(Vector2Int cell)
     {
-        if (!InGrid(cell.x, cell.y) || IsBorder(cell.x, cell.y)) return;
-        Set(cell.x, cell.y, CellType.Floor);
-        desks.Remove(cell);
-        int spawn = SpawnAt(cell);
-        if (spawn >= 0 && spawns[spawn].kind == SpawnKind.Vent) RemoveSpawn(spawn);
+        if (InGrid(cell.x, cell.y) && !IsBorder(cell.x, cell.y)) EmptyCell(cell);
     }
 }

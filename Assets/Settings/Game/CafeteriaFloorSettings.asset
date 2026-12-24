@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22cebfa5883c145258aadddd8c80b424, type: 3}
+  m_Name: CafeteriaFloorSettings
+  m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
+  environment: {fileID: 11400000, guid: a9c0899a9ea45489ebc9b29bd2a323b2, type: 2}
+  safeFloor: 0
+  width: 28
+  height: 16
+  zoneCount: 3
+  clearColumns: 3
+  allowedPatterns:
+  - {fileID: 11400000, guid: 37c4178725a5c450cb998dc07c778b94, type: 2}
+  - {fileID: 11400000, guid: eb90321af42994e0280dded3b6458d03, type: 2}
+  - {fileID: 11400000, guid: 02d184cb44b1a4bc499ddfb8897e2e4b, type: 2}
+  - {fileID: 11400000, guid: f207d16419bf3415d9e9d35460184330, type: 2}
+  - {fileID: 11400000, guid: 3372e42975b814e9da972df1a991d92a, type: 2}
+  - {fileID: 11400000, guid: 94ec0d381567b483b96adc006daec7d7, type: 2}
+  - {fileID: 11400000, guid: 61c1d6d3684c04789abed0cf1b88d6b6, type: 2}
+  budgetMultiplier: 1
+  budgetBonus: 0
+  roomStamps:
+  - stamp: {fileID: 11400000, guid: 2d7efac53a7f946668c480f8c9fc88aa, type: 2}
+    weight: 2
+  - stamp: {fileID: 11400000, guid: 0b7159ed1cdad4315b5e3a990e844c30, type: 2}
+    weight: 1.6
+  - stamp: {fileID: 11400000, guid: 43b889e1d2f19445b9cf5060720729cc, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: eb32218313add412694490eea82e0230, type: 2}
+    weight: 1.1
+  - stamp: {fileID: 11400000, guid: c2b41a5f7189f4164987e116e82652ad, type: 2}
+    weight: 0.8
+  - stamp: {fileID: 11400000, guid: a127014d2dedc4de7a218af961303dc0, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: ddeb8392ae55e455d8ce23f4575514a1, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: d58ddf863bc0a413abf04ed6b2ddbffe, type: 2}
+    weight: 0.8
+  roomsMin: 7
+  roomsMax: 9
+  spawnRoomsMin: 4
+  deskHp: 6
+  deskShove: 0.06

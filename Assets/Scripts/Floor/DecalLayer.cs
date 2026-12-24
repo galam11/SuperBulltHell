@@ -79,10 +79,14 @@ public class DecalLayer : MonoBehaviour
         if (splat != null) splat.transform.localScale *= Random.Range(splatScale.x, splatScale.y);
     }
 
-    public void AddDebris(Vector2 center, Color color)
+    /// <summary>Pieces all over <paramref name="broken"/>, the space of the broken object: a longer one leaves more.</summary>
+    public void AddDebris(Rect broken, Color color)
     {
-        for (int i = 0; i < debrisPieces; i++)
+        int parts = Mathf.Max(1, Mathf.RoundToInt(broken.width)) * Mathf.Max(1, Mathf.RoundToInt(broken.height));
+        var inner = Vector2.Max(Vector2.zero, broken.size - Vector2.one) * 0.5f;
+        for (int i = 0; i < debrisPieces * parts; i++)
         {
+            var center = broken.center + new Vector2(Random.Range(-inner.x, inner.x), Random.Range(-inner.y, inner.y));
             var piece = Add(Get(p => p.debris), center + Random.insideUnitCircle * debrisSpread);
             if (piece == null) return;
             var t = piece.transform;

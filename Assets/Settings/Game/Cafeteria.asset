@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01738668b2c904ac9a62f71c51e843c2, type: 3}
+  m_Name: Cafeteria
+  m_EditorClassIdentifier: Assembly-CSharp::EnvironmentPrefabs
+  tile: {fileID: 2127689125426474188, guid: 2ee2058542cbf435db02a15d3a1874fb, type: 3}
+  tileAlt: {fileID: 3606666647987602515, guid: b904231a4667840a2a527fde84804310, type: 3}
+  wall: {fileID: 6434347865012223213, guid: 34f013951aff5445eaddd8a6116f42f8, type: 3}
+  glass: {fileID: 9033268558766596965, guid: ffee41b389b504101bb3bd34ab255030, type: 3}
+  entrance: {fileID: 0}
+  stairwell: {fileID: 0}
+  desk: {fileID: 7238911609515371444, guid: d48ce8a95468e4b37a074747f9f75aef, type: 3}
+  outside: {fileID: 0}
+  door: {fileID: 2677526795374263911, guid: 596e83b4e8d3c43aa992779cb022e954, type: 3}
+  elevator: {fileID: 4035299545012642538, guid: 3819f798826d14085ac63bfe6fdade72, type: 3}
+  window: {fileID: 2120327226760528959, guid: fcb1ec784878542f089ff005f87c4e5f, type: 3}
+  vent: {fileID: 0}
+  splat: {fileID: 0}
+  debris: {fileID: 0}
+  survivor: {fileID: 0}
+  debugCell: {fileID: 0}
+  debugDot: {fileID: 0}

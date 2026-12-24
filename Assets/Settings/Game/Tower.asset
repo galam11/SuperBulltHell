@@ -19,6 +19,7 @@ MonoBehaviour:
     zoneDensityCap: 5
     zoneDensityPerFloor: 0.5
     spawnRoomsPerFloor: 1
+    maxExtraSpawnRooms: 10
     maxCopies: 3
     repeatDecay: 0.5
     interestJitter: 0.137
@@ -50,6 +51,12 @@ MonoBehaviour:
   - name: Offices
     template: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
     environmentOverride: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
+    floorCount: 5
+    extraDensity: 0
+    extraBudget: 0
+  - name: Cafeteria
+    template: {fileID: 11400000, guid: 21e7b7c82476b4388ad92f84280d75a3, type: 2}
+    environmentOverride: {fileID: 0}
     floorCount: 5
     extraDensity: 0
     extraBudget: 0

@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>Tools of the floor grid editor.</summary>
 public enum LayoutBrush
 {
-    Select, Floor, Wall, Glass, Desk, Entrance, Exit, Door, Elevator, Window, Vent, Room, Erase,
+    Select, Floor, Wall, Glass, Desk, Furniture, Entrance, Exit, Door, Elevator, Window, Vent, Room, Erase,
 }
 
 /// <summary>
@@ -35,6 +35,23 @@ public class FloorLayoutPainter
     public bool RoomMirrored, RoomUpsideDown;
     /// <summary>Room brush turns of 90 degrees counter-clockwise (0-3).</summary>
     public int RoomQuarterTurns;
+    /// <summary>Piece the Furniture brush places (click = its bottom-left cell), and how it is turned.</summary>
+    public Furniture FurniturePrefab;
+    public bool FurnitureMirrored;
+    public int FurnitureQuarterTurns;
+
+    /// <summary>Does the brush show a ghost under the mouse (repaint when the mouse moves) and turn with R?</summary>
+    public bool HasGhost => Brush is LayoutBrush.Room or LayoutBrush.Furniture;
+
+    /// <summary>Turn what the brush places by 90 degrees.</summary>
+    public void Turn()
+    {
+        if (Brush == LayoutBrush.Room) RoomQuarterTurns = (RoomQuarterTurns + 1) & 3;
+        else if (Brush == LayoutBrush.Furniture) FurnitureQuarterTurns = (FurnitureQuarterTurns + 1) & 3;
+    }
+
+    PlacedFurniture FurnitureAt(Vector2Int cell) =>
+        new() { prefab = FurniturePrefab, cell = cell, quarterTurns = FurnitureQuarterTurns, mirrored = FurnitureMirrored };
 
     static readonly Color FloorA = new(0.20f, 0.21f, 0.24f), FloorB = new(0.23f, 0.24f, 0.27f);
     static readonly Color WallColor = new(0.55f, 0.57f, 0.63f);
@@ -98,7 +115,11 @@ public class FloorLayoutPainter
                 EditorGUI.DrawRect(new Rect(r.x, origin.y, 1f, layout.height * size), new Color(1f, 1f, 1f, 0.15f));
             }
 
+        foreach (var piece in layout.furniture)
+            if (piece.IsFlat) DrawFurniture(piece, CellRect, 1f);
         foreach (var desk in layout.desks) EditorGUI.DrawRect(Shrink(CellRect(desk.x, desk.y), 0.08f), DeskColor);
+        foreach (var piece in layout.furniture)
+            if (!piece.IsFlat) DrawFurniture(piece, CellRect, 1f);
 
         if (layout.rooms != null)
             foreach (var room in layout.rooms) DrawRoom(room, CellRect, false);
@@ -109,6 +130,12 @@ public class FloorLayoutPainter
                 DrawRoom(new PlacedRoom { stamp = RoomStamp, origin = hover, mirrored = RoomMirrored, upsideDown = RoomUpsideDown,
                     quarterTurns = RoomQuarterTurns },
                     CellRect, true);
+        }
+
+        if (editable && Brush == LayoutBrush.Furniture && FurniturePrefab != null)
+        {
+            var piece = FurnitureAt(MouseCell(layout, origin, size));
+            if (CanAdd(layout, piece)) DrawFurniture(piece, CellRect, 0.6f);
         }
 
         if (!StampMode)
@@ -146,6 +173,20 @@ public class FloorLayoutPainter
         return changed;
     }
 
+    static void DrawFurniture(PlacedFurniture piece, System.Func<int, int, Rect> cellRect, float alpha)
+    {
+        if (piece.prefab == null) return;
+        var first = cellRect(piece.cell.x, piece.cell.y);
+        var last = cellRect(piece.cell.x + piece.Width - 1, piece.cell.y + piece.Height - 1);
+        var r = Rect.MinMaxRect(first.xMin, last.yMin, last.xMax, first.yMax);
+        if (!piece.IsFlat) EditorGUI.DrawRect(r, new Color(DeskColor.r, DeskColor.g, DeskColor.b, 0.25f * alpha));
+        FurniturePicture.Draw(piece, r.center, first.width, alpha);
+        Outline(r, new Color(DeskColor.r, DeskColor.g, DeskColor.b, alpha), 1f);
+    }
+
+    bool CanAdd(FloorLayout layout, PlacedFurniture piece) =>
+        layout.CanAdd(piece, hasBorder: !StampMode) && !(StampMode && WallRow && piece.cell.y == 0);
+
     /// <summary>A room as a tinted box with its name; a ghost also shows the stamp's cells (Room brush hover).</summary>
     void DrawRoom(PlacedRoom room, System.Func<int, int, Rect> cellRect, bool ghost)
     {
@@ -161,7 +202,7 @@ public class FloorLayoutPainter
             for (int sy = 0; sy < shape.height; sy++)
                 for (int sx = 0; sx < shape.width; sx++)
                 {
-                    if (!RoomPlacer.IsSolid(shape, sx, sy)) continue;
+                    if (!RoomPlacer.IsSolid(shape, sx, sy) || shape.FurnitureAt(new Vector2Int(sx, sy)) >= 0) continue;
                     var cell = room.ToFloor(sx, sy);
                     var type = shape.Get(sx, sy);
                     var fill = type == CellType.Wall ? WallColor : type == CellType.Glass ? GlassColor
@@ -169,6 +210,8 @@ public class FloorLayoutPainter
                     fill.a = 0.6f;
                     EditorGUI.DrawRect(Shrink(cellRect(cell.x, cell.y), 0.08f), fill);
                 }
+            foreach (var piece in shape.furniture)
+                if (piece.prefab != null) DrawFurniture(room.ToFloor(piece), cellRect, 0.6f);
         }
         EditorGUI.DrawRect(r, new Color(color.r, color.g, color.b, ghost ? 0.12f : 0.18f));
         Outline(r, new Color(color.r, color.g, color.b, 0.95f), ghost ? 1f : 2f);
@@ -234,7 +277,7 @@ public class FloorLayoutPainter
         e.Use();
 
         // Point tools act on click only; area tools also on drag.
-        bool pointTool = Brush is LayoutBrush.Select or LayoutBrush.Room or LayoutBrush.Entrance or LayoutBrush.Exit
+        bool pointTool = Brush is LayoutBrush.Select or LayoutBrush.Room or LayoutBrush.Furniture or LayoutBrush.Entrance or LayoutBrush.Exit
             or LayoutBrush.Door or LayoutBrush.Elevator or LayoutBrush.Window or LayoutBrush.Vent;
         if (pointTool && e.type == EventType.MouseDrag) return false;
 
@@ -267,8 +310,9 @@ public class FloorLayoutPainter
                 if (border || special) return false;
                 var type = Brush == LayoutBrush.Floor ? CellType.Floor : Brush == LayoutBrush.Wall ? CellType.Wall : CellType.Glass;
                 int vent = layout.SpawnAt(cell);
-                if (layout.Get(x, y) == type && !layout.desks.Contains(cell) && (type == CellType.Floor || vent < 0)) return false;
+                if (layout.Get(x, y) == type && !layout.desks.Contains(cell) && layout.FurnitureAt(cell) < 0 && (type == CellType.Floor || vent < 0)) return false;
                 Begin();
+                RemoveFurniture(layout, cell);
                 layout.Set(x, y, type);
                 layout.desks.Remove(cell);
                 if (type != CellType.Floor && vent >= 0) RemoveSpawn(layout, vent);
@@ -277,9 +321,20 @@ public class FloorLayoutPainter
             case LayoutBrush.Desk:
                 if (border || special || layout.desks.Contains(cell) || layout.SpawnAt(cell) >= 0) return false;
                 Begin();
+                RemoveFurniture(layout, cell);
                 layout.Set(x, y, CellType.Floor);
                 layout.desks.Add(cell);
                 return true;
+            case LayoutBrush.Furniture:
+            {
+                var piece = FurnitureAt(cell);
+                if (!CanAdd(layout, piece)) return false;
+                Begin();
+                if (!piece.IsFlat)
+                    foreach (var covered in piece.Rect.allPositionsWithin) ClearInterior(layout, covered);
+                layout.AddFurniture(piece);
+                return true;
+            }
             case LayoutBrush.Entrance:
             case LayoutBrush.Exit:
                 if (border || special) return false;
@@ -334,8 +389,12 @@ public class FloorLayoutPainter
                     RemoveSpawn(layout, spawn);
                     return true;
                 }
-                if (special || (layout.Get(x, y) == CellType.Floor && !layout.desks.Contains(cell) && spawn < 0)) return false;
+                if (special || (layout.Get(x, y) == CellType.Floor && !layout.desks.Contains(cell) && layout.FurnitureAt(cell) < 0 && spawn < 0
+                        && layout.FurnitureAt(cell, flat: true) < 0)) return false;
                 Begin();
+                // Flat pieces lie under the rest: the first click clears what stands on the cell, the next one takes them too.
+                if (layout.Get(x, y) == CellType.Floor && !layout.desks.Contains(cell) && layout.FurnitureAt(cell) < 0 && spawn < 0)
+                    layout.furniture.RemoveAt(layout.FurnitureAt(cell, flat: true));
                 ClearInterior(layout, cell);
                 return true;
             }
@@ -350,7 +409,14 @@ public class FloorLayoutPainter
     {
         layout.Set(cell.x, cell.y, CellType.Floor);
         layout.desks.Remove(cell);
+        RemoveFurniture(layout, cell);
         RemoveSpawn(layout, layout.SpawnAt(cell));
+    }
+
+    static void RemoveFurniture(FloorLayout layout, Vector2Int cell)
+    {
+        int piece = layout.FurnitureAt(cell);
+        if (piece >= 0) layout.furniture.RemoveAt(piece);
     }
 
     void RemoveSpawn(FloorLayout layout, int index)
@@ -382,6 +448,7 @@ public class FloorLayoutPainter
         (LayoutBrush.Wall, "Wall", "Blocks player, destroys zombies"),
         (LayoutBrush.Glass, "Glass", "Blocks player, zombies pass"),
         (LayoutBrush.Desk, "Desk", "Shoved and broken by zombies"),
+        (LayoutBrush.Furniture, "Furniture", "A piece of any size: car, table, treadmill (click = bottom-left cell, R turns). Pick it in the palette"),
         (LayoutBrush.Entrance, "In", "Entrance (player start)"),
         (LayoutBrush.Exit, "Out", "Stairwell (goal)"),
         (LayoutBrush.Door, "Door", "Spawn in an outer wall"),
@@ -394,7 +461,7 @@ public class FloorLayoutPainter
 
     /// <summary>Brushes a room stamp can use (cells, desks, vents; doors / elevators / windows in its wall row).</summary>
     public static bool IsStampBrush(LayoutBrush brush) =>
-        brush is LayoutBrush.Floor or LayoutBrush.Wall or LayoutBrush.Glass or LayoutBrush.Desk
+        brush is LayoutBrush.Floor or LayoutBrush.Wall or LayoutBrush.Glass or LayoutBrush.Desk or LayoutBrush.Furniture
             or LayoutBrush.Vent or LayoutBrush.Erase or LayoutBrush.Door or LayoutBrush.Elevator or LayoutBrush.Window;
 
     /// <summary>Spawn indices other than <paramref name="self"/> (candidates for a Crossfire partner).</summary>

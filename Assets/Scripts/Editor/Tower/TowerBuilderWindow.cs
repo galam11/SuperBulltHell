@@ -32,6 +32,7 @@ public class TowerBuilderWindow : EditorWindow
 
     readonly Dictionary<int, int> previewSeeds = new();
     readonly FloorLayoutPainter painter = new();
+    readonly FurniturePalette furniturePalette = new();
     readonly TowerDensityGraph densityGraph = new();
     ReorderableList sectionList;
     TowerRulesGUI rulesGUI;
@@ -60,7 +61,7 @@ public class TowerBuilderWindow : EditorWindow
         }
         runSettings ??= FindFirst<RunSettings>();
         painter.Changing = () => Undo.RecordObject(tower, "Edit floor");
-        wantsMouseMove = true; // Room brush hover preview
+        wantsMouseMove = true; // Room and Furniture brush hover preview
         Undo.undoRedoPerformed += OnUndoRedo;
     }
 
@@ -125,11 +126,11 @@ public class TowerBuilderWindow : EditorWindow
         }
 
         painter.EndEvent();
-        if (Event.current.type == EventType.MouseMove && painter.Brush == LayoutBrush.Room) Repaint();
-        if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R && painter.Brush == LayoutBrush.Room
+        if (Event.current.type == EventType.MouseMove && painter.HasGhost) Repaint();
+        if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R && painter.HasGhost
             && GUIUtility.keyboardControl == 0)
         {
-            painter.RoomQuarterTurns = (painter.RoomQuarterTurns + 1) & 3;
+            painter.Turn();
             Event.current.Use();
             Repaint();
         }
@@ -523,6 +524,12 @@ public class TowerBuilderWindow : EditorWindow
             EditorUtility.SetDirty(tower);
         }
         EditorGUILayout.LabelField($"Size {layout.width} x {layout.height}", EditorStyles.miniLabel);
+
+        if (painter.Brush == LayoutBrush.Furniture)
+        {
+            EditorGUILayout.Space(8);
+            furniturePalette.Draw(painter, SidePanelWidth - 24f);
+        }
 
         EditorGUILayout.Space(8);
         DrawRoomsPanel(layout);
