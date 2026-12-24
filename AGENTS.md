@@ -133,6 +133,8 @@ Done:
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
+Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
+
 Not verified yet:
 - Items: every effect, timers, the end of a floor, a new run, picking up and swapping were checked in Play by script, not with the real Q / E keys.
   Numbers and chances are first guesses. In the Item Builder, drawing and adding effects were checked, not clicking by hand.

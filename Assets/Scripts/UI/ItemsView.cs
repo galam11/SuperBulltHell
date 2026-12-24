@@ -40,10 +40,8 @@ public class ItemsView : MonoBehaviour
             float scale = Picture / Mathf.Max(sprite.rect.width, sprite.rect.height);
             var size = sprite.rect.size * scale;
             var texture = sprite.texture;
-            // The whole texture, clipped to the sprite's part: DrawTextureWithTexCoords looks washed out in linear color space.
-            GUI.BeginGroup(new Rect(x + (Picture - size.x) * 0.5f, Top + (Picture - size.y) * 0.5f, size.x, size.y));
-            GUI.DrawTexture(new Rect(-sprite.rect.x * scale, (sprite.rect.yMax - texture.height) * scale, texture.width * scale, texture.height * scale), texture);
-            GUI.EndGroup();
+            var part = new Rect(sprite.rect.x / texture.width, sprite.rect.y / texture.height, sprite.rect.width / texture.width, sprite.rect.height / texture.height);
+            GUI.DrawTextureWithTexCoords(new Rect(x + (Picture - size.x) * 0.5f, Top + (Picture - size.y) * 0.5f, size.x, size.y), texture, part);
             GUI.color = old;
         }
         x += Picture + Spacing;
