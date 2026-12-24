@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01738668b2c904ac9a62f71c51e843c2, type: 3}
+  m_Name: Parking Garage
+  m_EditorClassIdentifier: Assembly-CSharp::EnvironmentPrefabs
+  tile: {fileID: 6461857564156522298, guid: 0631380418e8f467aa8f2490f914fed2, type: 3}
+  tileAlt: {fileID: 1699287163087248749, guid: 7d098f91e815e43e0879567c42f9ec51, type: 3}
+  wall: {fileID: 1364299818281402820, guid: 943c1eb00cb164003b796be38cc73f6e, type: 3}
+  glass: {fileID: 8600721817371397847, guid: ac72ed15a50e844f4a21480ff2e47c71, type: 3}
+  entrance: {fileID: 0}
+  stairwell: {fileID: 0}
+  desk: {fileID: 7048013132669423062, guid: 7b3babf1c16e0474eb1ce99bc2b34b95, type: 3}
+  outside: {fileID: 0}
+  door: {fileID: 8229795364661265409, guid: b52d00a6df23942c599785c6c0f05968, type: 3}
+  elevator: {fileID: 5982220676496303216, guid: cd2235484144341c08a52a23b240c4e7, type: 3}
+  window: {fileID: 3233842474049859087, guid: 4696bc6670ec64d5b9e90c9917b96dee, type: 3}
+  vent: {fileID: 0}
+  splat: {fileID: 0}
+  debris: {fileID: 0}
+  survivor: {fileID: 0}
+  debugCell: {fileID: 0}
+  debugDot: {fileID: 0}

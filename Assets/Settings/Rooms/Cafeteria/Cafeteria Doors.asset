@@ -38,7 +38,15 @@ MonoBehaviour:
     rooms: []
   wallSpawns:
   - kind: 0
-    cell: {x: 2, y: 0}
+    cell: {x: 1, y: 0}
+    width: 1
+    side: 1
+    hordePattern: {fileID: 0}
+    oldPatternName: 
+    partnerIndex: -1
+    startDelay: -1
+  - kind: 0
+    cell: {x: 3, y: 0}
     width: 1
     side: 1
     hordePattern: {fileID: 0}

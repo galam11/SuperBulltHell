@@ -60,9 +60,21 @@ MonoBehaviour:
     floorCount: 5
     extraDensity: 0
     extraBudget: 0
+  - name: Gym
+    template: {fileID: 11400000, guid: 75d09a496c9d548598b527755d378b72, type: 2}
+    environmentOverride: {fileID: 0}
+    floorCount: 5
+    extraDensity: 0
+    extraBudget: 0
   - name: ServerRoom
     template: {fileID: 11400000, guid: 46d912bdb2000402b988b8fb11ebca80, type: 2}
     environmentOverride: {fileID: 11400000, guid: 75de84387471741e5998637837bffd7b, type: 2}
+    floorCount: 5
+    extraDensity: 0
+    extraBudget: -16
+  - name: Parking Garage
+    template: {fileID: 11400000, guid: 715289d1662b1423990427b60b06c264, type: 2}
+    environmentOverride: {fileID: 0}
     floorCount: 5
     extraDensity: 0
     extraBudget: 0

@@ -94,7 +94,7 @@ Done:
   (template `FloorSettings` + any floor count); floor list + selected floor = every floor, Random (preview + seed) or Locked
   (baked, then edited in a grid: cells, desks, in/out, spawns + pattern/partner/delay per spawn), regenerate,
   unlock, copy/paste, Play from here. Last floor -> ESCAPED -> new run. `Assets/Settings/Game/Tower.asset`
-  (Offices x5, Cafeteria x5, ServerRoom x5, no locked floors; no safe floor right now) is wired into Game.unity.
+  (Offices, Cafeteria, Gym, ServerRoom, Parking Garage, 5 floors each = 25; no locked floors; no safe floor right now) is wired into Game.unity.
 - **Room stamps** (`feat/room-stamps`): floors are built **only** from hand-painted pieces; the random
   interior walls / glass / desk clusters are gone (Gal: "only what I create"). `RoomStamp` asset = cells, desks,
   vents, size, anchor (Anywhere / AgainstWall), mirror, rotate (`canRotate`: Anywhere stamps may turn
@@ -131,6 +131,11 @@ Done:
   To change how a piece looks, replace the sprite on the `Art` child of its prefab in `Assets/Prefabs/Furniture`.
 - **Cafeteria** (floors 6-10): `CafeteriaFloorSettings`, 8 stamps in `Rooms/Cafeteria`, look `Cafeteria`. Models from KayKit Restaurant and
   Furniture Bits. 40 seeds per floor: always a safe path and zombies. Seen in Play, not played by hand.
+- **Gym** (floors 11-15) and **Parking Garage** (21-25): `GymFloorSettings`, `ParkingGarageFloorSettings`, 10 stamps each in `Rooms/Gym` and
+  `Rooms/Parking Garage`, a look each. Cars take 2x4 cells, trucks 2x5; one Car prefab picks a random picture. Models: VNB-Leo gym set
+  (CC BY 4.0, **credit required**) and Kenney Car Kit. 30 seeds per floor over all 25 floors: always a safe path and zombies.
+  Density climbs 5, 12 (floor 5), 15 (10), 16 (15), 22 (20), 22 (25). ServerRoom has `extraBudget` -16 to keep that climb smooth.
+  Both seen in Play, not played by hand.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
@@ -182,8 +187,9 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
-- **Gym and parking garage** (Claude, `claude/tower-areas-7b1973`), 5 floors each, to reach 25. Waiting for Gal to approve asset packs.
-- Difficulty jumps from the cafeteria (density ~13) to the server room (~19): big cafeteria rooms leave less space for spawns.
+- **Play floors 6-25 by hand.** Density is flat inside the gym (~16) and the garage (~22). The budget reaches its cap (60) around floor 19, and
+  there is no safe floor in the tower, so 3 HP must last 25 floors.
+- Add the VNB-Leo credit to the game's credits screen or the submission document (CC BY 4.0).
 0. **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
    checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
    knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
@@ -444,7 +450,7 @@ Style:
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
-`Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 only, each with its license; list new packs in `CREDITS.md`.
+`Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 (one CC BY pack: VNB-Leo), each with its license; list new packs in `CREDITS.md`.
 `Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI

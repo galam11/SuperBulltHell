@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &566462624614189663
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1797528556556649224, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2659400134017299267, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_Color.b
+      value: 0.24313726
+      objectReference: {fileID: 0}
+    - target: {fileID: 2659400134017299267, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_Color.g
+      value: 0.23137255
+      objectReference: {fileID: 0}
+    - target: {fileID: 2659400134017299267, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_Color.r
+      value: 0.22745098
+      objectReference: {fileID: 0}
+    - target: {fileID: 6805321626772727141, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: m_Name
+      value: Parking Garage Tile
+      objectReference: {fileID: 0}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.data[1].prefab
+      value: 
+      objectReference: {fileID: 9180683991151847924, guid: cc1158183c50b4a6eaea29a80ee89439, type: 3}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.data[2].prefab
+      value: 
+      objectReference: {fileID: 5274829133838883184, guid: 97797f91bd97145ef8cb4b8e05b42361, type: 3}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.data[3].prefab
+      value: 
+      objectReference: {fileID: 9193294467244776647, guid: 1628cf7dc057c4f8e80c6d6512fb7051, type: 3}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.data[4].prefab
+      value: 
+      objectReference: {fileID: 1782241686842341606, guid: d769be4be8e7a49e38d73e689b54d4f3, type: 3}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[1].choices.Array.data[0].prefab
+      value: 
+      objectReference: {fileID: 4329685742414899662, guid: 67ac9f2444dc04e2cb080b63c8c548d3, type: 3}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[1].choices.Array.data[1].prefab
+      value: 
+      objectReference: {fileID: 2465103899419783539, guid: 698489ac3e60344b689dee6f69317646, type: 3}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.data[0].percent
+      value: 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.data[1].percent
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.data[2].percent
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.data[3].percent
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[0].choices.Array.data[4].percent
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[1].choices.Array.data[0].percent
+      value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 7747004991949941237, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
+      propertyPath: groups.Array.data[1].choices.Array.data[1].percent
+      value: 40
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
