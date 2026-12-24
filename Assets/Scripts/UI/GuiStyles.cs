@@ -32,7 +32,7 @@ public static class GuiStyles
         if (Label != null) return;
         Label = new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, richText = true };
         Label.normal.textColor = Color.white;
-        LabelRight = new GUIStyle(Label) { alignment = TextAnchor.UpperRight };
+        LabelRight = new GUIStyle(Label) { alignment = TextAnchor.UpperRight, wordWrap = false };
         LabelCenter = new GUIStyle(Label) { alignment = TextAnchor.MiddleCenter };
         Title = new GUIStyle(Label) { fontSize = 72, alignment = TextAnchor.MiddleCenter };
         Title.normal.textColor = new Color(1f, 0.85f, 0.3f);
