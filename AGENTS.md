@@ -47,7 +47,7 @@ Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe flo
 
 ## Where we are (status)
 
-_Last updated: 2026-12-22 (Gal + Claude)._
+_Last updated: 2026-12-24 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, locked/hand-edited
 floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -125,10 +125,17 @@ Done:
   Small items (`LooseItem`) fly off desks that are hit and get pushed by zombies, the player and shots; chairs, boxes and
   big plants block like desks. New item: any prefab; add `LooseItem` (moves) or `Desk` (blocks), or neither (stays put).
   Menu SuperBulltHell > Set Up Object Spawns creates missing items and groups.
+- **Items are assets** (`feat/items`, not merged yet): `ItemDefinition` in `Assets/Settings/Items` = picture, one line of story, how
+  it is used (at once / from the pocket with **Q**), a list of effects to mix (Stat, Heal, Armor) and how long it lasts (run / floor / seconds,
+  max copies). Make them in **SuperBulltHell > Item Builder**, then drop the item into a group of an object's `ObjectSpawn`. Taken with E like
+  weapons. First six: Serum Syringe, Stable Serum, Security Vest, First Aid Kit, Running Shoes, Coffee; about one item every two floors.
+  All the player's numbers are in `PlayerSettings`.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
 Not verified yet:
+- Items: every effect, timers, the end of a floor, a new run, picking up and swapping were checked in Play by script, not with the real Q / E keys.
+  Numbers and chances are first guesses. In the Item Builder, drawing and adding effects were checked, not clicking by hand.
 - Weapons: swap, shot, time push, last-shot throw and picking up unarmed were checked in Play by script, not with a real mouse
   click or the E key. Burst Rifle, SMG, Revolver and Sniper Rifle numbers are first guesses, not played. In the Weapon
   Builder the drawing was checked; the "In the world" part and dropping a weapon asset into a spawn group were not; dragging the hand / muzzle points and shooting in the range by mouse were not.
@@ -176,7 +183,9 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
-0. **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
+0. **Early floors are too easy** (measured 2026-12-24): an autopilot that never dodges cleared floors 1-6 in both runs and died on 7. Gal agrees.
+   Also wanted by Gal, not started: 3 more areas of the office building with their own rooms, 5 floors each (25 floors in all).
+   **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
    checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
    knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
    **Weaker, abstract weapons** (Gal, idea, shape not decided; ask before starting): things the player finds around the office
@@ -264,6 +273,11 @@ Later (from the design doc):
 - **What appears on an object is set on that object's prefab** (Gal), tile by tile kind, never in a central list. Looks
   inherit it through prefab variants. `Tile Alt` has the kind "Tile", so
   both tiles share the groups set on `Tile` and count together.
+- **Items, not abstract power-ups** (Gal): real things found on the floor, with a reason in the story. Slowing time comes from the
+  lab's serum the cop injects, never from a magic pickup.
+- **What a bullet does belongs to the weapon** (Gal): no item gives pierce, damage or spread. Want pierce? Make a weapon that has it.
+- **Lasting or temporary is set per item**, not one rule for the game (Gal). Real seconds, so slowing time does not make an item last longer.
+- **One pocket item**, swapped like a weapon. An item that would change nothing (healing at full HP) stays on the floor.
 - **"Beside it" belongs to the object** (Gal): the desk says "a chair may stand beside me", the tile does not say "near a
   desk". A spawn group has a place: On It or Beside It (`BesideRule`: distance, facing). A scatter percent on the first and on
   the last floor, blended in between, sends things anywhere instead: tidy at the top, as if the horde already passed at the
@@ -343,7 +357,7 @@ Style:
 
 1. Open `Assets/Scenes/Game.unity` (or menu **SuperBulltHell > Open Game Scene**) and press Play.
 2. Controls: **WASD** move, **mouse** aim, **click** shoot.
-   **E** pick up a weapon. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
+   **E** pick up a weapon or item, **Q** use the pocket item. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
 3. Edit-mode preview: select `Level > Floor Preview (edit mode)`; its component menu has next/previous seed
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
@@ -407,9 +421,17 @@ Style:
   `ModelPictureMaker` (3D model -> sprite, side or top view).
 - **Weapons (`Assets/Scripts/Weapons/`)**: `WeaponDefinition` (data), `WeaponFirer` (plain C#: ammo, cooldown, burst; shared by the
   game and the editor preview), `WeaponView` (draws the held weapon), `ThrownWeapon`, `WeaponPickup` (on a `LooseItem`; base prefab + a
-  variant per weapon), `WeaponPicker` (E). Placed by the object spawns.
+  variant per weapon). Placed by the object spawns.
   `PlayerShooter` = aim + trigger for the equipped weapon. Editor (`Scripts/Editor/Weapons/`): `WeaponBuilderWindow`,
   `WeaponDefinitionEditor`, `WeaponPreview`, `WeaponPickupPrefabs` (finds / makes the variant), `WeaponPresets`, `WeaponSetup`.
+- **Player numbers**: `PlayerSettings` (values without items) -> `PlayerStats` (plus active `StatEffect`s; flat first, then percents) -> read by
+  `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets `TimeManager.StillFactor / MovingFactor`. New number:
+  add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`.
+- **Items (`Assets/Scripts/Items/`)**: `ItemDefinition` (data), `ItemEffect` (base; subclass it and it appears in the "Add effect" menu;
+  stateless, renaming needs `[MovedFrom]`), `PlayerItems` (pocket, active items, timers; `RunManager` calls `EndFloor` / `Clear`), `ItemPickup`.
+  UI: `ItemsView`. Editor (`Scripts/Editor/Items/`): `ItemBuilderWindow`, `ItemDefinitionEditor`, `ItemPresets`, `ItemSetup`.
+- **Pickups (`Assets/Scripts/Pickups/`)**: `Pickup` (base of `WeaponPickup`, `ItemPickup`), `PickupCollector` (E), `PickupPromptView`. Editor
+  (`Scripts/Editor/Pickups/`): `PickupPrefabs` (a prefab variant per asset), `DefinitionWindow` (base of the Weapon and Item Builder).
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
 - **PlayerSpawner**: teleports the player to the entrance, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SurvivorGroup` listen.
@@ -432,7 +454,7 @@ Style:
 
 ### Folders
 `Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 only, each with its license; list new packs in `CREDITS.md`.
-`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
+`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `Pickups/`, `Items/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
 

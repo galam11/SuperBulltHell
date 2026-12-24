@@ -214,6 +214,8 @@ GameObject:
   - component: {fileID: 8811963324110349018}
   - component: {fileID: 571431979760415959}
   - component: {fileID: 2423736891412740797}
+  - component: {fileID: 6545086136299184848}
+  - component: {fileID: 8948959899299132481}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -278,7 +280,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa1e512deff224d4c979a8814b670431, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  moveSpeed: 6
   acceleration: 60
   ignoreTimeScale: 1
   moveActionOverride: {fileID: 0}
@@ -297,8 +298,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d37abb14b9da48ccb1b78731987cb7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHitbox
-  hitRadius: 0.08
-  invulnerableTime: 1.5
   blinkRenderer: {fileID: 309093376416300270}
   blinkRate: 12
 --- !u!114 &5986512979640541954
@@ -313,7 +312,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54ba6e15b8a664fdb9021bbcf7ee350f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  settings: {fileID: 11400000, guid: 1807476a9a5c8475a96e379e743bd1ed, type: 2}
 --- !u!114 &7054760632824179644
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -453,8 +451,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60f394a526944495db00556fb888ca36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponPicker
-  reach: 1.1
   pickUpKey: 19
+--- !u!114 &6545086136299184848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7492303650739215881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c162bd7805324aef84a5f47c829e434, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
+  settings: {fileID: 11400000, guid: 1807476a9a5c8475a96e379e743bd1ed, type: 2}
+--- !u!114 &8948959899299132481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7492303650739215881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 057e1af8f368b4150b95a6beb63c95f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerItems
+  useKey: 31
 --- !u!1 &8902358328423545789
 GameObject:
   m_ObjectHideFlags: 0

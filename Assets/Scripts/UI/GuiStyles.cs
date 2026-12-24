@@ -14,6 +14,7 @@ public static class GuiStyles
     public static GUIStyle Title { get; private set; }
     public static GUIStyle Subtitle { get; private set; }
     public static GUIStyle Small { get; private set; }
+    public static GUIStyle SmallCenter { get; private set; }
     public static GUIStyle Panel { get; private set; }
 
     /// <summary>Call at the start of OnGUI. Returns the scaled screen width in reference units.</summary>
@@ -39,6 +40,7 @@ public static class GuiStyles
         Subtitle = new GUIStyle(Label) { fontSize = 22, fontStyle = FontStyle.Normal, alignment = TextAnchor.MiddleCenter };
         Small = new GUIStyle(Label) { fontSize = 17, fontStyle = FontStyle.Normal };
         Small.normal.textColor = new Color(0.85f, 0.88f, 0.95f);
+        SmallCenter = new GUIStyle(Small) { alignment = TextAnchor.UpperCenter };
 
         var background = new Texture2D(1, 1);
         background.SetPixel(0, 0, new Color(0f, 0f, 0f, 0.7f));

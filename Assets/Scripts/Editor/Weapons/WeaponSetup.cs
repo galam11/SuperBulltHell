@@ -85,16 +85,16 @@ public static class WeaponSetup
         if (!gun.TryGetComponent<WeaponView>(out var view)) view = gun.gameObject.AddComponent<WeaponView>();
         Fill(shooter, "weaponView", view);
         Fill(shooter, "thrownPrefab", ThrownPrefab());
-        if (!player.TryGetComponent<WeaponPicker>(out _)) player.AddComponent<WeaponPicker>();
+        if (!player.TryGetComponent<PickupCollector>(out _)) player.AddComponent<PickupCollector>();
     }
 
     /// <summary>The scene part: the pick-up text.</summary>
     public static void ConnectScene()
     {
-        var prompt = Object.FindAnyObjectByType<WeaponPromptView>();
+        var prompt = Object.FindAnyObjectByType<PickupPromptView>();
         var hud = Object.FindAnyObjectByType<HudView>();
-        if (prompt == null && hud != null) prompt = hud.gameObject.AddComponent<WeaponPromptView>();
-        if (prompt != null) Fill(prompt, "picker", Object.FindAnyObjectByType<WeaponPicker>());
+        if (prompt == null && hud != null) prompt = hud.gameObject.AddComponent<PickupPromptView>();
+        if (prompt != null) Fill(prompt, "picker", Object.FindAnyObjectByType<PickupCollector>());
     }
 
     static void UpgradePlayerPrefab(PrefabDefaults art)

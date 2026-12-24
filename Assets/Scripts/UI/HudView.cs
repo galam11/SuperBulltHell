@@ -40,6 +40,7 @@ public class HudView : MonoBehaviour
             sb.Append("     HP ");
             sb.Append('■', Mathf.Max(0, health.Hp));
             sb.Append('□', Mathf.Max(0, health.MaxHp - health.Hp));
+            if (health.Armor > 0) sb.Append(" <color=#7FC4FF>").Append('■', health.Armor).Append("</color>");
         }
         if (shooter != null)
             sb.Append(shooter.Weapon != null ? $"     {shooter.Weapon.name.ToUpperInvariant()} {shooter.Ammo}/{shooter.Weapon.ammo}" : "     NO WEAPON");

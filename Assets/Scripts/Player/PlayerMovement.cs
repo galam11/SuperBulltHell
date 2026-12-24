@@ -5,16 +5,16 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Top-down player movement driven by the Input System "Player/Move" action.
 /// Measures the player's actual speed every frame and exposes it through <see cref="ISpeedSource"/>.
+/// The move speed itself comes from <see cref="PlayerStats"/>.
 /// Moves on unscaled time by default so the player keeps full control while the world is slowed.
 /// </summary>
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Rigidbody2D), typeof(PlayerStats))]
 public class PlayerMovement : MonoBehaviour, ISpeedSource
 {
     /// <summary>The active player, so any object can find it without a reference.</summary>
     public static PlayerMovement Instance { get; private set; }
 
     [Header("Movement")]
-    [SerializeField, Min(0f)] float moveSpeed = 6f;
     [Tooltip("Units/second^2. 0 = instant start and stop.")]
     [SerializeField, Min(0f)] float acceleration = 60f;
     [Tooltip("Move on real time so the player is not slowed by Time.timeScale.")]
@@ -31,15 +31,18 @@ public class PlayerMovement : MonoBehaviour, ISpeedSource
 
     public float Speed { get; private set; }
     public Vector2 Velocity { get; private set; }
-    public float MaxSpeed => moveSpeed;
-    public float NormalizedSpeed => moveSpeed > 0f ? Mathf.Clamp01(Speed / moveSpeed) : 0f;
+    public float MaxSpeed => Stats.Get(PlayerStat.MoveSpeed);
+    public float NormalizedSpeed => Mathf.Clamp01(Speed / MaxSpeed);
     public bool IsMoving => Speed > movingThreshold;
     public event Action<float> SpeedChanged;
 
+    PlayerStats stats;
     InputAction moveAction;
     Vector2 moveVelocity;
     Vector2 lastPosition;
     float lastReportedNormalized = -1f;
+
+    PlayerStats Stats => stats != null ? stats : stats = GetComponent<PlayerStats>();
 
     void Awake()
     {
@@ -85,7 +88,7 @@ public class PlayerMovement : MonoBehaviour, ISpeedSource
     {
         Vector2 input = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         input = Vector2.ClampMagnitude(input, 1f);
-        Vector2 target = input * moveSpeed;
+        Vector2 target = input * MaxSpeed;
 
         moveVelocity = acceleration > 0f
             ? Vector2.MoveTowards(moveVelocity, target, acceleration * dt)

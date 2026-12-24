@@ -32,6 +32,10 @@ public class TimeManager : MonoBehaviour
 
     public float SlowTimeScale => slowTimeScale;
     public float FullTimeScale => fullTimeScale;
+    /// <summary>Multiplies the time scale while nothing pushes (an item can freeze the world more).</summary>
+    public float StillFactor { get; set; } = 1f;
+    /// <summary>Multiplies the time scale at full push (an item can slow the world while the player runs).</summary>
+    public float MovingFactor { get; set; } = 1f;
     public float BlendSpeed => blendSpeed;
 
     void Awake()
@@ -72,7 +76,9 @@ public class TimeManager : MonoBehaviour
         Influence = strongest;
         Strongest = winner;
 
-        float target = Mathf.Lerp(slowTimeScale, fullTimeScale, strongest);
+        float moving = fullTimeScale * MovingFactor;
+        float still = Mathf.Min(slowTimeScale * StillFactor, moving); // moving is never slower than standing still
+        float target = Mathf.Lerp(still, moving, strongest);
         float scale = Blend(Time.timeScale, target, blendSpeed, Time.unscaledDeltaTime);
 
         Time.timeScale = Mathf.Max(0.01f, scale);

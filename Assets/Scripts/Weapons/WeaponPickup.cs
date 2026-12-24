@@ -1,30 +1,21 @@
-using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// A weapon lying in the world with its remaining ammo. There is one prefab per weapon, so an <see cref="ObjectSpawn"/> can hold it like
-/// any other item; its <see cref="LooseItem"/> makes it ride a desk and slide. <see cref="WeaponPicker"/> takes it.
-/// </summary>
-public class WeaponPickup : MonoBehaviour
+/// <summary>A weapon lying in the world with its remaining ammo. Taking it leaves the old weapon in its place.</summary>
+public class WeaponPickup : Pickup
 {
-    public static readonly List<WeaponPickup> All = new();
-
     [Tooltip("The weapon lying here. It appears with full ammo.")]
     [SerializeField] WeaponDefinition weapon;
-    [SerializeField] SpriteRenderer art;
-    [Tooltip("Shown while the player is close enough to pick it up.")]
-    [SerializeField] GameObject highlight;
 
     public WeaponDefinition Weapon => weapon;
     public int Ammo { get; private set; }
+
+    public override bool HasContent => weapon != null;
+    public override string Title => $"{weapon.name} ({Ammo})";
 
     void Awake()
     {
         if (weapon != null) Set(weapon, weapon.ammo);
     }
-
-    void OnEnable() => All.Add(this);
-    void OnDisable() => All.Remove(this);
 
     public void Set(WeaponDefinition newWeapon, int ammo)
     {
@@ -34,12 +25,12 @@ public class WeaponPickup : MonoBehaviour
         SetHighlighted(false);
     }
 
-    public void SetHighlighted(bool on)
+    public override void GiveTo(PickupCollector player)
     {
-        if (highlight != null && highlight.activeSelf != on) highlight.SetActive(on);
+        var shooter = player.Shooter;
+        var (oldWeapon, oldAmmo) = (shooter.Weapon, shooter.Ammo);
+        shooter.Equip(weapon, Ammo);
+        if (oldWeapon != null) Set(oldWeapon, oldAmmo);
+        else Destroy(gameObject);
     }
-
-    // Reset statics when domain reload is disabled (Enter Play Mode options).
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => All.Clear();
 }

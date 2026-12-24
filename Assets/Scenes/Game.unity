@@ -222,6 +222,7 @@ MonoBehaviour:
   spawner: {fileID: 39791269}
   health: {fileID: 454948752}
   shooter: {fileID: 454948750}
+  items: {fileID: 756496492}
   exitRadius: 0.45
 --- !u!114 &39791269
 MonoBehaviour:
@@ -760,6 +761,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &756496492 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8948959899299132481, guid: e6f6204d6cc184229aa6a71837580927, type: 3}
+  m_PrefabInstance: {fileID: 454948749}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 057e1af8f368b4150b95a6beb63c95f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerItems
 --- !u!1 &907582150
 GameObject:
   m_ObjectHideFlags: 0
@@ -1109,6 +1121,7 @@ GameObject:
   - component: {fileID: 1759792927}
   - component: {fileID: 1759792926}
   - component: {fileID: 1759792930}
+  - component: {fileID: 1759792931}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -1190,6 +1203,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponPromptView
   picker: {fileID: 454948754}
   height: 0.7
+--- !u!114 &1759792931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1759792925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b21ff9eb6c5145038476e86ee3f1869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemsView
+  items: {fileID: 756496492}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
