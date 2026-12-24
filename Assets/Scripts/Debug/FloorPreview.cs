@@ -4,7 +4,7 @@ using UnityEngine.Serialization;
 /// <summary>
 /// Edit-mode floor preview in the Scene view (no Play needed): runs the same PCG pipeline as the game
 /// and draws it as Gizmos. Use the component menu to step through seeds and floors.
-/// The preview floor uses that floor's section template or locked layout.
+/// The preview floor uses that floor's section template, or its special floor.
 /// </summary>
 public class FloorPreview : MonoBehaviour
 {

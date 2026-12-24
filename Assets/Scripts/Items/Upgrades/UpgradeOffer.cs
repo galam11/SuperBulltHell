@@ -18,8 +18,8 @@ public class UpgradeOffer : MonoBehaviour
     public void Show(GeneratedFloor floor, UpgradePool pool)
     {
         Clear();
-        // A locked floor keeps its seed, but should not offer the same upgrades in every run.
-        int seed = floor.IsLocked ? Random.Range(0, int.MaxValue) : floor.Seed;
+        // A hand-made floor keeps its seed, but should not offer the same upgrades in every run.
+        int seed = floor.IsHandMade ? Random.Range(0, int.MaxValue) : floor.Seed;
         var drawn = pool.Draw(new System.Random(seed), items.CanTake);
         var grid = floor.Grid;
         for (int i = 0; i < drawn.Count; i++)

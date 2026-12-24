@@ -17,7 +17,7 @@ public class SpawnSpec
     public WallSide side = WallSide.Top;
     [Tooltip("Horde pattern that comes out here. Empty = this spawn stays idle.")]
     public PatternDefinition hordePattern;
-    [Tooltip("Floors locked before patterns were assets stored a name; used only while Horde Pattern is empty.")]
+    [Tooltip("Floors made before patterns were assets stored a name; used only while Horde Pattern is empty.")]
     [FormerlySerializedAs("pattern")]
     [HideInInspector] public string oldPatternName = "";
     [Tooltip("Index of the second spawn for two-point patterns (Crossfire). -1 = none.")]
@@ -42,7 +42,7 @@ public class SpawnSpec
 
 /// <summary>
 /// A whole floor as plain serializable data: cells, desks, entrance/exit, spawns and their patterns, and the rooms on it.
-/// Locked floors store one of these; <see cref="ToGrid"/> turns it back into a <see cref="FloorGrid"/>.
+/// Hand-made special floors store one of these; <see cref="ToGrid"/> turns it back into a <see cref="FloorGrid"/>.
 /// </summary>
 [Serializable]
 public class FloorLayout

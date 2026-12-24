@@ -1,7 +1,7 @@
 /// <summary>
 /// Picks how one floor number is built (plain C#, no scene side effects, used by the game, the
 /// Scene-view preview and the Tower Builder):
-///   special floor -> its painted layout or its template; locked floor -> the fixed layout; else the section's template.
+///   special floor -> its painted layout or its template; else the section's template.
 ///   A tower without sections -> the fallback template with RunSettings.safeFloorEvery, forever (the endless demo).
 /// </summary>
 public static class TowerPipeline
@@ -10,18 +10,18 @@ public static class TowerPipeline
         RunSettings run)
     {
         var section = tower.SectionFor(floor);
-        var special = tower.TotalFloors == 0 ? run.SpecialFloorAt(floor) : section?.special;
+        var special = tower.TotalFloors == 0 ? run.SpecialFloorAt(floor) : tower.SpecialAt(floor);
+        var template = section?.template != null ? section.template : fallbackTemplate;
         GeneratedFloor result;
-        if (special != null) result = Generate(special, floor, seed, fallbackTemplate, run, tower.rules, section);
+        if (special != null) result = Generate(special, floor, seed, template, run, tower.rules, section);
         else
         {
-            var template = section?.template != null ? section.template : fallbackTemplate;
-            result = tower.TryGetLocked(floor, out var layout)
-                ? FloorPipeline.FromLayout(floor, layout, template, run, tower.rules, section, false)
-                : FloorPipeline.Generate(floor, seed, template, run, tower.rules, section, false);
+            result = FloorPipeline.Generate(floor, seed, template, run, tower.rules, section, false);
             result.SectionName = section?.name ?? "";
         }
-        if (section?.environmentOverride != null && special?.environment == null) result.Environment = section.environmentOverride;
+        if (section?.environmentOverride != null && (special == null || special.environment == null)) result.Environment = section.environmentOverride;
+        // A special floor without any look of its own wears the look of the floors around it.
+        if (result.Environment == null && template != null) result.Environment = template.environment;
         result.TowerFloorCount = tower.TotalFloors;
         return result;
     }

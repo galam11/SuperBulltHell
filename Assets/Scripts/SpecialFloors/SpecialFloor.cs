@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// One special floor as an asset (the roof, a safe zone, a boss): its opening words, how it is built and the parts that happen on it.
-/// Only data; <see cref="SpecialFloorRunner"/> plays it. Make them in SuperBulltHell > Special Floors, then put them in a tower section.
+/// Only data; <see cref="SpecialFloorRunner"/> plays it. Make them in SuperBulltHell > Special Floors, then pick them for a floor in the Tower Builder.
 /// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Special Floor", fileName = "New Special Floor")]
 public class SpecialFloor : ScriptableObject
@@ -19,7 +19,7 @@ public class SpecialFloor : ScriptableObject
 
     [Tooltip("Size, rooms and patterns, like any other floor type.")]
     public FloorSettings template;
-    [Tooltip("Empty = the look of the tower section, else of the template.")]
+    [Tooltip("Empty = the look of the tower section it is in, or of the template.")]
     public EnvironmentPrefabs environment;
     [Tooltip("On: always the same floor, painted by hand. Off: a new random floor from the template in every run.")]
     public bool handMade;

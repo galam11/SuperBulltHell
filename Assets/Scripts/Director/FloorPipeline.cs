@@ -9,7 +9,7 @@ public class GeneratedFloor
     public bool NoZombies;
     /// <summary>What makes this floor special, or null on a normal floor.</summary>
     public SpecialFloor Special;
-    /// <summary>Template the floor came from (desk tuning etc.). Locked floors keep their section's template.</summary>
+    /// <summary>Template the floor came from (desk tuning etc.). </summary>
     public FloorSettings Template;
     /// <summary>Horde rules of the tower this floor belongs to.</summary>
     public TowerRules Rules;
@@ -19,8 +19,8 @@ public class GeneratedFloor
     public string SectionName = "";
     /// <summary>Floors in the tower, 0 = endless (no tower).</summary>
     public int TowerFloorCount;
-    /// <summary>True when the floor is a fixed, hand-edited layout (no director).</summary>
-    public bool IsLocked;
+    /// <summary>True when the floor is a fixed, hand-painted layout (no director).</summary>
+    public bool IsHandMade;
     public int Seed;
     public int Attempts;
     public bool UsedEmptyLayout;
@@ -89,7 +89,7 @@ public static class FloorPipeline
         var grid = layout.ToGrid();
         var result = new GeneratedFloor
         {
-            FloorNumber = floor, NoZombies = noZombies, Template = template, Rules = rules, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsLocked = true,
+            FloorNumber = floor, NoZombies = noZombies, Template = template, Rules = rules, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsHandMade = true,
         };
 
         var active = new List<SpawnPoint>();

@@ -33,7 +33,7 @@ public class FloorSettingsEditor : Editor
         foreach (var pattern in settings.allowedPatterns)
             if (pattern != null && !inTowers.Contains(pattern))
                 EditorGUILayout.HelpBox($"'{pattern.name}' is not in any tower's pattern list: random floors never pick it, " +
-                                        "but you can give it to a spawn on a locked floor.", MessageType.Info);
+                                        "but you can give it to a spawn on a hand-made special floor.", MessageType.Info);
     }
 
     /// <summary>Spawns come only from room stamps: warn when none of this template's stamps has one.</summary>

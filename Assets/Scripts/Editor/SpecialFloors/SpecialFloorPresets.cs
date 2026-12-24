@@ -29,6 +29,16 @@ public static class SpecialFloorPresets
         return floor;
     }
 
+    /// <summary>A normal floor turned into a hand-made special floor: same map, same hordes, ready to change.</summary>
+    public static SpecialFloor CreateFrom(GeneratedFloor made, TowerSection section) => Create($"{section.name} {made.FloorNumber}", floor =>
+    {
+        floor.title = section.name.ToUpperInvariant();
+        floor.template = made.Template;
+        floor.environment = section.environmentOverride;
+        floor.handMade = true;
+        floor.layout = FloorLayout.FromGenerated(made, made.Template);
+    });
+
     static void FillRoof(SpecialFloor floor)
     {
         floor.title = "ROOF";

@@ -78,4 +78,4 @@ MonoBehaviour:
     floorCount: 5
     extraDensity: 0
     extraBudget: 0
-  lockedFloors: []
+  specialFloors: []

@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Graph of how crowded each floor of a tower is: bars = pattern density really placed (average of several generated
-/// floors, or the exact value of a locked floor), steps = the most that fits. Measures a little on every repaint,
+/// floors, or the exact value of a hand-made floor), steps = the most that fits. Measures a little on every repaint,
 /// and starts over when the tower changes.
 /// </summary>
 public class TowerDensityGraph
@@ -64,7 +64,7 @@ public class TowerDensityGraph
             float cap = CapOf(tower, floor);
             if (cap > 0f) EditorGUI.DrawRect(new Rect(x, plot.yMax - plot.height * cap / top, width, 1f), CapColor);
             if (width > 12f || floor % 5 == 0)
-                GUI.Label(new Rect(x - 6f, plot.yMax, width + 12f, 15f), tower.FindLocked(floor) != null ? $"{floor}*" : $"{floor}", number);
+                GUI.Label(new Rect(x - 6f, plot.yMax, width + 12f, 15f), tower.SpecialAt(floor) != null ? $"{floor}*" : $"{floor}", number);
         }
         return placed.Count < floors;
     }
@@ -72,9 +72,10 @@ public class TowerDensityGraph
     static float CapOf(TowerAsset tower, int floor)
     {
         var section = tower.SectionFor(floor);
-        var template = section?.Template;
-        if (template == null || section.special != null && !section.special.zombies) return 0f;
-        int zones = section.special != null && section.special.HasLayout ? section.special.layout.zoneCount : tower.TryGetLocked(floor, out var layout) ? layout.zoneCount : template.zoneCount;
+        var template = tower.TemplateFor(floor);
+        var special = tower.SpecialAt(floor);
+        if (template == null || special != null && !special.zombies) return 0f;
+        int zones = special != null && special.HasLayout ? special.layout.zoneCount : template.zoneCount;
         return zones * tower.rules.ZoneDensityCapFor(floor, section);
     }
 
@@ -84,9 +85,8 @@ public class TowerDensityGraph
         while (nextFloor <= floors && EditorApplication.timeSinceStartup < stop)
         {
             var template = tower.TemplateFor(nextFloor);
-            var special = tower.SectionFor(nextFloor)?.special;
-            bool locked = special != null ? special.HasLayout : tower.TryGetLocked(nextFloor, out _);
-            int seeds = template == null ? 0 : locked ? 1 : SeedsPerFloor;
+            var special = tower.SpecialAt(nextFloor);
+            int seeds = template == null ? 0 : special != null && special.HasLayout ? 1 : SeedsPerFloor;
             if (nextSeed < seeds)
             {
                 var floor = TowerPipeline.Generate(tower, nextFloor, 1 + nextFloor * 7919 + nextSeed * 31, template, run);
@@ -108,9 +108,12 @@ public class TowerDensityGraph
         foreach (var pattern in tower.rules.patterns)
             if (pattern != null) text.Append(pattern.cost).Append(',').Append(pattern.interest).Append(',').Append(pattern.density).Append((int)pattern.placement);
         foreach (var section in tower.sections)
+            if (section.template != null) text.Append(EditorJsonUtility.ToJson(section.template));
+        foreach (var slot in tower.specialFloors)
         {
-            if (section.special != null) text.Append(EditorJsonUtility.ToJson(section.special));
-            if (section.Template != null) text.Append(EditorJsonUtility.ToJson(section.Template));
+            if (slot.floor == null) continue;
+            text.Append(EditorJsonUtility.ToJson(slot.floor));
+            if (slot.floor.template != null) text.Append(EditorJsonUtility.ToJson(slot.floor.template));
         }
         return text.ToString();
     }

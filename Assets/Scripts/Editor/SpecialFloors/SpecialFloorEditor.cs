@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Inspector for <see cref="SpecialFloor"/> (also shown inside the Special Floors window): opening words, parts from a menu of every
-/// <see cref="FloorPart"/> in the project, and the floor itself, previewed or painted with the Tower Builder's painter.
+/// <see cref="FloorPart"/> in the project, and the floor itself, previewed or painted (<see cref="FloorLayoutPainter"/> + <see cref="FloorLayoutTools"/>).
 /// </summary>
 [CustomEditor(typeof(SpecialFloor))]
 public class SpecialFloorEditor : Editor
@@ -15,16 +15,17 @@ public class SpecialFloorEditor : Editor
     const int PreviewFloorNumber = 5;
 
     readonly FloorLayoutPainter painter = new();
-    readonly FurniturePalette palette = new();
+    FloorLayoutTools tools;
     int previewSeed = 1;
     GeneratedFloor preview;
+    static FloorLayout copied;
     string previewState = "";
 
     SpecialFloor Floor => (SpecialFloor)target;
 
     public override bool RequiresConstantRepaint() => painter.HasGhost; // the ghost follows the mouse
 
-    void OnEnable() => painter.Changing = () => Undo.RecordObject(Floor, "Paint special floor");
+    void OnEnable() => tools = new FloorLayoutTools(painter, Floor);
 
     public override void OnInspectorGUI()
     {
@@ -87,7 +88,7 @@ public class SpecialFloorEditor : Editor
         }
         DrawStartingPoints();
         if (!Floor.HasLayout) return;
-        DrawBrushes();
+        tools.DrawBrushes(EditorGUIUtility.currentViewWidth - PaletteMargin);
         UpdatePreview();
         if (preview.SafePath == null)
             EditorGUILayout.HelpBox("No safe path from IN to OUT. The floor still plays.", MessageType.Warning);
@@ -96,7 +97,7 @@ public class SpecialFloorEditor : Editor
             EditorUtility.SetDirty(Floor);
             Repaint();
         }
-        DrawSelectedSpawn();
+        tools.DrawDetails(Floor.layout, Floor.template, Rules);
     }
 
     void DrawStartingPoints()
@@ -105,33 +106,20 @@ public class SpecialFloorEditor : Editor
         {
             bool empty = GUILayout.Button("Start empty", GUILayout.Width(110));
             bool random = GUILayout.Button(new GUIContent("Start from random", "A random floor of the template, to change by hand."), GUILayout.Width(130));
-            if (!empty && !random) return;
+            using (new EditorGUI.DisabledScope(!Floor.layout.IsValid))
+                if (GUILayout.Button(new GUIContent("Copy map", "To paste it on another special floor."), GUILayout.Width(80))) copied = Floor.layout.Clone();
+            bool paste;
+            using (new EditorGUI.DisabledScope(copied == null)) paste = GUILayout.Button("Paste map", GUILayout.Width(80));
+            if (!empty && !random && !paste) return;
             if (Floor.layout.IsValid &&
                 !EditorUtility.DisplayDialog("Replace floor", "Replace the painted floor? (Undo works)", "Replace", "Cancel")) return;
             Undo.RecordObject(Floor, "New special floor layout");
             var template = Floor.template;
-            Floor.layout = empty
+            Floor.layout = paste ? copied.Clone() : empty
                 ? FloorLayout.Empty(template.width, template.height, template.zoneCount, template.clearColumns)
                 : FloorLayout.FromGenerated(FloorPipeline.Generate(PreviewFloorNumber, Random.Range(1, 999999), template, Run, Rules, null, !Floor.zombies), template);
             painter.SelectedSpawn = -1;
             EditorUtility.SetDirty(Floor);
-        }
-    }
-
-    void DrawBrushes()
-    {
-        const int perRow = 6;
-        for (int i = 0; i < FloorLayoutPainter.Brushes.Length; i += perRow)
-            using (new EditorGUILayout.HorizontalScope())
-                foreach (var (brush, label, tip) in FloorLayoutPainter.Brushes.Skip(i).Take(perRow))
-                    if (GUILayout.Toggle(painter.Brush == brush, new GUIContent(label, tip), EditorStyles.miniButton)) painter.Brush = brush;
-        if (painter.Brush == LayoutBrush.Room)
-            painter.RoomStamp = (RoomStamp)EditorGUILayout.ObjectField("Room", painter.RoomStamp, typeof(RoomStamp), false);
-        if (painter.Brush == LayoutBrush.Furniture) palette.Draw(painter, EditorGUIUtility.currentViewWidth - PaletteMargin);
-        if (painter.HasGhost && Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R && !EditorGUIUtility.editingTextField)
-        {
-            painter.Turn();
-            Event.current.Use();
         }
     }
 
@@ -142,35 +130,6 @@ public class SpecialFloorEditor : Editor
         bool changed = painter.OnGUI(area, layout, preview, editable);
         painter.EndEvent();
         return changed;
-    }
-
-    void DrawSelectedSpawn()
-    {
-        int index = painter.SelectedSpawn;
-        if (index < 0 || index >= Floor.layout.spawns.Count)
-        {
-            EditorGUILayout.LabelField("Select brush: click a door or a vent to choose its pattern.", EditorStyles.miniLabel);
-            return;
-        }
-        var spawn = Floor.layout.spawns[index];
-        EditorGUILayout.LabelField($"{spawn.kind} ({spawn.side})", EditorStyles.boldLabel);
-        EditorGUI.BeginChangeCheck();
-        var pattern = (PatternDefinition)EditorGUILayout.ObjectField("Pattern", spawn.hordePattern, typeof(PatternDefinition), false);
-        float delay = EditorGUILayout.FloatField(new GUIContent("Start delay", "Game seconds. Negative = random."), spawn.startDelay);
-        int partner = -1;
-        if (pattern != null && pattern.placement == PatternPlacement.Pair)
-        {
-            var others = FloorLayoutPainter.PartnerCandidates(Floor.layout, index);
-            var labels = others.Select(o => $"{o}: {Floor.layout.spawns[o].kind} ({Floor.layout.spawns[o].side})").Prepend("(none)").ToArray();
-            int picked = EditorGUILayout.Popup("Partner", others.IndexOf(spawn.partnerIndex) + 1, labels);
-            partner = picked > 0 ? others[picked - 1] : -1;
-        }
-        if (!EditorGUI.EndChangeCheck()) return;
-        Undo.RecordObject(Floor, "Edit spawn");
-        spawn.SetPattern(pattern);
-        spawn.startDelay = delay;
-        spawn.partnerIndex = partner;
-        EditorUtility.SetDirty(Floor);
     }
 
     /// <summary>Built again only when something changed: this Inspector repaints all the time.</summary>
