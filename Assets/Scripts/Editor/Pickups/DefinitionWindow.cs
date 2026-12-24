@@ -21,6 +21,8 @@ public abstract class DefinitionWindow<T> : EditorWindow where T : ScriptableObj
     protected abstract void FillNewMenu(GenericMenu menu);
     protected abstract void DrawPicture(Rect area, T asset);
     protected abstract string Subtitle(T asset);
+    /// <summary>A copy was made, for what belongs to one asset only.</summary>
+    protected virtual void OnDuplicated(T copy) { }
     /// <summary>The asset's prefab in the world (deleted together with it), or null.</summary>
     protected abstract GameObject FindPickup(T asset);
 
@@ -106,7 +108,7 @@ public abstract class DefinitionWindow<T> : EditorWindow where T : ScriptableObj
             if (GUILayout.Button("Show in Project", EditorStyles.toolbarButton, GUILayout.Width(100))) EditorGUIUtility.PingObject(selected);
             if (GUILayout.Button("Duplicate", EditorStyles.toolbarButton, GUILayout.Width(70))) Duplicate();
             if (GUILayout.Button("Delete", EditorStyles.toolbarButton, GUILayout.Width(55)) &&
-                EditorUtility.DisplayDialog($"Delete {Noun}", $"Move {selected.name}{(FindPickup(selected) != null ? " and its pickup prefab" : "")} to the trash?", "Delete", "Cancel"))
+                EditorUtility.DisplayDialog($"Delete {Noun}", $"Move {selected.name}{(FindPickup(selected) != null ? " and its prefab" : "")} to the trash?", "Delete", "Cancel"))
             {
                 var pickup = FindPickup(selected);
                 if (pickup != null) AssetDatabase.MoveAssetToTrash(AssetDatabase.GetAssetPath(pickup));
@@ -127,6 +129,8 @@ public abstract class DefinitionWindow<T> : EditorWindow where T : ScriptableObj
         string path = AssetDatabase.GetAssetPath(selected);
         string copy = AssetDatabase.GenerateUniqueAssetPath(path);
         AssetDatabase.CopyAsset(path, copy);
-        Select(AssetDatabase.LoadAssetAtPath<T>(copy));
+        var made = AssetDatabase.LoadAssetAtPath<T>(copy);
+        OnDuplicated(made);
+        Select(made);
     }
 }

@@ -43,6 +43,7 @@ public class PlacePart : FloorPart
         {
             placed = Object.Instantiate(part.prefab, FloorGrid.Center(cell), Quaternion.identity, floor.Root);
             wait = part.againAfterSeconds;
+            if (placed.TryGetComponent<Npc>(out var person)) person.Begin(floor);
             if (!placed.TryGetComponent<Desk>(out var desk)) return;
             var template = floor.Floor.Template;
             desk.Init(floor.Floor.Grid, template.deskHp, template.deskShove);

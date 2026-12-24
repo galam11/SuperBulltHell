@@ -45,12 +45,24 @@ public class Desk : MonoBehaviour
         }
     }
 
+    /// <summary>The space it takes where it stands, turned and scaled. Also right on a prefab and before <see cref="Init"/>.</summary>
+    public Rect Footprint
+    {
+        get
+        {
+            Vector2 scale = transform.lossyScale;
+            var scaled = new Vector2(size.x * Mathf.Abs(scale.x), size.y * Mathf.Abs(scale.y));
+            if (IsSideways(transform)) scaled = new Vector2(scaled.y, scaled.x);
+            return new Rect((Vector2)transform.position - scaled * 0.5f, scaled);
+        }
+    }
+
     /// <summary>Set up a freshly placed desk for <paramref name="floor"/>.</summary>
     public void Init(FloorGrid floor, int hitPoints, float shoveDistance)
     {
         grid = floor;
         if (body != null) baseColor = body.color;
-        halfSize = (IsSideways(transform) ? new Vector2(size.y, size.x) : size) * 0.5f;
+        halfSize = Footprint.size * 0.5f;
         hp = maxHp = Mathf.Max(1, ownHitPoints > 0 ? ownHitPoints : hitPoints);
         shove = ownShove > 0f ? ownShove : shoveDistance;
     }

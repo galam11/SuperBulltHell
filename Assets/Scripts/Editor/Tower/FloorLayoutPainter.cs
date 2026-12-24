@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>Tools of the floor grid editor.</summary>
 public enum LayoutBrush
 {
-    Select, Floor, Wall, Glass, Desk, Furniture, Entrance, Exit, Door, Elevator, Window, Vent, Room, Erase,
+    Select, Floor, Wall, Glass, Desk, Furniture, Entrance, Exit, Door, Elevator, Window, Vent, Room, Texture, Erase,
 }
 
 /// <summary>
@@ -40,8 +40,12 @@ public class FloorLayoutPainter
     public bool FurnitureMirrored;
     public int FurnitureQuarterTurns;
 
+    /// <summary>What the Texture brush paints, and whether a click fills the whole room or removes the texture.</summary>
+    public readonly FloorSurface Surface = new();
+    public bool SurfaceWholeRoom = true, SurfaceErase;
+
     /// <summary>Does the brush show a ghost under the mouse (repaint when the mouse moves) and turn with R?</summary>
-    public bool HasGhost => Brush is LayoutBrush.Room or LayoutBrush.Furniture;
+    public bool HasGhost => Brush is LayoutBrush.Room or LayoutBrush.Furniture or LayoutBrush.Texture;
 
     /// <summary>Turn what the brush places by 90 degrees.</summary>
     public void Turn()
@@ -56,11 +60,18 @@ public class FloorLayoutPainter
     static readonly Color FloorA = new(0.20f, 0.21f, 0.24f), FloorB = new(0.23f, 0.24f, 0.27f);
     static readonly Color WallColor = new(0.55f, 0.57f, 0.63f);
     static readonly Color GlassColor = new(0.55f, 0.85f, 1f, 0.85f);
-    static readonly Color DeskColor = new(0.65f, 0.42f, 0.22f);
+    public static readonly Color DeskColor = new(0.65f, 0.42f, 0.22f);
     static readonly Color EntranceColor = new(0.3f, 0.5f, 1f);
     static readonly Color ExitColor = new(1f, 0.8f, 0.2f);
     static readonly Color DangerColor = new(1f, 0.15f, 0.1f, 0.28f);
     static readonly Color PathColor = new(0.3f, 1f, 0.4f, 0.9f);
+
+    public static Color CellColor(CellType type) => type switch
+    {
+        CellType.Wall => WallColor,
+        CellType.Glass => GlassColor,
+        _ => FloorA,
+    };
 
     public static Color SpawnColor(SpawnKind kind) => kind switch
     {
@@ -100,6 +111,7 @@ public class FloorLayoutPainter
                 var r = CellRect(x, y);
                 var type = layout.Get(x, y);
                 EditorGUI.DrawRect(r, ((x + y) & 1) == 0 ? FloorA : FloorB);
+                if (layout.SurfaceAt(new Vector2Int(x, y)) is { } surface && type != CellType.Wall) DrawSurface(r, surface, ((x + y) & 1) == 1);
                 if (type == CellType.Wall) EditorGUI.DrawRect(r, WallColor);
                 else if (type == CellType.Glass) EditorGUI.DrawRect(Shrink(r, 0.12f), GlassColor);
                 if (overlay?.DangerCells != null && grid != null && overlay.DangerCells.Length == layout.width * layout.height
@@ -131,6 +143,10 @@ public class FloorLayoutPainter
                     quarterTurns = RoomQuarterTurns },
                     CellRect, true);
         }
+
+        if (editable && Brush == LayoutBrush.Texture)
+            foreach (var cell in TextureCells(layout, MouseCell(layout, origin, size)))
+                Outline(CellRect(cell.x, cell.y), new Color(1f, 1f, 1f, 0.5f), 1f);
 
         if (editable && Brush == LayoutBrush.Furniture && FurniturePrefab != null)
         {
@@ -173,6 +189,28 @@ public class FloorLayoutPainter
         return changed;
     }
 
+    /// <summary>One floor cell with a texture, as in the game.</summary>
+    static void DrawSurface(Rect r, FloorSurface surface, bool alt)
+    {
+        if (surface.picture != null)
+        {
+            SurfacePalette.DrawPicture(r, surface.picture, surface.tint);
+            return;
+        }
+        var tile = surface.look == null ? null : alt && surface.look.tileAlt != null ? surface.look.tileAlt : surface.look.tile;
+        var art = tile != null ? tile.GetComponentInChildren<SpriteRenderer>() : null;
+        var color = (art != null ? art.color : Color.gray) * surface.tint;
+        color.a = 1f;
+        EditorGUI.DrawRect(r, color);
+    }
+
+    /// <summary>Cells a click of the Texture brush paints. The outer walls keep their look.</summary>
+    List<Vector2Int> TextureCells(FloorLayout layout, Vector2Int cell)
+    {
+        if (!layout.InGrid(cell.x, cell.y) || layout.IsBorder(cell.x, cell.y)) return new List<Vector2Int>();
+        return SurfaceWholeRoom ? layout.RoomCells(cell) : new List<Vector2Int> { cell };
+    }
+
     static void DrawFurniture(PlacedFurniture piece, System.Func<int, int, Rect> cellRect, float alpha)
     {
         if (piece.prefab == null) return;
@@ -213,7 +251,8 @@ public class FloorLayoutPainter
             foreach (var piece in shape.furniture)
                 if (piece.prefab != null) DrawFurniture(room.ToFloor(piece), cellRect, 0.6f);
         }
-        EditorGUI.DrawRect(r, new Color(color.r, color.g, color.b, ghost ? 0.12f : 0.18f));
+        // No color over the floor while its texture is chosen.
+        if (Brush != LayoutBrush.Texture) EditorGUI.DrawRect(r, new Color(color.r, color.g, color.b, ghost ? 0.12f : 0.18f));
         Outline(r, new Color(color.r, color.g, color.b, 0.95f), ghost ? 1f : 2f);
         roomLabelStyle ??= new GUIStyle(EditorStyles.miniBoldLabel)
         {
@@ -333,6 +372,15 @@ public class FloorLayoutPainter
                 if (!piece.IsFlat)
                     foreach (var covered in piece.Rect.allPositionsWithin) ClearInterior(layout, covered);
                 layout.AddFurniture(piece);
+                return true;
+            }
+            case LayoutBrush.Texture:
+            {
+                var surface = SurfaceErase || (Surface.look == null && Surface.picture == null && Surface.tint == Color.white) ? null : Surface;
+                var cells = TextureCells(layout, cell);
+                if (cells.TrueForAll(c => surface == null ? layout.SurfaceAt(c) == null : surface.SameAs(layout.SurfaceAt(c)))) return false;
+                Begin();
+                layout.PaintSurface(cells, surface);
                 return true;
             }
             case LayoutBrush.Entrance:
@@ -456,6 +504,7 @@ public class FloorLayoutPainter
         (LayoutBrush.Window, "Window", "Spawn in an outer wall"),
         (LayoutBrush.Vent, "Vent", "Spawn inside the room"),
         (LayoutBrush.Room, "Room", "Place a room stamp (click = bottom-left corner). Pick the stamp in the side panel"),
+        (LayoutBrush.Texture, "Texture", "Another floor under a whole room or single cells"),
         (LayoutBrush.Erase, "Erase", "Back to floor / remove spawn"),
     };
 

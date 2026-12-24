@@ -61,6 +61,9 @@ public class SpecialFloorRunner : MonoBehaviour
         root = new GameObject("Special Floor Objects").transform;
         root.SetParent(transform, false);
         if (floor.Special == null) return;
+        // Before the parts, so they keep away from what stands there.
+        if (floor.Special.HasLayout && floor.Special.objects != null)
+            Instantiate(floor.Special.objects, Vector3.zero, Quaternion.identity, root).Begin(this);
         foreach (var part in floor.Special.parts)
         {
             var started = part?.Play(this);

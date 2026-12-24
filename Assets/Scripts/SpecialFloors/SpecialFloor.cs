@@ -24,6 +24,8 @@ public class SpecialFloor : ScriptableObject
     [Tooltip("On: always the same floor, painted by hand. Off: a new random floor from the template in every run.")]
     public bool handMade;
     public FloorLayout layout = new();
+    [Tooltip("People, items and anything else placed in the Scene on the painted floor. Used only when the floor is hand made.")]
+    public FloorObjects objects;
 
     [Tooltip("Zombies come out of the doors and vents as on a normal floor. A boss brings its own.")]
     public bool zombies = true;

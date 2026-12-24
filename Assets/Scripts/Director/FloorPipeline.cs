@@ -81,12 +81,13 @@ public static class FloorPipeline
 
     /// <summary>
     /// A fixed floor: the layout's own cells and spawns, and the patterns written on each spawn
-    /// (whether or not the tower lists them). No director, no retries; a missing safe path is only warned.
+    /// (whether or not the tower lists them). <paramref name="objects"/> = what was placed on it by hand. No director, no retries; a missing safe path is only warned.
     /// </summary>
     public static GeneratedFloor FromLayout(int floor, FloorLayout layout, FloorSettings template, RunSettings run,
-        TowerRules rules, TowerSection section, bool noZombies)
+        TowerRules rules, TowerSection section, bool noZombies, FloorObjects objects = null)
     {
         var grid = layout.ToGrid();
+        if (objects != null) grid.ObjectCells.AddRange(objects.BlockedCells());
         var result = new GeneratedFloor
         {
             FloorNumber = floor, NoZombies = noZombies, Template = template, Rules = rules, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsHandMade = true,

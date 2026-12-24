@@ -16,7 +16,9 @@ public class SpecialFloorsWindow : DefinitionWindow<SpecialFloor>
 
     protected override string Noun => "special floor";
     protected override string Subtitle(SpecialFloor floor) => floor.title;
-    protected override GameObject FindPickup(SpecialFloor floor) => null;
+    /// <summary>The things placed on it go with it.</summary>
+    protected override GameObject FindPickup(SpecialFloor floor) => floor.objects != null ? floor.objects.gameObject : null;
+    protected override void OnDuplicated(SpecialFloor copy) => FloorObjectsStage.CopyPrefab(copy);
 
     /// <summary>A small map of the painted floor, or a "?" when it is random.</summary>
     protected override void DrawPicture(Rect area, SpecialFloor floor)

@@ -9,11 +9,13 @@ using UnityEngine;
 /// </summary>
 public class FloorLayoutTools
 {
-    const int BrushesPerRow = 7;
+    const int BrushesPerRow = 8;
     const float RoomRowWidth = 420f;
 
     readonly FloorLayoutPainter painter;
-    readonly FurniturePalette palette = new();
+    readonly FurniturePalette furniture = new();
+    readonly RoomPalette rooms = new();
+    readonly SurfacePalette surfaces = new();
     readonly Object owner;
 
     /// <param name="owner">The asset that holds the layout.</param>
@@ -26,7 +28,7 @@ public class FloorLayoutTools
 
     // ---------- Brushes (above the grid) ----------
 
-    /// <param name="width">Space for the furniture pictures.</param>
+    /// <param name="width">Space for the pictures to pick from.</param>
     public void DrawBrushes(float width)
     {
         for (int i = 0; i < FloorLayoutPainter.Brushes.Length; i += BrushesPerRow)
@@ -38,8 +40,9 @@ public class FloorLayoutTools
                     if (GUILayout.Toggle(painter.Brush == brush, new GUIContent(label, tip), EditorStyles.miniButton)) painter.Brush = brush;
                     GUI.backgroundColor = old;
                 }
-        if (painter.Brush == LayoutBrush.Room) DrawRoomBrush();
-        if (painter.Brush == LayoutBrush.Furniture) palette.Draw(painter, width);
+        if (painter.Brush == LayoutBrush.Room) rooms.Draw(painter, width);
+        if (painter.Brush == LayoutBrush.Furniture) furniture.Draw(painter, width);
+        if (painter.Brush == LayoutBrush.Texture) surfaces.Draw(painter, width);
         if (painter.HasGhost && Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R && !EditorGUIUtility.editingTextField)
         {
             painter.Turn();
@@ -55,21 +58,6 @@ public class FloorLayoutTools
         LayoutBrush.Vent => SpawnKind.Vent,
         _ => null,
     };
-
-    void DrawRoomBrush()
-    {
-        using (new EditorGUILayout.HorizontalScope())
-        {
-            painter.RoomStamp = (RoomStamp)EditorGUILayout.ObjectField(painter.RoomStamp, typeof(RoomStamp), false);
-            painter.RoomMirrored = GUILayout.Toggle(painter.RoomMirrored, new GUIContent("Flip ↔", "Flip left-right"), EditorStyles.miniButton);
-            painter.RoomUpsideDown = GUILayout.Toggle(painter.RoomUpsideDown, new GUIContent("Flip ↕", "Flip top-bottom"), EditorStyles.miniButton);
-            if (GUILayout.Button(new GUIContent($"Turn (R) {painter.RoomQuarterTurns * 90}°", "Turn 90 degrees"), EditorStyles.miniButton)) painter.Turn();
-        }
-        if (painter.RoomStamp == null)
-            EditorGUILayout.HelpBox("Pick a Room Stamp, then click the grid (click = bottom-left corner).", MessageType.None);
-        else if (painter.RoomStamp.HasWallSpawns && painter.RoomQuarterTurns != 0)
-            EditorGUILayout.HelpBox("Turned, this room's doors / elevators / windows are not placed (its wall row must face the top or bottom wall).", MessageType.Info);
-    }
 
     // ---------- Details (below the grid) ----------
 

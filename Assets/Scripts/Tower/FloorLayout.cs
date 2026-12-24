@@ -63,6 +63,11 @@ public class FloorLayout
     [Tooltip("Room stamps on this floor (placed by the generator or by hand). Their cells are already in cells/desks/spawns.")]
     public List<PlacedRoom> rooms = new();
 
+    [Tooltip("The different floors (textures) painted on this map.")]
+    public List<FloorSurface> surfaces = new();
+    [Tooltip("For each cell: 0 = the floor's own look, else the number of its surface, counted from 1. Empty = no cell differs.")]
+    public int[] surfaceOfCell = Array.Empty<int>();
+
     public bool IsValid => width > 0 && height > 0 && cells != null && cells.Length == width * height;
 
     public bool InGrid(int x, int y) => x >= 0 && y >= 0 && x < width && y < height;
@@ -113,6 +118,9 @@ public class FloorLayout
         foreach (var room in grid.Rooms) layout.rooms.Add(room.Copy());
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
+                if (grid.SurfaceAt(new Vector2Int(x, y)) is { } surface) layout.PaintSurface(new[] { new Vector2Int(x, y) }, surface);
+        for (int y = 0; y < grid.Height; y++)
+            for (int x = 0; x < grid.Width; x++)
                 layout.Set(x, y, grid.Get(x, y));
 
         var index = new Dictionary<SpawnPoint, int>();
@@ -145,7 +153,10 @@ public class FloorLayout
         var grid = new FloorGrid(width, height);
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
+            {
                 grid.Set(x, y, Get(x, y));
+                if (SurfaceAt(new Vector2Int(x, y)) is { } surface) grid.SetSurface(new Vector2Int(x, y), surface);
+            }
         grid.Entrance = entrance;
         grid.Exit = exit;
         grid.DeskCells.AddRange(desks);
@@ -157,6 +168,67 @@ public class FloorLayout
         foreach (var spec in spawns)
             grid.SpawnPoints.Add(SpawnPoint.Create(spec.kind, spec.cell, spec.width, spec.side, grid));
         return grid;
+    }
+
+    // ---------- Surfaces ----------
+
+    /// <summary>The texture painted on a cell, or null.</summary>
+    public FloorSurface SurfaceAt(Vector2Int cell)
+    {
+        if (surfaceOfCell == null || surfaceOfCell.Length != width * height || !InGrid(cell.x, cell.y)) return null;
+        int index = surfaceOfCell[cell.y * width + cell.x] - 1;
+        return index >= 0 && index < surfaces.Count ? surfaces[index] : null;
+    }
+
+    /// <summary>Paint cells with a texture, null = back to the floor's own look. Textures no cell uses any more are forgotten.</summary>
+    public void PaintSurface(IEnumerable<Vector2Int> cells, FloorSurface surface)
+    {
+        if (surfaceOfCell == null || surfaceOfCell.Length != width * height) surfaceOfCell = new int[width * height];
+        int number = 0;
+        if (surface != null)
+        {
+            number = surfaces.FindIndex(surface.SameAs) + 1;
+            if (number == 0)
+            {
+                surfaces.Add(surface.Copy());
+                number = surfaces.Count;
+            }
+        }
+        foreach (var cell in cells)
+            if (InGrid(cell.x, cell.y)) surfaceOfCell[cell.y * width + cell.x] = number;
+
+        for (int i = surfaces.Count; i >= 1; i--)
+        {
+            if (Array.IndexOf(surfaceOfCell, i) >= 0) continue;
+            surfaces.RemoveAt(i - 1);
+            for (int c = 0; c < surfaceOfCell.Length; c++)
+                if (surfaceOfCell[c] > i) surfaceOfCell[c]--;
+        }
+    }
+
+    /// <summary>
+    /// The room around a cell: all cells of the room stamp there, else every floor cell reached without passing a wall, glass or a stamp.
+    /// </summary>
+    public List<Vector2Int> RoomCells(Vector2Int cell)
+    {
+        var found = new List<Vector2Int>();
+        for (int i = rooms.Count - 1; i >= 0; i--)
+        {
+            if (!rooms[i].Rect.Contains(cell)) continue;
+            foreach (var inside in rooms[i].Rect.allPositionsWithin) found.Add(inside);
+            return found;
+        }
+        if (Get(cell.x, cell.y) != CellType.Floor) return found;
+        var seen = new HashSet<Vector2Int> { cell };
+        found.Add(cell);
+        for (int i = 0; i < found.Count; i++)
+            foreach (var step in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+            {
+                var next = found[i] + step;
+                if (Get(next.x, next.y) != CellType.Floor || rooms.Exists(room => room.Rect.Contains(next)) || !seen.Add(next)) continue;
+                found.Add(next);
+            }
+        return found;
     }
 
     /// <summary>Deep copy (for copy/paste and "regenerate" previews).</summary>

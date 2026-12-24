@@ -32,7 +32,7 @@ public static class TowerPipeline
     {
         var template = special.template != null ? special.template : fallbackTemplate;
         var result = special.HasLayout
-            ? FloorPipeline.FromLayout(floor, special.layout, template, run, rules, section, !special.zombies)
+            ? FloorPipeline.FromLayout(floor, special.layout, template, run, rules, section, !special.zombies, special.objects)
             : FloorPipeline.Generate(floor, seed, template, run, rules, section, !special.zombies);
         result.Special = special;
         if (special.environment != null) result.Environment = special.environment;

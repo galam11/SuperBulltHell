@@ -61,6 +61,7 @@ public class SpecialFloorEditor : Editor
             EditorUtility.DisplayDialog("Play this floor", "Open the Game scene first (SuperBulltHell > Open Game Scene).", "OK");
             return;
         }
+        FloorObjectsStage.Save();
         AssetDatabase.SaveAssets();
         DevStartFloor.Request(Floor);
         EditorApplication.EnterPlaymode();
@@ -88,6 +89,7 @@ public class SpecialFloorEditor : Editor
         }
         DrawStartingPoints();
         if (!Floor.HasLayout) return;
+        DrawObjects();
         tools.DrawBrushes(EditorGUIUtility.currentViewWidth - PaletteMargin);
         UpdatePreview();
         if (preview.SafePath == null)
@@ -98,6 +100,19 @@ public class SpecialFloorEditor : Editor
             Repaint();
         }
         tools.DrawDetails(Floor.layout, Floor.template, Rules);
+    }
+
+    /// <summary>People, items and everything that is not part of the map: placed in the Scene view.</summary>
+    void DrawObjects()
+    {
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button(new GUIContent("Place people, items and objects in the Scene",
+                    "Opens this floor in the Scene view, as it looks in the game. Pick a thing in the palette there and click the floor."), GUILayout.Height(26f)))
+                FloorObjectsStage.Open(Floor);
+            int things = Floor.objects != null ? Floor.objects.transform.childCount : 0;
+            GUILayout.Label(things == 0 ? "nothing placed yet" : $"{things} placed", EditorStyles.miniLabel, GUILayout.Width(110f));
+        }
     }
 
     void DrawStartingPoints()
@@ -135,7 +150,8 @@ public class SpecialFloorEditor : Editor
     /// <summary>Built again only when something changed: this Inspector repaints all the time.</summary>
     void UpdatePreview()
     {
-        string state = previewSeed + EditorJsonUtility.ToJson(Floor) + EditorJsonUtility.ToJson(Floor.template);
+        string state = previewSeed + EditorJsonUtility.ToJson(Floor) + EditorJsonUtility.ToJson(Floor.template)
+            + (Floor.objects != null ? AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(Floor.objects)).ToString() : "");
         if (preview != null && (state == previewState || Event.current.type != EventType.Layout)) return;
         previewState = state;
         preview = TowerPipeline.Generate(Floor, PreviewFloorNumber, previewSeed, Floor.template, Run, Rules);

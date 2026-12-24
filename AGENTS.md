@@ -137,7 +137,10 @@ Done:
   zombies on / off and a mix of **parts**: Heal, Survivors, Upgrades, Guide (lines of text that wait for a time or for something the player does), Place (any prefab,
   can come back), Hold Out, Boss (HP, phases of horde patterns). A part can keep the **stairwell closed** until it is done. Make them in
   **SuperBulltHell > Special Floors** ("Play this floor" plays it alone), then pick it for a floor in the Tower Builder: it replaces that floor, the tower keeps its length.
-  All hand painting is here too: brushes, rooms, zones, pattern of each door or vent, copy / paste of a map.
+  All hand painting is here too: brushes, rooms (picked from pictures), zones, pattern of each door or vent, copy / paste of a map.
+  **Texture brush**: another floor under a whole room (a click fills the stamp or the closed room) or cell by cell: tiles of any look, a picture, a color. Own pictures: drop sprites into `Assets/Art/Floor Textures`.
+  **"Place people, items and objects in the Scene"**: opens the real floor in the Scene view with a palette (people, items, weapons, furniture, objects, blood); click to place, then move / turn / scale with Unity's own tools.
+  Any prefab can be dragged in. **People** (`Npc`, 10 in `Assets/Prefabs/People`) say their lines when the player comes close; write the lines in the Inspector. Menu Set Up People creates missing ones.
   Examples, all first drafts: Roof (first lesson), Safe Zone, Subject Zero (boss). **None is in the tower yet**; the areas Gal wanted first are ready now.
 - **Furniture of any size** (`claude/tower-areas-7b1973`): `Furniture` on a prefab = one piece of N x M cells, painted with the Furniture brush
   (palette, R turns, Flip) in room stamps and on special floors. With a `Desk` it blocks (`fixedInPlace` = never moves or breaks);
@@ -158,6 +161,7 @@ Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in 
 Not verified yet:
 - Items, special floors and the new areas together (merged 2026-12-24): 500 generated floors and one scripted walk through all 25 floors in Play, no errors.
   Nobody played them by hand. Painting furniture on a special floor was not tried.
+- Floor editing: textures, rooms and placing in the Scene were tested with simulated clicks, Undo included, and one such floor in Play by script. Not used by hand yet; dragging a prefab from the Project window was not tried.
 - Special floors: every part and a whole tower of special and normal floors were run in Play by script, not by hand. The boss was never fought for real: its HP,
   phases and the pistols that come back are guesses. Painting a special floor by mouse and the "Add part" menu were not clicked.
 - Rules: every condition, every effect except Create Object, and 8 of the 12 events (plus "All the time") were run in Play by script (some raised by hand), not played. How strong the upgrades are, alone and together, is a guess.
@@ -317,6 +321,9 @@ Later (from the design doc):
 - **What items cause waits for the next frame**, so items that trigger each other can't loop forever inside one frame.
 - **A special floor is its own asset, mixed from parts** (Gal wants many kinds: safe zone, boss, first floor). A new kind of moment is a new `FloorPart` that every
   floor can use, never code for one floor. "Safe floor" is no longer a flag on a template: it is a special floor without zombies and with Heal, Survivors, Upgrades.
+- **The map is data, the things on it are a prefab** (Gal asked to weigh "every floor is a scene"): the safe-path check, zombies and desks need the grid, and a scene per floor would copy
+  all managers and merge badly. So the map is painted in the Special Floors window, and what stands freely is one prefab per floor (`SpecialFloor.objects`), edited in the Scene view on top of the real floor.
+- **People are safe**: zombies ignore them and they block nothing. They speak on real time, so the player can stand still and read.
 - **The Tower Builder only chooses, Special Floors edits** (Gal): a floor is random or one of the special floors; locked floors are gone, a hand-made
   special floor does the same and can be used on several floors and towers.
 - **Few items on the floor, strong upgrades on safe floors** (Gal): what lies around is a rare small help; what builds a run is the choice of 1 of 3.
@@ -417,7 +424,7 @@ Style:
   `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
   `feat/tower-builder` (+ `feat/remove-prototype`), `feat/env-prefabs`, `feat/naming-pass`,
   `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns` -> `main`;
-  `feat/items` + `claude/tower-areas-7b1973`, merged into `feat/items`.
+  `feat/items` + `claude/tower-areas-7b1973`, merged into `feat/items`; then `feat/special-floor-picker`, `feat/floor-editing` (not merged yet).
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
@@ -484,7 +491,10 @@ Style:
   `FloorPartRun` (its state on the floor: `Tick`, `On(PlayerEvent)`, `IsDone`, `Goal`, `End`), `SpecialFloorRunner` (scene: plays the parts, `ExitIsOpen` read by `RunManager`,
   `Say`), `FloorSpot` (a place on a floor of any size), `ShotTarget` (stops bullets; base of `Boss`). `TowerAsset.SpecialAt / SetSpecial` / `GeneratedFloor.Special`; `FloorGrid.KeepClear` =
   cells where nothing random goes; `HordeManager.Play / Stop` = patterns outside the director. UI: `SpecialFloorView`. Editor (`Scripts/Editor/SpecialFloors/`):
+  `FloorObjectsStage` (opens a floor's things in Prefab Mode, draws the floor under them, never saved), `FloorObjectsOverlay` (its palette), `RoomPalette`, `SurfacePalette`, `PrefabPicture`, `PeopleSetup`,
   `SpecialFloorsWindow`, `SpecialFloorEditor`, `FloorLayoutTools` (brushes, rooms, zones, spawn patterns around the painted grid), `SpecialFloorPresets`, `SpecialFloorSetup`.
+  `FloorObjects` (root of the things placed by hand: connects desks, loose items and people to the floor; `BlockedCells` go to `FloorGrid.ObjectCells` for the path check), `Npc` (lines).
+- **Floor drawing**: `FloorBuilder` places a floor's prefabs, for the game (`FloorView`, `SpawnMarkers`) and for the editor. `FloorSurface` = texture of some cells, stored in `FloorLayout.surfaces` + `surfaceOfCell`, read through `FloorGrid.SurfaceAt`.
 - **Pickups (`Assets/Scripts/Pickups/`)**: `Pickup` (base of `WeaponPickup`, `ItemPickup`), `PickupCollector` (E), `PickupPromptView`. Editor
   (`Scripts/Editor/Pickups/`): `PickupPrefabs` (a prefab variant per asset), `DefinitionWindow` (base of the Weapon, Item and Special Floors windows).
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
