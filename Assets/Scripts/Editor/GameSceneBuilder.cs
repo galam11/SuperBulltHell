@@ -264,7 +264,8 @@ public static class GameSceneBuilder
         go.AddComponent<PlayerSpeedEffector>();
         var shotPulse = go.AddComponent<TimePulseEffector>();
         SetString(shotPulse, "label", "Shot");
-        go.AddComponent<ZombieProximityEffector>().enabled = false; // optional, try it in the Inspector
+        go.AddComponent<ZombieProximityEffector>(); // optional: turn these two off in the Player prefab to compare
+        go.AddComponent<MouseMoveEffector>();
 
         // Visuals live on children so the root keeps scale 1 (children are sized independently).
         var body = AddSprite(Child(go, "Body"), s.art.capsule, s.horde.bodySize, s.art.player, SortingOrders.Player); // same size as a zombie
