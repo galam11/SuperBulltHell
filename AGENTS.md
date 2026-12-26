@@ -162,6 +162,8 @@ Done:
   outside is dimmed; walls and doors stay bright. The `VisionCone` component on the Player prefab holds the numbers and is the switch.
   How well zombies outside are seen is a player stat that starts at 0 (`PlayerSettings`, Vision); the upgrade **Camera Feed** adds 35 out of 100, up to 3 times. It is in
   the `UpgradePool`, so it can only be found once a safe floor is in the tower.
+- **Screen edge glow** (2026-12-26): the frame of the screen turns blue while time is slow and red when a zombie is within 2 cells; stronger = more.
+  Colors, strength, thickness and fade are on `Assets/Prefabs/UI/Screen Edge Glow.prefab`; untick `ScreenEdgeGlow` to turn it off.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
@@ -170,6 +172,8 @@ Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in 
 Not verified yet:
 - Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), never played with a real mouse. Angle, length, circle and darkness are
   first guesses. The upgrade was not picked up in Play; its stat was added by script. Bosses and shots are not hidden.
+- Screen edge glow: seen in Play screenshots taken by script (full speed, slow, zombie close), not played by hand. The screenshots did not include
+  the texts of the HUD, so check they are readable over the color. Strengths are first guesses.
 - The head start and the two new time effectors were not played by hand; the mouse one was never moved by a real mouse. Their numbers are first guesses.
 - Items, special floors and the new areas together (merged 2026-12-24): 500 generated floors and one scripted walk through all 25 floors in Play, no errors.
   Nobody played them by hand. Painting furniture on a special floor was not tried.
@@ -530,6 +534,8 @@ Style:
   spawns only when it touches the top/bottom wall). `PlacedRoom.TryWallSpawn` maps a stamp wall spawn to the floor.
   `PlacedRoom.ToFloor`: flips, then `quarterTurns` (counter-clockwise), then origin; a turned room never places
   wall spawns (its wall row must face the top/bottom wall), so AgainstWall stamps are never turned by `RoomPlacer`.
+- **Screen edge glow**: `ScreenEdgeGlow` (`Scripts/UI/`, on a uGUI overlay prefab under `UI` in the scene) only displays: reads `Time.timeScale` and
+  `ZombieProximityEffector.Influence` (red works also while that component is off). Editor: `ScreenEdgeGlowSetup` (menu Set Up Screen Edge Glow).
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 

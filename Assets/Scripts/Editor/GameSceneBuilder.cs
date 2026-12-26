@@ -117,6 +117,7 @@ public static class GameSceneBuilder
         WeaponSetup.ConnectScene();
         ItemSetup.ConnectScene();
         SpecialFloorSetup.ConnectScene();
+        ScreenEdgeGlowSetup.ConnectScene();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildSettings();
