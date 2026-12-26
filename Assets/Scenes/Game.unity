@@ -273,6 +273,7 @@ MonoBehaviour:
   debugKey: 3
   autopilotKey: 30
   nextWeaponKey: 21
+  dimZombiesKey: 36
 --- !u!4 &39791272
 Transform:
   m_ObjectHideFlags: 0

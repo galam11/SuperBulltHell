@@ -158,7 +158,7 @@ Done:
   Measured by a script that walks the safe path without dodging, 100 floors: 1.4 hits per floor instead of 0.8. Not a real run.
 - **Two more things push time**, on trial, both on in the Player prefab: `MouseMoveEffector` (moving the mouse) and `ZombieProximityEffector`
   (a zombie closer than 2 cells). Turn each component off there to compare.
-- **Vision cone** (`feat/vision-cone`): the player sees zombies only in a small circle around them and in a long cone where they aim. Walls block
+- **Vision cone** (merged 2026-12-26): the player sees zombies only in a small circle around them and in a long cone where they aim. Walls block
   the cone (not the circle; glass and desks block nothing). The floor and furniture outside are dimmed and blurred, the stairwell too; walls and doors stay sharp. The `VisionCone` component on the Player prefab holds the numbers and is the switch.
   A zombie that was seen and leaves the cone fades out over 2 game seconds (`Zombie Memory`), so longer while time is slow. Outside the cone zombies are dark and blurred like the floor (Gal: sharp ones looked odd).
   On trial: is hiding them too hard? **V** in Play (or `Dim Zombies Outside` on the component) shows them dimly from the start; off by default.
@@ -177,8 +177,8 @@ Not verified yet:
 - Walls blocking the cone and the blur: seen in captures from Play (floors 8 and 17) and in the sample world, not played by hand; small bright papers leave a faint grain in the blur.
 - Zombies fading out after they were seen: measured by script in Play (2.0 game seconds), not played by hand.
 - Items that change the cone: every stat was changed and restored by script in Play, and the V key pressed by script; no such item exists as an asset yet.
-- Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), never played with a real mouse. Angle, length, circle and darkness are
-  first guesses. The upgrade was not picked up in Play; its stat was added by script. Bosses and shots are not hidden.
+- Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), then tried by Gal, who chose the angle, length, circle,
+  darkness, blur and memory now on the prefab. The upgrade was not picked up in Play; its stat was added by script. Bosses and shots are not hidden.
 - Screen edge glow: seen in Play screenshots taken by script (full speed, slow, zombie close), not played by hand. The screenshots did not include
   the texts of the HUD, so check they are readable over the color. Strengths are first guesses.
 - The head start and the two new time effectors were not played by hand; the mouse one was never moved by a real mouse. Their numbers are first guesses.

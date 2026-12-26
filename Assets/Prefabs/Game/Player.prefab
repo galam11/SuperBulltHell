@@ -615,17 +615,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VisionCone
   darknessRenderer: {fileID: 6387247473295922420}
-  coneAngle: 100
-  coneLength: 18
+  coneAngle: 60
+  coneLength: 90
   sideFade: 8
   endFade: 4
   wallsBlockSight: 1
   wallShadowFade: 2
-  circleRadius: 2.5
+  circleRadius: 2
   circleFade: 0.8
   darkness: 0.75
-  darknessColor: {r: 0.02, g: 0.02, b: 0.05, a: 1}
-  blur: 1.2
+  darknessColor: {r: 0, g: 0, b: 0, a: 1}
+  blur: 0.407
+  zombieMemory: 0.52
+  dimZombiesOutside: 0
+  dimZombiesVisibility: 0.4
 --- !u!1 &8902358328423545789
 GameObject:
   m_ObjectHideFlags: 0
