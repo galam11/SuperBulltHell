@@ -156,7 +156,8 @@ Done:
   `Burned Car Row`), five more rooms (Car Crash, Drain Lane, Fire Truck Bay, Burned Row, Tractor Corner), new vehicles (burned car, race car, fire truck, tractor, more pictures
   for Car and Truck) and 13 patterns instead of 7. Now 30x30 with 4 zones. The tower's `maxBudget` went from 60 to 80, so the budget keeps growing to floor 25.
   Density, 40 seeds per floor: about 40-41 on floors 21-25 (was 24), above the server room (32-34); always a safe path. Seen in Play captures, not played by hand.
-- **Zombies walk at 6 cells per second** instead of 2.4 (`HordeSettings.baseSpeed`, Gal, 2026-12-26), so older difficulty measurements no longer hold.
+- **Zombies walk at 7.34 cells per second** instead of 2.4 (`HordeSettings.baseSpeed`, Gal, 2026-12-26), so older difficulty measurements no longer hold.
+- **Lighter darkness outside the cone**: 0.159 (Gal, 2026-12-26). It is set on the Player in `Game.unity` and wins over the 0.75 on the Player prefab.
 - **Follow camera** (`feat/follow-camera`, 2026-12-26): seen in Play captures on floors 2, 13, 18, 25, not played by hand. The stairwell is usually off screen at the start and nothing points to it yet.
 - **Horde head start** (2026-12-26): on random floors the horde has already been walking when the player arrives (1.5 game seconds on floor 1,
   up to 4), set per tower in `TowerRules`. Before, floors started empty and the player (6 cells per second) was half way before zombies reached the middle.
