@@ -72,6 +72,7 @@ public class PlayerStats : MonoBehaviour
         PlayerStat.HitboxRadius => settings.hitboxRadius,
         PlayerStat.SafeSecondsAfterHit => settings.safeSecondsAfterHit,
         PlayerStat.PickupReach => settings.pickupReach,
+        PlayerStat.ZombiesOutsideVision => settings.zombiesOutsideVision,
         _ => 1f, // times are factors of the TimeManager's and the weapon's own numbers
     };
 
@@ -80,7 +81,7 @@ public class PlayerStats : MonoBehaviour
     {
         PlayerStat.MaxHp => 1f,
         PlayerStat.MoveSpeed => 1f,
-        PlayerStat.SafeSecondsAfterHit or PlayerStat.ShotTimePush => 0f,
+        PlayerStat.SafeSecondsAfterHit or PlayerStat.ShotTimePush or PlayerStat.ZombiesOutsideVision => 0f,
         PlayerStat.HitboxRadius => 0.01f,
         _ => 0.05f,
     };

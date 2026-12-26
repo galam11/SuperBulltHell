@@ -14,4 +14,6 @@ public enum PlayerStat
     [InspectorName("Pick-up reach")] PickupReach = 6,
     /// <summary>How much a shot pushes time (1 = the weapon's own value, 0 = shooting costs no time).</summary>
     [InspectorName("Time push of a shot")] ShotTimePush = 7,
+    /// <summary>How well zombies outside the <see cref="VisionCone"/> are seen, 0 to 100. Use flat amounts: it starts at 0.</summary>
+    [InspectorName("Zombies seen outside the vision cone")] ZombiesOutsideVision = 8,
 }

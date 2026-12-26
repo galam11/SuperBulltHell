@@ -96,6 +96,15 @@ public class Zombie : MonoBehaviour
         }
     }
 
+    /// <summary>How well the player sees it: 1 = fully, 0 = not at all.</summary>
+    public void SetVisibility(float visibility)
+    {
+        if (sprite == null) return;
+        var color = sprite.color;
+        color.a = baseColor.a * visibility;
+        sprite.color = color;
+    }
+
     /// <summary>Turn around and walk away from a point. Zombies still coming in through a wall are not affected.</summary>
     public void PushFrom(Vector2 center, float speed)
     {

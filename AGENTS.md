@@ -158,12 +158,18 @@ Done:
   Measured by a script that walks the safe path without dodging, 100 floors: 1.4 hits per floor instead of 0.8. Not a real run.
 - **Two more things push time**, on trial, both on in the Player prefab: `MouseMoveEffector` (moving the mouse) and `ZombieProximityEffector`
   (a zombie closer than 2 cells). Turn each component off there to compare.
+- **Vision cone** (`feat/vision-cone`): the player sees zombies only in a small circle around them and in a long cone where they aim. The floor
+  outside is dimmed; walls and doors stay bright. The `VisionCone` component on the Player prefab holds the numbers and is the switch.
+  How well zombies outside are seen is a player stat that starts at 0 (`PlayerSettings`, Vision); the upgrade **Camera Feed** adds 35 out of 100, up to 3 times. It is in
+  the `UpgradePool`, so it can only be found once a safe floor is in the tower.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
 Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
 
 Not verified yet:
+- Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), never played with a real mouse. Angle, length, circle and darkness are
+  first guesses. The upgrade was not picked up in Play; its stat was added by script. Bosses and shots are not hidden.
 - The head start and the two new time effectors were not played by hand; the mouse one was never moved by a real mouse. Their numbers are first guesses.
 - Items, special floors and the new areas together (merged 2026-12-24): 500 generated floors and one scripted walk through all 25 floors in Play, no errors.
   Nobody played them by hand. Painting furniture on a special floor was not tried.
@@ -265,6 +271,8 @@ Later (from the design doc):
   slower/stop more instead.
 - **Desks**: shoved a little by each zombie hit, break after `deskHp` hits, debris is visual only.
   Glass blocks the player but not zombies. Walls block both and destroy zombies.
+- **Zombies outside the vision cone start fully hidden, and upgrades reveal them** (Gal): first dimly, in the end all of them. So seeing is something the player earns in a run.
+  Walls do not block sight. The circle stays, so a zombie that touches the player was always visible first.
 - **Health**: 3 HP per run; safe floors restore HP; death restarts from the roof.
 - **Ammo belongs to the weapon** (Gal): no refill between floors; what is left goes down with you. Empty = thrown away.
   The thrown weapon is only an effect, it hits nobody. A new run starts with `PlayerSettings.startingWeapon`.
@@ -487,6 +495,8 @@ Style:
 - **Player numbers**: `PlayerSettings` (values without items) -> `PlayerStats` (plus active `StatEffect`s; flat first, then percents) -> read by
   `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets `TimeManager.StillFactor / MovingFactor`. New number:
   add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`.
+- **Vision**: `VisionCone` (on the player) feeds `VisionCone.shader` (darkness, child `Vision Darkness`, sorting order of the player) and sets `Zombie.SetVisibility`
+  with the same shape in C#: change both together. Editor: `VisionConeSetup`.
 - **Items (`Assets/Scripts/Items/`)**: `ItemDefinition` (data), `ItemEffect` (base; subclass it and it appears in the "Add effect" menu;
   stateless, renaming needs `[MovedFrom]`), `ItemRule` (when / if / do, data) played by `ItemRuleRun`, `ItemCondition` (base, same way as
   effects), `EffectDuration`, `EffectRun` (lasting effects that end together), `ItemWords` (parts in plain words), `PlayerItems` (pocket, active items, timers; `RunManager` calls `EndFloor` / `Clear`), `ItemPickup`.

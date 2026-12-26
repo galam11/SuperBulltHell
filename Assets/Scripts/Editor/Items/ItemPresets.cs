@@ -106,6 +106,12 @@ public static class ItemPresets
             i.story = "They feel it too.";
             i.rules.Add(new ItemRule { when = PlayerEvent.ArmorBroke, effects = { new ZombiesAroundEffect { radius = 6f } } });
         } },
+        new Preset { Name = "Camera Feed", IsUpgrade = true, Fill = i =>
+        {
+            i.story = "The security cameras still work. Nobody else is watching.";
+            i.maxCopies = 3;
+            i.effects.Add(new StatEffect { stat = PlayerStat.ZombiesOutsideVision, unit = StatUnit.Flat, amount = 35f });
+        } },
     };
 
     static void Stat(ItemDefinition item, PlayerStat stat, float percent) =>
