@@ -15,10 +15,12 @@ public class VisionWorld
         EntranceColor = new(0.2f, 0.36f, 0.55f), ExitColor = new(0.95f, 0.76f, 0.2f), ZombieColor = new(0.4f, 0.8f, 0.3f), PlayerColor = new(0.35f, 0.6f, 1f);
 
     readonly PreviewHorde horde = new();
+    readonly SightReach sight = new();
     readonly List<PatternPlayer> patterns = new();
     FloorGrid grid;
     Texture2D shade;
-    Color[] pixels;
+    Color[] pixels, blurred;
+    float blurredBy = -1f;
     float zombieSpeed = 1f, unspent;
     int dragButton = -1;
 
@@ -31,6 +33,7 @@ public class VisionWorld
     public void Build(TowerAsset tower, int floorNumber, int seed)
     {
         grid = null;
+        blurred = null;
         patterns.Clear();
         horde.Walkers.Clear();
         var run = Find<RunSettings>();
@@ -103,42 +106,43 @@ public class VisionWorld
     /// <summary>Width divided by height.</summary>
     public float Aspect => grid != null ? (float)grid.Width / grid.Height : 1.75f;
 
-    /// <summary>Draw in the game's order: floor, zombies, darkness, then walls and doors, which stay bright.</summary>
+    /// <summary>Draw in the game's order: floor, darkness, zombies, then walls and doors, which stay bright.</summary>
     public void Draw(Rect area, VisionCone vision, float zombiesSeenOutside)
     {
         if (grid == null) return;
         float scale = area.width / grid.Width;
+        sight.Trace(grid, Eye);
         Rect Cell(float x, float y, float width = 1f, float height = 1f) => new(area.x + x * scale, area.yMax - (y + height) * scale, width * scale, height * scale);
         Vector3 Point(Vector2 p) => new(area.x + p.x * scale, area.yMax - p.y * scale);
 
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
+            {
                 EditorGUI.DrawRect(Cell(x, y), (x + y) % 2 == 0 ? FloorA : FloorB);
+                if (grid.Get(x, y) == CellType.Glass) EditorGUI.DrawRect(Cell(x, y), GlassColor);
+            }
         foreach (var desk in grid.DeskCells) EditorGUI.DrawRect(Cell(desk.x + 0.05f, desk.y + 0.05f, 0.9f, 0.9f), DeskColor);
         foreach (var spawn in grid.SpawnPoints)
             if (spawn.IsVent && spawn.InUse) EditorGUI.DrawRect(Cell(spawn.Cell.x + 0.15f, spawn.Cell.y + 0.15f, 0.7f, 0.7f), DoorColor);
         EditorGUI.DrawRect(Cell(grid.Entrance.x, grid.Entrance.y), EntranceColor);
         EditorGUI.DrawRect(Cell(grid.Exit.x, grid.Exit.y), ExitColor);
 
+        UpdateShade(vision);
+        GUI.DrawTexture(area, shade);
+
         foreach (var walker in horde.Walkers)
         {
             if (!walker.Entered) continue;
             var color = ZombieColor;
-            color.a = Mathf.Lerp(zombiesSeenOutside / 100f, 1f, vision.Clearness(walker.Position - Eye, Aim));
+            color.a = Mathf.Lerp(zombiesSeenOutside / 100f, 1f, vision.Clearness(walker.Position - Eye, Aim, sight));
             if (color.a <= 0f) continue;
             Handles.color = color;
             Handles.DrawSolidDisc(Point(walker.Position), Vector3.forward, ZombieRadius * scale);
         }
 
-        UpdateShade(vision);
-        GUI.DrawTexture(area, shade);
-
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
-            {
-                var type = grid.Get(x, y);
-                if (type != CellType.Floor) EditorGUI.DrawRect(Cell(x, y), type == CellType.Wall ? WallColor : GlassColor);
-            }
+                if (grid.Get(x, y) == CellType.Wall) EditorGUI.DrawRect(Cell(x, y), WallColor);
         foreach (var spawn in grid.SpawnPoints)
         {
             if (spawn.IsVent || !spawn.InUse) continue;
@@ -157,15 +161,55 @@ public class VisionWorld
             shade = new Texture2D(width, height, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
             pixels = new Color[width * height];
         }
+        if (blurred == null || blurredBy != vision.Blur) blurred = BlurFloor(width, height, blurredBy = vision.Blur);
         var darkness = vision.Darkness;
+        var solid = new Color(darkness.r, darkness.g, darkness.b);
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
                 var offset = new Vector2(x + 0.5f, y + 0.5f) / ShadePixelsPerCell - Eye;
-                pixels[y * width + x] = new Color(darkness.r, darkness.g, darkness.b, darkness.a * (1f - vision.Clearness(offset, Aim)));
+                var color = Color.Lerp(blurred[y * width + x], solid, darkness.a);
+                color.a = 1f - vision.Clearness(offset, Aim, sight);
+                pixels[y * width + x] = color;
             }
         shade.SetPixels(pixels);
         shade.Apply();
+    }
+
+    /// <summary>The floor and what stands on it, smeared like in VisionCone.shader.</summary>
+    Color[] BlurFloor(int width, int height, float cells)
+    {
+        var picture = new Color[width * height];
+        for (int i = 0; i < picture.Length; i++)
+        {
+            var cell = new Vector2Int(i % width / ShadePixelsPerCell, i / width / ShadePixelsPerCell);
+            picture[i] = grid.DeskCells.Contains(cell) ? DeskColor : cell == grid.Entrance ? EntranceColor : cell == grid.Exit ? ExitColor
+                : (cell.x + cell.y) % 2 == 0 ? FloorA : FloorB;
+            if (grid.Get(cell) == CellType.Glass) picture[i] = Color.Lerp(picture[i], new Color(GlassColor.r, GlassColor.g, GlassColor.b), GlassColor.a);
+        }
+        int reach = Mathf.CeilToInt(cells * ShadePixelsPerCell);
+        if (reach == 0) return picture;
+        return Smear(Smear(picture, true), false);
+
+        Color[] Smear(Color[] from, bool sideways)
+        {
+            var to = new Color[from.Length];
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    var sum = Color.clear;
+                    float total = 0f;
+                    for (int d = -reach; d <= reach; d++)
+                    {
+                        int fromX = Mathf.Clamp(sideways ? x + d : x, 0, width - 1), fromY = Mathf.Clamp(sideways ? y : y + d, 0, height - 1);
+                        float part = d / (cells * ShadePixelsPerCell), weight = Mathf.Exp(-2f * part * part);
+                        sum += from[fromY * width + fromX] * weight;
+                        total += weight;
+                    }
+                    to[y * width + x] = sum / total;
+                }
+            return to;
+        }
     }
 
     public void Dispose()

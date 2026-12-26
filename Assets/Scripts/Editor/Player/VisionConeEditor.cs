@@ -12,7 +12,7 @@ public class VisionConeEditor : Editor
 
     readonly VisionWorld world = new();
     TowerAsset tower;
-    int floorNumber = 13, seed = 1; // a crowded, open floor
+    int floorNumber = 17, seed = 1; // a crowded floor with walls inside
     float timeSpeed = 0.4f, zombiesSeenOutside;
     double lastTime;
 
