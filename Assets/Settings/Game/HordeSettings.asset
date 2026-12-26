@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HordeSettings
   bodySize: {x: 0.45, y: 0.6}
   zombieGap: 0.1
-  baseSpeed: 2.4
+  baseSpeed: 6
   wallGapWidth: 1.5
   rowOpenDistance: 2
   startDelay: {x: 0.4, y: 1.2}

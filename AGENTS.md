@@ -93,7 +93,7 @@ Done:
   (template `FloorSettings` + any floor count); floor list + selected floor: "This floor is" = Random or any special floor of the project,
   a preview, Play from here. **Nothing is painted here**; "Make special floor from this" keeps the random floor you see as a new special
   floor and opens it in the Special Floors window, where all painting is. Last floor -> ESCAPED -> new run. `Assets/Settings/Game/Tower.asset`
-  (Offices, Cafeteria, Gym, ServerRoom, Parking Garage, 5 floors each = 25; no special floors picked yet) is wired into Game.unity.
+  (Offices, Cafeteria, Gym, ServerRoom, Parking Garage, 5 floors each = 25; floor 1 is the special floor Roof) is wired into Game.unity.
 - **Room stamps** (`feat/room-stamps`): floors are built **only** from hand-painted pieces; the random
   interior walls / glass / desk clusters are gone (Gal: "only what I create"). `RoomStamp` asset = cells, desks,
   vents, size, anchor (Anywhere / AgainstWall), mirror, rotate (`canRotate`: Anywhere stamps may turn
@@ -140,7 +140,7 @@ Done:
   **Texture brush**: another floor under a whole room (a click fills the stamp or the closed room) or cell by cell: tiles of any look, a picture, a color. Own pictures: drop sprites into `Assets/Art/Floor Textures`.
   **"Place people, items and objects in the Scene"**: opens the real floor in the Scene view with a palette (people, items, weapons, furniture, objects, blood); click to place, then move / turn / scale with Unity's own tools.
   Any prefab can be dragged in. **People** (`Npc`, 10 in `Assets/Prefabs/People`) say their lines when the player comes close; write the lines in the Inspector. Menu Set Up People creates missing ones.
-  Examples, all first drafts: Roof (first lesson), Safe Zone, Subject Zero (boss). **None is in the tower yet**; the areas Gal wanted first are ready now.
+  Examples, all first drafts: Roof (first lesson), Safe Zone, Subject Zero (boss). **Only the Roof is in the tower (floor 1)**; the areas Gal wanted first are ready now.
 - **Furniture of any size** (`claude/tower-areas-7b1973`): `Furniture` on a prefab = one piece of N x M cells, painted with the Furniture brush
   (palette, R turns, Flip) in room stamps and on special floors. With a `Desk` it blocks (`fixedInPlace` = never moves or breaks);
   without one it lies flat (lines, mats). New piece: SuperBulltHell > Furniture Maker, or right-click a model / picture > Make Furniture.
@@ -156,6 +156,7 @@ Done:
   `Burned Car Row`), five more rooms (Car Crash, Drain Lane, Fire Truck Bay, Burned Row, Tractor Corner), new vehicles (burned car, race car, fire truck, tractor, more pictures
   for Car and Truck) and 13 patterns instead of 7. Now 30x30 with 4 zones. The tower's `maxBudget` went from 60 to 80, so the budget keeps growing to floor 25.
   Density, 40 seeds per floor: about 40-41 on floors 21-25 (was 24), above the server room (32-34); always a safe path. Seen in Play captures, not played by hand.
+- **Zombies walk at 6 cells per second** instead of 2.4 (`HordeSettings.baseSpeed`, Gal, 2026-12-26), so older difficulty measurements no longer hold.
 - **Horde head start** (2026-12-26): on random floors the horde has already been walking when the player arrives (1.5 game seconds on floor 1,
   up to 4), set per tower in `TowerRules`. Before, floors started empty and the player (6 cells per second) was half way before zombies reached the middle.
   Measured by a script that walks the safe path without dodging, 100 floors: 1.4 hits per floor instead of 0.8. Not a real run.

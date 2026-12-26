@@ -77,4 +77,6 @@ MonoBehaviour:
     floorCount: 5
     extraDensity: 0
     extraBudget: 0
-  specialFloors: []
+  specialFloors:
+  - floorNumber: 1
+    floor: {fileID: 11400000, guid: 9f9a2c25591f240b3acc0ea6213c1ad7, type: 2}
