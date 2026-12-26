@@ -337,6 +337,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4899102069664725492, guid: e6f6204d6cc184229aa6a71837580927, type: 3}
+      propertyPath: darkness
+      value: 0.159
+      objectReference: {fileID: 0}
+    - target: {fileID: 4899102069664725492, guid: e6f6204d6cc184229aa6a71837580927, type: 3}
+      propertyPath: darknessColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4899102069664725492, guid: e6f6204d6cc184229aa6a71837580927, type: 3}
+      propertyPath: darknessColor.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4899102069664725492, guid: e6f6204d6cc184229aa6a71837580927, type: 3}
+      propertyPath: darknessColor.r
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7243645215501077445, guid: e6f6204d6cc184229aa6a71837580927, type: 3}
       propertyPath: run
       value: 
@@ -553,7 +569,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 9.4
+  orthographic size: 9.05
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
