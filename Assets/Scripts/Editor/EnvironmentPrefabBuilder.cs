@@ -70,7 +70,7 @@ public static class EnvironmentPrefabBuilder
 
         if (set.splat == null) set.splat = Renderer(DecalDir, "Splat", () => Flat("Splat", art.circle, new Vector2(0.42f, 0.3f), Splat, SortingOrders.Decal));
         if (set.debris == null) set.debris = Renderer(DecalDir, "Debris", () => Flat("Debris", art.square, new Vector2(0.2f, 0.14f), Desk, SortingOrders.Decal));
-        if (set.survivor == null) set.survivor = Get(DecalDir, "Survivor", () => Cell("Survivor", art.capsule, horde.bodySize, Survivor, SortingOrders.Zombie));
+        if (set.survivor == null) set.survivor = Get(DecalDir, "Survivor", () => Cell("Survivor", art.capsule, horde.bodySize, Survivor, SortingOrders.Person));
 
         if (set.debugCell == null) set.debugCell = Renderer(DebugDir, "Debug Cell", () => Flat("Debug Cell", art.square, Vector2.one, Color.white, SortingOrders.Debug));
         if (set.debugDot == null) set.debugDot = Renderer(DebugDir, "Debug Dot", () => Flat("Debug Dot", art.circle, new Vector2(0.3f, 0.3f),
@@ -172,6 +172,7 @@ public static class EnvironmentPrefabBuilder
         sr.sprite = sprite;
         sr.color = color;
         sr.sortingOrder = order;
+        sr.sortingLayerName = SortingOrders.LayerOf(order);
         Vector3 b = sprite != null ? sprite.bounds.size : Vector3.one;
         owner.transform.localScale = new Vector3(size.x / Mathf.Max(b.x, 1e-4f), size.y / Mathf.Max(b.y, 1e-4f), 1f);
         return sr;

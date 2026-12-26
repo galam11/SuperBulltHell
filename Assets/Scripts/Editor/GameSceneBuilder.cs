@@ -117,6 +117,7 @@ public static class GameSceneBuilder
         WeaponSetup.ConnectScene();
         ItemSetup.ConnectScene();
         SpecialFloorSetup.ConnectScene();
+        ScreenEdgeGlowSetup.ConnectScene();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildSettings();
@@ -280,6 +281,7 @@ public static class GameSceneBuilder
         Set(shooter, "shotPulse", shotPulse);
         WeaponSetup.AddToPlayer(go, s.art); // held weapon, thrown weapon, picker
         ItemSetup.AddToPlayer(go, s.player); // stats, items
+        VisionConeSetup.AddToPlayer(go, s.art.square);
         return go;
     }
 

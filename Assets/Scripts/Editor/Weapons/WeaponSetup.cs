@@ -82,6 +82,7 @@ public static class WeaponSetup
         }
         if (!gun.TryGetComponent<SpriteRenderer>(out var renderer)) renderer = gun.gameObject.AddComponent<SpriteRenderer>();
         renderer.sortingOrder = SortingOrders.Player + 1;
+        renderer.sortingLayerName = SortingOrders.AboveDarkness;
         if (!gun.TryGetComponent<WeaponView>(out var view)) view = gun.gameObject.AddComponent<WeaponView>();
         Fill(shooter, "weaponView", view);
         Fill(shooter, "thrownPrefab", ThrownPrefab());
@@ -109,7 +110,9 @@ public static class WeaponSetup
     static ThrownWeapon ThrownPrefab() => LoadOrBuild<ThrownWeapon>("ThrownWeapon", () =>
     {
         var go = new GameObject("ThrownWeapon");
-        go.AddComponent<SpriteRenderer>().sortingOrder = SortingOrders.Player + 1;
+        var picture = go.AddComponent<SpriteRenderer>();
+        picture.sortingOrder = SortingOrders.Player + 1;
+        picture.sortingLayerName = SortingOrders.AboveDarkness;
         go.AddComponent<ThrownWeapon>();
         return go;
     });

@@ -17,6 +17,11 @@ public class PlayerSettings : ScriptableObject
     [Tooltip("Radius that zombies must touch to hurt, in cells. Keep it much smaller than the picture.")]
     [Min(0.01f)] public float hitboxRadius = 0.08f;
 
+    [Header("Vision")]
+    [Tooltip("How well zombies outside the vision cone are seen: 0 = not at all, 100 = like all others. Upgrades raise it. " +
+             "The cone itself is on the Player prefab (Vision Cone).")]
+    [Range(0f, 100f)] public float zombiesOutsideVision;
+
     [Header("Movement")]
     [Tooltip("Cells per real second.")]
     [Min(0.1f)] public float moveSpeed = 6f;

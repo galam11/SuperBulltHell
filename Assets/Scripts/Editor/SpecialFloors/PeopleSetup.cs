@@ -49,7 +49,7 @@ public static class PeopleSetup
         var body = new GameObject("Art");
         body.transform.SetParent(person.transform, false);
         body.transform.localScale = Vector3.one * Size;
-        body.AddComponent<SpriteRenderer>().sortingOrder = SortingOrders.Zombie;
+        body.AddComponent<SpriteRenderer>().sortingOrder = SortingOrders.Person;
         var npc = new SerializedObject(person.AddComponent<Npc>());
         npc.FindProperty("art").objectReferenceValue = body.transform;
         var lines = npc.FindProperty("lines");

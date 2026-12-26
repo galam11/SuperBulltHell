@@ -158,12 +158,29 @@ Done:
   Measured by a script that walks the safe path without dodging, 100 floors: 1.4 hits per floor instead of 0.8. Not a real run.
 - **Two more things push time**, on trial, both on in the Player prefab: `MouseMoveEffector` (moving the mouse) and `ZombieProximityEffector`
   (a zombie closer than 2 cells). Turn each component off there to compare.
+- **Vision cone** (merged 2026-12-26): the player sees zombies only in a small circle around them and in a long cone where they aim. Walls block
+  the cone (not the circle; glass and desks block nothing). The floor and furniture outside are dimmed and blurred, the stairwell too; walls and doors stay sharp. The `VisionCone` component on the Player prefab holds the numbers and is the switch.
+  A zombie that was seen and leaves the cone fades out over 2 game seconds (`Zombie Memory`), so longer while time is slow. Outside the cone zombies are dark and blurred like the floor (Gal: sharp ones looked odd).
+  On trial: is hiding them too hard? **V** in Play (or `Dim Zombies Outside` on the component) shows them dimly from the start; off by default.
+  **Items can change every number of the cone** (angle, length, circle, softness, darkness, blur, sight through walls, zombie memory): Stat effect in the Item Builder. Only the color is not a stat.
+  How well zombies outside are seen is a player stat that starts at 0 (`PlayerSettings`, Vision); the upgrade **Camera Feed** adds 35 out of 100, up to 3 times. It is in
+  the `UpgradePool`, so it can only be found once a safe floor is in the tower.
+- **Screen edge glow** (2026-12-26): the frame of the screen turns blue while time is slow and red when a zombie is within 2 cells; stronger = more.
+  Colors, strength, thickness and fade are on `Assets/Prefabs/UI/Screen Edge Glow.prefab`; untick `ScreenEdgeGlow` to turn it off.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
 Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
 
 Not verified yet:
+- Sample world of the vision cone: drawn and run on all 25 floors by script; aiming and moving by mouse were not tried.
+- Walls blocking the cone and the blur: seen in captures from Play (floors 8 and 17) and in the sample world, not played by hand; small bright papers leave a faint grain in the blur.
+- Zombies fading out after they were seen: measured by script in Play (2.0 game seconds), not played by hand.
+- Items that change the cone: every stat was changed and restored by script in Play, and the V key pressed by script; no such item exists as an asset yet.
+- Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), then tried by Gal, who chose the angle, length, circle,
+  darkness, blur and memory now on the prefab. The upgrade was not picked up in Play; its stat was added by script. Bosses and shots are not hidden.
+- Screen edge glow: seen in Play screenshots taken by script (full speed, slow, zombie close), not played by hand. The screenshots did not include
+  the texts of the HUD, so check they are readable over the color. Strengths are first guesses.
 - The head start and the two new time effectors were not played by hand; the mouse one was never moved by a real mouse. Their numbers are first guesses.
 - Items, special floors and the new areas together (merged 2026-12-24): 500 generated floors and one scripted walk through all 25 floors in Play, no errors.
   Nobody played them by hand. Painting furniture on a special floor was not tried.
@@ -265,6 +282,8 @@ Later (from the design doc):
   slower/stop more instead.
 - **Desks**: shoved a little by each zombie hit, break after `deskHp` hits, debris is visual only.
   Glass blocks the player but not zombies. Walls block both and destroy zombies.
+- **Zombies outside the vision cone start fully hidden, and upgrades reveal them** (Gal): first dimly, in the end all of them. So seeing is something the player earns in a run.
+  Walls block the cone, and what is outside is too blurred to make out furniture (Gal). The circle stays, so a zombie that touches the player was always visible first.
 - **Health**: 3 HP per run; safe floors restore HP; death restarts from the roof.
 - **Ammo belongs to the weapon** (Gal): no refill between floors; what is left goes down with you. Empty = thrown away.
   The thrown weapon is only an effect, it hits nobody. A new run starts with `PlayerSettings.startingWeapon`.
@@ -414,7 +433,7 @@ Style:
 
 1. Open `Assets/Scenes/Game.unity` (or menu **SuperBulltHell > Open Game Scene**) and press Play.
 2. Controls: **WASD** move, **mouse** aim, **click** shoot.
-   **E** pick up a weapon or item, **Q** use the pocket item. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
+   **E** pick up a weapon or item, **Q** use the pocket item. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **V** zombies outside the vision cone seen dimly / hidden, **P** autopilot (walks the BFS path, does not dodge).
 3. Edit-mode preview: select `Level > Floor Preview (edit mode)`; its component menu has next/previous seed
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
@@ -486,7 +505,13 @@ Style:
   `WeaponDefinitionEditor`, `WeaponPreview`, `WeaponPickupPrefabs` (finds / makes the variant), `WeaponPresets`, `WeaponSetup`.
 - **Player numbers**: `PlayerSettings` (values without items) -> `PlayerStats` (plus active `StatEffect`s; flat first, then percents) -> read by
   `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets `TimeManager.StillFactor / MovingFactor`. New number:
-  add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`.
+  add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`. The cone's numbers without items stay on `VisionCone` (`VisionCone.BaseValue`), so they are tuned next to the sample world.
+- **Sorting layers**: `Default` (floor, furniture, items, people, zombies) is what the vision darkness dims and blurs; `Above Darkness` (player, shots, walls, doors) stays sharp.
+  The blur reads the picture of `Default` from the Camera Sorting Layer Texture (`Renderer2D.asset`). A new sprite in front needs `SortingOrders.LayerOf`; a new Light2D must list both layers.
+- **Vision**: `VisionCone` (on the player) feeds `VisionCone.shader` (darkness and blur, child `Vision Darkness`) and sets `Zombie.SetVisibility`
+  (`SightReach` = how far a wall lets the eye see in 720 directions, for both)
+  with the same shape in C#: change both together. Editor: `VisionConeSetup`, `VisionConeEditor` + `VisionWorld` (a sample world in the Inspector, without Play:
+  a generated floor of the tower with its horde walking; aim, move the player, pick a floor). `PreviewHorde` walks the zombies there and in `PatternPreview`.
 - **Items (`Assets/Scripts/Items/`)**: `ItemDefinition` (data), `ItemEffect` (base; subclass it and it appears in the "Add effect" menu;
   stateless, renaming needs `[MovedFrom]`), `ItemRule` (when / if / do, data) played by `ItemRuleRun`, `ItemCondition` (base, same way as
   effects), `EffectDuration`, `EffectRun` (lasting effects that end together), `ItemWords` (parts in plain words), `PlayerItems` (pocket, active items, timers; `RunManager` calls `EndFloor` / `Clear`), `ItemPickup`.
@@ -520,6 +545,8 @@ Style:
   spawns only when it touches the top/bottom wall). `PlacedRoom.TryWallSpawn` maps a stamp wall spawn to the floor.
   `PlacedRoom.ToFloor`: flips, then `quarterTurns` (counter-clockwise), then origin; a turned room never places
   wall spawns (its wall row must face the top/bottom wall), so AgainstWall stamps are never turned by `RoomPlacer`.
+- **Screen edge glow**: `ScreenEdgeGlow` (`Scripts/UI/`, on a uGUI overlay prefab under `UI` in the scene) only displays: reads `Time.timeScale` and
+  `ZombieProximityEffector.Influence` (red works also while that component is off). Editor: `ScreenEdgeGlowSetup` (menu Set Up Screen Edge Glow).
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
 - **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
