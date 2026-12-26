@@ -514,8 +514,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 977495fa604554cfe925c852062f05af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraRig
-  mode: 0
-  followSize: 6
+  mode: 1
+  followSize: 7
   hudMargin: 1.4
   followSharpness: 8
 --- !u!20 &526633162

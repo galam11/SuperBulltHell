@@ -4,21 +4,23 @@ public enum CameraMode
 {
     /// <summary>Whole floor on one screen, camera does not move.</summary>
     FixedFit,
-    /// <summary>Camera follows the player, clamped to the floor. Use with wider floors.</summary>
+    /// <summary>Always the same zoom: shows the part of the floor around the player and stops at the floor's edges.</summary>
     Follow,
 }
 
 /// <summary>
 /// FixedFit: frames the whole floor (plus room for the HUD) and stays still.
-/// Follow: follows the player at a fixed ortho size, clamped to the floor. Switch the mode in the Inspector.
+/// Follow: always shows the same amount of world around the player, whatever the size of the floor. Switch the mode in the Inspector.
 /// </summary>
 [RequireComponent(typeof(Camera))]
 public class CameraRig : MonoBehaviour
 {
-    [SerializeField] CameraMode mode = CameraMode.FixedFit;
-    [SerializeField, Min(2f)] float followSize = 6f;
-    [Tooltip("World units kept free above the floor for the HUD (FixedFit).")]
+    [SerializeField] CameraMode mode = CameraMode.Follow;
+    [Tooltip("Follow: half of the world height on screen, in cells. Smaller = closer to the player.")]
+    [SerializeField, Min(2f)] float followSize = 7f;
+    [Tooltip("World units kept free above the floor for the HUD.")]
     [SerializeField, Min(0f)] float hudMargin = 1.4f;
+    [Tooltip("Follow: how fast the camera catches up with the player. Higher = tighter.")]
     [SerializeField, Min(0f)] float followSharpness = 8f;
 
     Camera cam;
@@ -64,8 +66,9 @@ public class CameraRig : MonoBehaviour
     Vector3 Clamped(Vector2 p)
     {
         float halfH = cam.orthographicSize, halfW = halfH * cam.aspect;
+        float top = bounds.yMax + hudMargin, height = bounds.height + hudMargin;
         float x = bounds.width <= halfW * 2f ? bounds.center.x : Mathf.Clamp(p.x, bounds.xMin + halfW, bounds.xMax - halfW);
-        float y = bounds.height <= halfH * 2f ? bounds.center.y : Mathf.Clamp(p.y, bounds.yMin + halfH, bounds.yMax - halfH);
+        float y = height <= halfH * 2f ? (bounds.yMin + top) * 0.5f : Mathf.Clamp(p.y, bounds.yMin + halfH, top - halfH);
         return new Vector3(x, y, -10f);
     }
 }
