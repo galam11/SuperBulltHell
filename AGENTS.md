@@ -300,7 +300,7 @@ Later (from the design doc):
   stairwell and each other. Loose things need floor or a desk under them: for a door, wall or glass use Beside It.
 - **Bullets fly on real time, the cost is the time push**: strongest effector still wins, so shooting while running is free.
 - **The camera always shows the same amount of world** (Gal): it follows the player and shows part of the floor, so big floors do not look tiny.
-  `CameraRig` on the Main Camera: `Follow Size` 7 = 14 cells high; mode `FixedFit` still shows a whole floor. Bullets and zombies are removed outside the
+  `CameraRig` on the Main Camera: `Follow Size` 8 = 16 cells high; mode `FixedFit` still shows a whole floor. Bullets and zombies are removed outside the
   **floor**, not outside the camera (`BulletPool`), so the horde goes on where nobody looks.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
   (`Assets/Prefabs/`): swap sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.

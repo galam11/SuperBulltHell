@@ -515,7 +515,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraRig
   mode: 1
-  followSize: 7
+  followSize: 8
   hudMargin: 1.4
   followSharpness: 8
 --- !u!20 &526633162
