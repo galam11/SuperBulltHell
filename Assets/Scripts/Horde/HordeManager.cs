@@ -13,6 +13,8 @@ public class HordeManager : MonoBehaviour
     [Tooltip("One emitter is placed per director pick.")]
     [SerializeField] HordeEmitter emitterPrefab;
 
+    const float HeadStartStep = 1f / 30f;
+
     readonly List<HordeEmitter> emitters = new();
     TowerRules rules;
     FloorGrid grid;
@@ -49,6 +51,34 @@ public class HordeManager : MonoBehaviour
             Play(pick.Pattern, pick.Point, pick.Partner, pick.StartDelay >= 0f
                 ? pick.StartDelay
                 : Random.Range(hordeSettings.startDelay.x, hordeSettings.startDelay.y), zone: pick.Zone);
+        }
+        // Special floors choose their own start delays, so they always begin as they were designed.
+        if (floor.Special == null) GiveHeadStart(rules.HeadStartFor(floor.FloorNumber), FloorGrid.Center(grid.Entrance));
+    }
+
+    /// <summary>
+    /// Let the horde walk for a while before the player is there, so the floor is already dangerous on arrival.
+    /// Nothing is damaged meanwhile, and the area around the entrance is left free.
+    /// </summary>
+    void GiveHeadStart(float seconds, Vector2 entrance)
+    {
+        for (float time = 0f; time < seconds; time += HeadStartStep)
+        {
+            foreach (var emitter in emitters) emitter.Step(HeadStartStep, entrance);
+            for (int i = Zombie.All.Count - 1; i >= 0; i--)
+            {
+                var zombie = Zombie.All[i];
+                zombie.Body.Step(HeadStartStep, canHit: false);
+                if (zombie.isActiveAndEnabled) zombie.ApplyFloorRules(damageDesks: false);
+            }
+        }
+        if (seconds <= 0f) return;
+
+        float clear = rules.clearRadiusAtEntrance;
+        for (int i = Zombie.All.Count - 1; i >= 0; i--)
+        {
+            var body = Zombie.All[i].Body;
+            if (((Vector2)body.transform.position - entrance).sqrMagnitude < clear * clear) body.Despawn();
         }
     }
 

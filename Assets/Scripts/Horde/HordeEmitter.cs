@@ -34,9 +34,15 @@ public class HordeEmitter : MonoBehaviour
 
     void Update()
     {
-        if (player == null || zombiePrefab == null) return;
         var target = PlayerMovement.Instance;
-        player.Advance(Time.deltaTime * FireRateMultiplier * Pace, target != null ? (Vector2?)target.transform.position : null);
+        Step(Time.deltaTime, target != null ? (Vector2?)target.transform.position : null);
+    }
+
+    /// <summary>Advance by <paramref name="dt"/> game seconds. <paramref name="target"/> = where the player is.</summary>
+    public void Step(float dt, Vector2? target)
+    {
+        if (player == null || zombiePrefab == null) return;
+        player.Advance(dt * FireRateMultiplier * Pace, target);
     }
 
     void SpawnZombie(ZombieLaunch launch)

@@ -43,6 +43,16 @@ public class TowerRules
     [Min(0f)] public float zombieSpeedPerFloor = 0.015f;
     [Min(1f)] public float maxZombieSpeedMultiplier = 1.4f;
 
+    [Header("Head start: the horde is already walking when the player arrives")]
+    [Tooltip("Game seconds the horde has been walking when the player enters floor 1. 0 = the floor starts empty. " +
+             "The player crosses a floor in about 4 seconds, so without it he is half way before zombies reach the middle.")]
+    [Min(0f)] public float hordeHeadStart = 1.5f;
+    [Tooltip("Added on every floor down.")]
+    [Min(0f)] public float hordeHeadStartPerFloor = 0.15f;
+    [Min(0f)] public float maxHordeHeadStart = 4f;
+    [Tooltip("No zombie starts closer than this to the entrance (cells).")]
+    [Min(0f)] public float clearRadiusAtEntrance = 4f;
+
     [Header("Lingering: spawns speed up over time")]
     [Tooltip("Real seconds on a floor before emitters start speeding up.")]
     [Min(0f)] public float lingerGrace = 6f;
@@ -66,6 +76,9 @@ public class TowerRules
         Mathf.Min(maxExtraSpawnRooms, Mathf.FloorToInt(spawnRoomsPerFloor * Mathf.Max(0, floor - 1) + 1e-4f));
 
     public float SpeedMultiplierFor(int floor) => Mathf.Min(maxZombieSpeedMultiplier, 1f + zombieSpeedPerFloor * Mathf.Max(0, floor - 1));
+
+    /// <summary>Game seconds the horde has been walking when the player enters a floor.</summary>
+    public float HeadStartFor(int floor) => Mathf.Min(maxHordeHeadStart, hordeHeadStart + hordeHeadStartPerFloor * Mathf.Max(0, floor - 1));
 
     public float LingerMultiplier(float secondsOnFloor) =>
         Mathf.Min(lingerMaxMultiplier, 1f + Mathf.Max(0f, secondsOnFloor - lingerGrace) / lingerRamp);

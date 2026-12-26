@@ -47,7 +47,7 @@ Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe flo
 
 ## Where we are (status)
 
-_Last updated: 2026-12-24 (Gal + Claude)._
+_Last updated: 2026-12-26 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, hand-made special
 floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -153,12 +153,18 @@ Done:
   (CC BY 4.0, **credit required**) and Kenney Car Kit. 30 seeds per floor over all 25 floors: always a safe path and zombies.
   Density climbs 5, 12 (floor 5), 15 (10), 16 (15), 22 (20), 22 (25). ServerRoom has `extraBudget` -16 to keep that climb smooth.
   Both seen in Play, not played by hand.
+- **Horde head start** (2026-12-26): on random floors the horde has already been walking when the player arrives (1.5 game seconds on floor 1,
+  up to 4), set per tower in `TowerRules`. Before, floors started empty and the player (6 cells per second) was half way before zombies reached the middle.
+  Measured by a script that walks the safe path without dodging, 100 floors: 1.4 hits per floor instead of 0.8. Not a real run.
+- **Two more things push time**, on trial, both on in the Player prefab: `MouseMoveEffector` (moving the mouse) and `ZombieProximityEffector`
+  (a zombie closer than 2 cells). Turn each component off there to compare.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
 Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
 
 Not verified yet:
+- The head start and the two new time effectors were not played by hand; the mouse one was never moved by a real mouse. Their numbers are first guesses.
 - Items, special floors and the new areas together (merged 2026-12-24): 500 generated floors and one scripted walk through all 25 floors in Play, no errors.
   Nobody played them by hand. Painting furniture on a special floor was not tried.
 - Floor editing: textures, rooms and placing in the Scene were tested with simulated clicks, Undo included, and one such floor in Play by script. Not used by hand yet; dragging a prefab from the Project window was not tried.
@@ -217,7 +223,7 @@ Agreed / likely next:
 - **Play floors 6-25 by hand.** Density is flat inside the gym (~16) and the garage (~22). The budget reaches its cap (60) around floor 19, and
   there is no safe floor in the tower, so 3 HP must last 25 floors.
 - Add the VNB-Leo credit to the game's credits screen or the submission document (CC BY 4.0).
-0. **Early floors are too easy** (measured 2026-12-24): an autopilot that never dodges cleared floors 1-6 in both runs and died on 7. Gal agrees.
+0. **The whole tower is too easy, late floors too** (Gal played it 2026-12-26; the head start is the first answer, play again before adding more). Earlier (measured 2026-12-24): an autopilot that never dodges cleared floors 1-6 in both runs and died on 7. Gal agrees.
    **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
    checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
    knapsack still does not know the per-zone cap or the free points, so it picks a few patterns it cannot place.
@@ -441,7 +447,7 @@ Style:
 ## Architecture
 
 ### Core
-- **Time (core mechanic):** `TimeManager` owns `Time.timeScale`. Each frame it reads every enabled `TimeEffector` (influence 0..1) and runs time at the **strongest** one, blending between slow (no push) and full (push = 1); effects never stack. It also scales `Time.fixedDeltaTime`. Effectors only measure: `PlayerSpeedEffector` (reads the player's `ISpeedSource`), `TimePulseEffector` (fading burst, pulsed by `PlayerShooter` on each shot), `ZombieProximityEffector` (optional, off by default). Add a new time source by subclassing `TimeEffector`.
+- **Time (core mechanic):** `TimeManager` owns `Time.timeScale`. Each frame it reads every enabled `TimeEffector` (influence 0..1) and runs time at the **strongest** one, blending between slow (no push) and full (push = 1); effects never stack. It also scales `Time.fixedDeltaTime`. Effectors only measure: `PlayerSpeedEffector` (reads the player's `ISpeedSource`), `TimePulseEffector` (fading burst, pulsed by `PlayerShooter` on each shot), `ZombieProximityEffector` and `MouseMoveEffector` (optional, turn on or off in the Player prefab). Add a new time source by subclassing `TimeEffector`.
 - **Scaled vs unscaled time:** the player (`PlayerMovement`, `PlayerHitbox` invulnerability) runs on unscaled time. Everything that should slow down (bullets, emitters, enemies) must use `Time.deltaTime`. Systems treat `timeScale == 0` as paused.
 - **Speed source:** `PlayerMovement` implements `ISpeedSource` (`Speed`, `NormalizedSpeed`, `IsMoving`, `SpeedChanged` event). Access via `PlayerMovement.Instance`.
 - **Bullets:** always spawn through `BulletPool.Spawn(prefab, pos, velocity, angularVelocity, acceleration)`. Never `Instantiate`/`Destroy` bullets; call `bullet.Despawn()`. Hits are circle distance checks against `PlayerHitbox.Instance`, not colliders. `BulletPool.Instance.ClearAll()` clears the screen.
@@ -497,7 +503,7 @@ Style:
 - **Floor drawing**: `FloorBuilder` places a floor's prefabs, for the game (`FloorView`, `SpawnMarkers`) and for the editor. `FloorSurface` = texture of some cells, stored in `FloorLayout.surfaces` + `surfaceOfCell`, read through `FloorGrid.SurfaceAt`.
 - **Pickups (`Assets/Scripts/Pickups/`)**: `Pickup` (base of `WeaponPickup`, `ItemPickup`), `PickupCollector` (E), `PickupPromptView`. Editor
   (`Scripts/Editor/Pickups/`): `PickupPrefabs` (a prefab variant per asset), `DefinitionWindow` (base of the Weapon, Item and Special Floors windows).
-- **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers.
+- **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate multipliers; the head start (`GiveHeadStart`: steps emitters and zombies before the player arrives, keeps the entrance free; not on special floors).
 - **PlayerSpawner**: teleports the player to the entrance, frames the camera. **PlayerHealth**: HP over `PlayerHitbox`, raises `Died`.
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and `SpecialFloorRunner` listen.
 - **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `SpecialFloorSlot` by number), `FloorLayout` (a whole

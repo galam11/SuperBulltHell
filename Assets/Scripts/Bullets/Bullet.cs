@@ -51,14 +51,16 @@ public class Bullet : MonoBehaviour
         Face(direction);
     }
 
-    void Update()
+    void Update() => Step(Time.deltaTime);
+
+    /// <summary>Move by <paramref name="dt"/> game seconds. <paramref name="canHit"/> false = passes through the player.</summary>
+    public void Step(float dt, bool canHit = true)
     {
-        float dt = Time.deltaTime;
         age += dt;
         if (age < entry.Seconds)
         {
             var position = entry.At(age, out var direction);
-            MoveTo(position, direction);
+            MoveTo(position, direction, canHit);
             return;
         }
         Vector2 from = transform.position;
@@ -79,16 +81,16 @@ public class Bullet : MonoBehaviour
             Velocity = Velocity.normalized * speed;
         }
 
-        MoveTo(from + Velocity * dt, Velocity);
+        MoveTo(from + Velocity * dt, Velocity, canHit);
     }
 
-    void MoveTo(Vector2 position, Vector2 direction)
+    void MoveTo(Vector2 position, Vector2 direction, bool canHit)
     {
         transform.position = position;
         Face(direction);
 
         var hitbox = PlayerHitbox.Instance;
-        if (hitbox != null && hitbox.Overlaps(position, hitRadius) && hitbox.TakeHit())
+        if (canHit && hitbox != null && hitbox.Overlaps(position, hitRadius) && hitbox.TakeHit())
         {
             Despawn();
             return;

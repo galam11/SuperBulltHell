@@ -62,7 +62,10 @@ public class Zombie : MonoBehaviour
         index = -1;
     }
 
-    void Update()
+    void Update() => ApplyFloorRules(damageDesks: true);
+
+    /// <summary>Die on walls and desks at the current position. Call after the body moved.</summary>
+    public void ApplyFloorRules(bool damageDesks)
     {
         var grid = CurrentFloor.Grid;
         if (grid == null) return;
@@ -88,7 +91,7 @@ public class Zombie : MonoBehaviour
         var desk = Desk.FindOverlap(p, Radius);
         if (desk != null)
         {
-            desk.TakeHit(Body.Velocity);
+            if (damageDesks) desk.TakeHit(Body.Velocity);
             Body.Despawn();
         }
     }

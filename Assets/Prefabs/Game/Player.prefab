@@ -217,6 +217,7 @@ GameObject:
   - component: {fileID: 6545086136299184848}
   - component: {fileID: 8948959899299132481}
   - component: {fileID: 7243645215501077445}
+  - component: {fileID: 3101994718981441788}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -413,7 +414,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7492303650739215881}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9533e4b90c25341daa6d07eecba9c822, type: 3}
   m_Name: 
@@ -492,6 +493,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMonitor
   run: {fileID: 0}
+--- !u!114 &3101994718981441788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7492303650739215881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae5fd6f65684e4892aa0119cc44e8ff8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MouseMoveEffector
+  weight: 1
+  fullPushSpeed: 1.5
+  ignoredSpeed: 0.05
+  fadeSeconds: 0.2
 --- !u!1 &8902358328423545789
 GameObject:
   m_ObjectHideFlags: 0
