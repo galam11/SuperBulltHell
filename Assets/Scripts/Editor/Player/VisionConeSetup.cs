@@ -17,7 +17,7 @@ public static class VisionConeSetup
 
         var child = new GameObject(ChildName);
         child.transform.SetParent(player.transform, false);
-        // First in its layer: above the floor and the things on it, below zombies (they fade by themselves), walls and doors.
+        // First in its layer: above the floor, the things on it and zombies, below walls and doors.
         var darkness = EnvironmentPrefabBuilder.AddSprite(child, square, Vector2.one * Size, Color.white, 0);
         darkness.sortingLayerName = SortingOrders.AboveDarkness;
         darkness.sharedMaterial = Material();

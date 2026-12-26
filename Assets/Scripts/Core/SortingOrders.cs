@@ -21,5 +21,5 @@ public static class SortingOrders
     /// </summary>
     public const string AboveDarkness = "Above Darkness";
 
-    public static string LayerOf(int order) => order >= Zombie ? AboveDarkness : "Default";
+    public static string LayerOf(int order) => order > Zombie ? AboveDarkness : "Default";
 }

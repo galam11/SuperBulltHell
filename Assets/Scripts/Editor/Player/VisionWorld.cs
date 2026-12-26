@@ -136,12 +136,12 @@ public class VisionWorld
             var walker = horde.Walkers[i];
             if (!walker.Entered) continue;
             var color = ZombieColor;
-            float inSight = Mathf.Lerp(vision.OutsideVisibility(zombiesSeenOutside), 1f, vision.Clearness(walker.Position - Eye, Aim, sight));
+            float clear = vision.Clearness(walker.Position - Eye, Aim, sight);
+            float inSight = Mathf.Lerp(vision.OutsideVisibility(zombiesSeenOutside), 1f, clear);
             color.a = walker.Visibility = vision.Remember(walker.Visibility, inSight, gameSeconds);
             horde.Walkers[i] = walker;
             if (color.a <= 0f) continue;
-            Handles.color = color;
-            Handles.DrawSolidDisc(Point(walker.Position), Vector3.forward, ZombieRadius * scale);
+            DrawZombie(Point(walker.Position), color, 1f - clear, vision, scale);
         }
 
         for (int y = 0; y < grid.Height; y++)
@@ -154,6 +154,23 @@ public class VisionWorld
         }
         Handles.color = PlayerColor;
         Handles.DrawSolidDisc(Point(Eye), Vector3.forward, PlayerRadius * scale);
+    }
+
+    /// <summary>In the game the darkness lies over zombies too: outside the cone they are dimmed and smeared like the floor.</summary>
+    static void DrawZombie(Vector3 at, Color color, float outside, VisionCone vision, float scale)
+    {
+        const int rings = 6;
+        float strength = color.a * (1f - vision.Darkness.a * outside), smear = vision.Blur * outside;
+        if (smear < 0.02f)
+        {
+            Handles.color = new Color(color.r, color.g, color.b, strength);
+            Handles.DrawSolidDisc(at, Vector3.forward, ZombieRadius * scale);
+            return;
+        }
+        float widest = ZombieRadius + smear * 0.7f, spread = ZombieRadius / widest;
+        float each = 1f - Mathf.Pow(1f - Mathf.Clamp(strength * Mathf.Min(1f, 2.5f * spread * spread), 0f, 0.99f), 1f / rings);
+        Handles.color = new Color(color.r, color.g, color.b, each);
+        for (int i = 1; i <= rings; i++) Handles.DrawSolidDisc(at, Vector3.forward, widest * i / rings * scale);
     }
 
     void UpdateShade(VisionCone vision)

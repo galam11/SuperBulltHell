@@ -160,7 +160,7 @@ Done:
   (a zombie closer than 2 cells). Turn each component off there to compare.
 - **Vision cone** (`feat/vision-cone`): the player sees zombies only in a small circle around them and in a long cone where they aim. Walls block
   the cone (not the circle; glass and desks block nothing). The floor and furniture outside are dimmed and blurred, the stairwell too; walls and doors stay sharp. The `VisionCone` component on the Player prefab holds the numbers and is the switch.
-  A zombie that was seen and leaves the cone fades out over 2 game seconds (`Zombie Memory`), so longer while time is slow.
+  A zombie that was seen and leaves the cone fades out over 2 game seconds (`Zombie Memory`), so longer while time is slow. Outside the cone zombies are dark and blurred like the floor (Gal: sharp ones looked odd).
   On trial: is hiding them too hard? **V** in Play (or `Dim Zombies Outside` on the component) shows them dimly from the start; off by default.
   **Items can change every number of the cone** (angle, length, circle, softness, darkness, blur, sight through walls, zombie memory): Stat effect in the Item Builder. Only the color is not a stat.
   How well zombies outside are seen is a player stat that starts at 0 (`PlayerSettings`, Vision); the upgrade **Camera Feed** adds 35 out of 100, up to 3 times. It is in
@@ -506,7 +506,7 @@ Style:
 - **Player numbers**: `PlayerSettings` (values without items) -> `PlayerStats` (plus active `StatEffect`s; flat first, then percents) -> read by
   `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets `TimeManager.StillFactor / MovingFactor`. New number:
   add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`. The cone's numbers without items stay on `VisionCone` (`VisionCone.BaseValue`), so they are tuned next to the sample world.
-- **Sorting layers**: `Default` (floor, furniture, items, people) is what the vision darkness blurs; `Above Darkness` (zombies, player, shots, walls, doors) stays sharp.
+- **Sorting layers**: `Default` (floor, furniture, items, people, zombies) is what the vision darkness dims and blurs; `Above Darkness` (player, shots, walls, doors) stays sharp.
   The blur reads the picture of `Default` from the Camera Sorting Layer Texture (`Renderer2D.asset`). A new sprite in front needs `SortingOrders.LayerOf`; a new Light2D must list both layers.
 - **Vision**: `VisionCone` (on the player) feeds `VisionCone.shader` (darkness and blur, child `Vision Darkness`) and sets `Zombie.SetVisibility`
   (`SightReach` = how far a wall lets the eye see in 720 directions, for both)
