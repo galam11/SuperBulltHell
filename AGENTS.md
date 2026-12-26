@@ -152,6 +152,10 @@ Done:
   (CC BY 4.0, **credit required**) and Kenney Car Kit. 30 seeds per floor over all 25 floors: always a safe path and zombies.
   Density climbs 5, 12 (floor 5), 15 (10), 16 (15), 22 (20), 22 (25). ServerRoom has `extraBudget` -16 to keep that climb smooth.
   Both seen in Play, not played by hand.
+- **Fuller Parking Garage** (`feat/remove-tower-look`, 2026-12-26): long rows of parked cars side by side (`Long Car Row`, `Car Aisle`, `Long Wall Row`,
+  `Burned Car Row`), five more rooms (Car Crash, Drain Lane, Fire Truck Bay, Burned Row, Tractor Corner), new vehicles (burned car, race car, fire truck, tractor, more pictures
+  for Car and Truck) and 13 patterns instead of 7. Now 30x30 with 4 zones. The tower's `maxBudget` went from 60 to 80, so the budget keeps growing to floor 25.
+  Density, 40 seeds per floor: about 40-41 on floors 21-25 (was 24), above the server room (32-34); always a safe path. Seen in Play captures, not played by hand.
 - **Horde head start** (2026-12-26): on random floors the horde has already been walking when the player arrives (1.5 game seconds on floor 1,
   up to 4), set per tower in `TowerRules`. Before, floors started empty and the player (6 cells per second) was half way before zombies reached the middle.
   Measured by a script that walks the safe path without dodging, 100 floors: 1.4 hits per floor instead of 0.8. Not a real run.
@@ -236,7 +240,7 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
-- **Play floors 6-25 by hand.** Density is flat inside the gym (~16) and the garage (~22). The budget reaches its cap (60) around floor 19, and
+- **Play floors 6-25 by hand.** Density is flat inside the garage (~40). The budget reaches its cap (80) at floor 25, and
   there is no safe floor in the tower, so 3 HP must last 25 floors.
 - Add the VNB-Leo credit to the game's credits screen or the submission document (CC BY 4.0).
 0. **The whole tower is too easy, late floors too** (Gal played it 2026-12-26; the head start is the first answer, play again before adding more). Earlier (measured 2026-12-24): an autopilot that never dodges cleared floors 1-6 in both runs and died on 7. Gal agrees.
@@ -351,6 +355,8 @@ Later (from the design doc):
 - **People are safe**: zombies ignore them and they block nothing. They speak on real time, so the player can stand still and read.
 - **The Tower Builder only chooses, Special Floors edits** (Gal): a floor is random or one of the special floors; locked floors are gone, a hand-made
   special floor does the same and can be used on several floors and towers.
+- **Only zombies are dangerous** (Gal): the world never hurts the player (no moving cars, no traps); walls and furniture may only be in the way.
+- **The garage is about parked cars** (Gal): long rows side by side, no road pieces. A special floor texture may come later.
 - **Few items on the floor, strong upgrades on safe floors** (Gal): what lies around is a rare small help; what builds a run is the choice of 1 of 3.
   Any item can be in the pool; one the player can't take again is not offered.
 - **One pocket item**, swapped like a weapon. An item that would change nothing (healing at full HP) stays on the floor.

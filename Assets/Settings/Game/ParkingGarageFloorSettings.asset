@@ -13,11 +13,10 @@ MonoBehaviour:
   m_Name: ParkingGarageFloorSettings
   m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
   environment: {fileID: 11400000, guid: 04b2561c3dcb9466eb615b791f473d8f, type: 2}
-  safeFloor: 0
-  width: 28
-  height: 16
-  zoneCount: 3
-  clearColumns: 3
+  width: 30
+  height: 30
+  zoneCount: 4
+  clearColumns: 2
   allowedPatterns:
   - {fileID: 11400000, guid: 3c67aba1d40334db4a7b355a949c920d, type: 2}
   - {fileID: 11400000, guid: f4f0ece853cfd473da8a0a2fa3a64f50, type: 2}
@@ -26,8 +25,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 61c1d6d3684c04789abed0cf1b88d6b6, type: 2}
   - {fileID: 11400000, guid: 844237a3259d44f71bcd5a544132fba0, type: 2}
   - {fileID: 11400000, guid: 37c4178725a5c450cb998dc07c778b94, type: 2}
-  budgetMultiplier: 1
-  budgetBonus: 0
+  - {fileID: 11400000, guid: 0ddb94ba309c64e5b9b088c52b9ed9ca, type: 2}
+  - {fileID: 11400000, guid: 5a0256140aea94d3dbcdc92b8de25121, type: 2}
+  - {fileID: 11400000, guid: 3967fc1b427d94aa1aca1df5c2d26f22, type: 2}
+  - {fileID: 11400000, guid: f55043296d0fd4b3ca5cb3b7c8f56b97, type: 2}
+  - {fileID: 11400000, guid: 02d184cb44b1a4bc499ddfb8897e2e4b, type: 2}
+  - {fileID: 11400000, guid: 94ec0d381567b483b96adc006daec7d7, type: 2}
+  budgetMultiplier: 1.34
+  budgetBonus: 6
   roomStamps:
   - stamp: {fileID: 11400000, guid: 764b81c9b4ef54a70992fbcb47bf6cd9, type: 2}
     weight: 1.4
@@ -49,8 +54,26 @@ MonoBehaviour:
     weight: 1
   - stamp: {fileID: 11400000, guid: 18b4389b1749244a4826a70b2d4904dd, type: 2}
     weight: 0.7
-  roomsMin: 5
-  roomsMax: 7
-  spawnRoomsMin: 4
+  - stamp: {fileID: 11400000, guid: 996bebedc051042699d2477bfdd6dbac, type: 2}
+    weight: 1.2
+  - stamp: {fileID: 11400000, guid: 547a1700d460944748aebe20742f54ed, type: 2}
+    weight: 0.9
+  - stamp: {fileID: 11400000, guid: 94177d51741f9467593bdd9a317d68d8, type: 2}
+    weight: 0.9
+  - stamp: {fileID: 11400000, guid: e5b5cf0a8e11f4610b8727a1f7cdbdfd, type: 2}
+    weight: 1.2
+  - stamp: {fileID: 11400000, guid: 490b8c612388545f0ab71e9b991b40af, type: 2}
+    weight: 1
+  - stamp: {fileID: 11400000, guid: 2306f952ece3942c685d1742375299b7, type: 2}
+    weight: 3
+  - stamp: {fileID: 11400000, guid: 6fb017a0cc74141d6ae39f522cb42acb, type: 2}
+    weight: 3
+  - stamp: {fileID: 11400000, guid: 2e4477aacdb3e4fa4a207bdc1f55acfe, type: 2}
+    weight: 3
+  - stamp: {fileID: 11400000, guid: eba8ba86dfcf445b0b28b7c3c4d9a109, type: 2}
+    weight: 1.5
+  roomsMin: 9
+  roomsMax: 11
+  spawnRoomsMin: 8
   deskHp: 6
   deskShove: 0.06

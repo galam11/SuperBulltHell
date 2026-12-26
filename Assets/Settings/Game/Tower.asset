@@ -15,7 +15,7 @@ MonoBehaviour:
   rules:
     baseBudget: 8
     budgetPerFloor: 3
-    maxBudget: 60
+    maxBudget: 80
     zoneDensityCap: 5
     zoneDensityPerFloor: 0.5
     spawnRoomsPerFloor: 1
