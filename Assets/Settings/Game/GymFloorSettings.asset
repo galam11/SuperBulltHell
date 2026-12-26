@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: GymFloorSettings
   m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
   environment: {fileID: 11400000, guid: b7e79d9bc5e554ef98b8c822034534eb, type: 2}
-  safeFloor: 0
-  width: 28
-  height: 16
+  width: 36
+  height: 20
   zoneCount: 3
   clearColumns: 3
   allowedPatterns:

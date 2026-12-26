@@ -25,6 +25,10 @@ MonoBehaviour:
     interestJitter: 0.137
     zombieSpeedPerFloor: 0.015
     maxZombieSpeedMultiplier: 1.4
+    hordeHeadStart: 1.5
+    hordeHeadStartPerFloor: 0.15
+    maxHordeHeadStart: 4
+    clearRadiusAtEntrance: 4
     lingerGrace: 6
     lingerRamp: 20
     lingerMaxMultiplier: 2.5
@@ -50,31 +54,26 @@ MonoBehaviour:
   sections:
   - name: Offices
     template: {fileID: 11400000, guid: 038be2f2ba93b42198ab9e20ac589398, type: 2}
-    environmentOverride: {fileID: 11400000, guid: 2638aea5ddc264ae782cf06a79fcbf08, type: 2}
     floorCount: 5
     extraDensity: 0
     extraBudget: 0
   - name: Cafeteria
     template: {fileID: 11400000, guid: 21e7b7c82476b4388ad92f84280d75a3, type: 2}
-    environmentOverride: {fileID: 0}
     floorCount: 5
     extraDensity: 0
     extraBudget: 0
   - name: Gym
     template: {fileID: 11400000, guid: 75d09a496c9d548598b527755d378b72, type: 2}
-    environmentOverride: {fileID: 0}
     floorCount: 5
     extraDensity: 0
     extraBudget: 0
   - name: ServerRoom
     template: {fileID: 11400000, guid: 46d912bdb2000402b988b8fb11ebca80, type: 2}
-    environmentOverride: {fileID: 11400000, guid: 75de84387471741e5998637837bffd7b, type: 2}
     floorCount: 5
     extraDensity: 0
-    extraBudget: -16
+    extraBudget: 0
   - name: Parking Garage
     template: {fileID: 11400000, guid: 715289d1662b1423990427b60b06c264, type: 2}
-    environmentOverride: {fileID: 0}
     floorCount: 5
     extraDensity: 0
     extraBudget: 0

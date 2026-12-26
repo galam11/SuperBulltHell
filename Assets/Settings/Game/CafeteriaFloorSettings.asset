@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: CafeteriaFloorSettings
   m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
   environment: {fileID: 11400000, guid: a9c0899a9ea45489ebc9b29bd2a323b2, type: 2}
-  safeFloor: 0
-  width: 28
-  height: 16
+  width: 33
+  height: 21
   zoneCount: 3
   clearColumns: 3
   allowedPatterns:
