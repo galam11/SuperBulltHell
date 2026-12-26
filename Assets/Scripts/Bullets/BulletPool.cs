@@ -3,7 +3,8 @@ using UnityEngine;
 using UnityEngine.Pool;
 
 /// <summary>
-/// Pools bullets per prefab and tracks the camera bounds bullets despawn outside of.
+/// Pools bullets per prefab and knows the area bullets despawn outside of: the whole floor, also the part the camera
+/// does not show. Without a floor, the camera view.
 /// Usage: <c>BulletPool.Spawn(prefab, position, velocity);</c>
 /// Created automatically if no BulletPool exists in the scene.
 /// </summary>
@@ -12,7 +13,7 @@ public class BulletPool : MonoBehaviour
 {
     [SerializeField, Min(0)] int defaultCapacity = 256;
     [SerializeField, Min(1)] int maxSize = 4000;
-    [Tooltip("World units outside the camera view before bullets despawn.")]
+    [Tooltip("World units outside the floor (or the camera view when there is no floor) before bullets despawn.")]
     [SerializeField, Min(0f)] float boundsMargin = 1f;
 
     static BulletPool instance;
@@ -58,7 +59,7 @@ public class BulletPool : MonoBehaviour
         return bullet;
     }
 
-    /// <summary>True if the point is inside the camera view (plus margin).</summary>
+    /// <summary>True if the point is on the floor, or inside the camera view when there is no floor (plus margin).</summary>
     public static bool InBounds(Vector2 position) => bounds.Contains(position);
 
     /// <summary>Despawn every live bullet (bombs, player death, stage end).</summary>
@@ -78,6 +79,25 @@ public class BulletPool : MonoBehaviour
         instance = this;
     }
 
+    void OnEnable()
+    {
+        CurrentFloor.Changed += UseFloor;
+        UseFloor(CurrentFloor.Grid);
+    }
+
+    void OnDisable() => CurrentFloor.Changed -= UseFloor;
+
+    void UseFloor(FloorGrid grid)
+    {
+        if (grid != null) bounds = WithMargin(grid.Bounds.center, grid.Bounds.size * 0.5f);
+    }
+
+    Rect WithMargin(Vector2 center, Vector2 halfSize)
+    {
+        halfSize += Vector2.one * boundsMargin;
+        return new Rect(center - halfSize, halfSize * 2f);
+    }
+
     void OnDestroy()
     {
         if (instance == this) instance = null;
@@ -88,13 +108,11 @@ public class BulletPool : MonoBehaviour
 
     void Update()
     {
+        if (CurrentFloor.Grid != null) return;
         var cam = Camera.main;
         if (cam == null || !cam.orthographic) return;
 
-        float halfHeight = cam.orthographicSize + boundsMargin;
-        float halfWidth = cam.orthographicSize * cam.aspect + boundsMargin;
-        Vector2 center = cam.transform.position;
-        bounds = new Rect(center.x - halfWidth, center.y - halfHeight, halfWidth * 2f, halfHeight * 2f);
+        bounds = WithMargin(cam.transform.position, new Vector2(cam.orthographicSize * cam.aspect, cam.orthographicSize));
     }
 
     ObjectPool<Bullet> GetPool(Bullet prefab)
