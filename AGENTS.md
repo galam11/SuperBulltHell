@@ -82,8 +82,7 @@ Done:
   spawn markers, splats, debris, survivors, debug marks and horde emitters are prefabs listed in
   `EnvironmentPrefabs`; code only places them. Edit their look in `Assets/Prefabs/`.
 - **Floor looks** (`feat/floor-themes`): each floor can have its own prefab set (`EnvironmentPrefabs`).
-  Pick it on a template (`FloorSettings.environment`) or override per tower section (`environmentOverride`,
-  "Look" row in the Tower Builder). Empty slots fall back to the scene default set. New look: right-click a
+  Pick it on the template (`FloorSettings.environment`); a special floor may have its own. Empty slots fall back to the scene default set. New look: right-click a
   set > SuperBulltHell > New Theme From This Prefab Set (prefab variants in `Assets/Prefabs/Themes/<name>/`).
   Example: `Server Room` (dark teal). Not assigned to any section yet.
 - **Naming pass**: unclear names renamed (settings fields, `GeneratedFloor`, `ArtSettings` -> `PrefabDefaults`,
@@ -153,6 +152,10 @@ Done:
   (CC BY 4.0, **credit required**) and Kenney Car Kit. 30 seeds per floor over all 25 floors: always a safe path and zombies.
   Density climbs 5, 12 (floor 5), 15 (10), 16 (15), 22 (20), 22 (25). ServerRoom has `extraBudget` -16 to keep that climb smooth.
   Both seen in Play, not played by hand.
+- **Fuller Parking Garage** (`feat/remove-tower-look`, 2026-12-26): long rows of parked cars side by side (`Long Car Row`, `Car Aisle`, `Long Wall Row`,
+  `Burned Car Row`), five more rooms (Car Crash, Drain Lane, Fire Truck Bay, Burned Row, Tractor Corner), new vehicles (burned car, race car, fire truck, tractor, more pictures
+  for Car and Truck) and 13 patterns instead of 7. Now 30x30 with 4 zones. The tower's `maxBudget` went from 60 to 80, so the budget keeps growing to floor 25.
+  Density, 40 seeds per floor: about 40-41 on floors 21-25 (was 24), above the server room (32-34); always a safe path. Seen in Play captures, not played by hand.
 - **Horde head start** (2026-12-26): on random floors the horde has already been walking when the player arrives (1.5 game seconds on floor 1,
   up to 4), set per tower in `TowerRules`. Before, floors started empty and the player (6 cells per second) was half way before zombies reached the middle.
   Measured by a script that walks the safe path without dodging, 100 floors: 1.4 hits per floor instead of 0.8. Not a real run.
@@ -237,7 +240,7 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
-- **Play floors 6-25 by hand.** Density is flat inside the gym (~16) and the garage (~22). The budget reaches its cap (60) around floor 19, and
+- **Play floors 6-25 by hand.** Density is flat inside the garage (~40). The budget reaches its cap (80) at floor 25, and
   there is no safe floor in the tower, so 3 HP must last 25 floors.
 - Add the VNB-Leo credit to the game's credits screen or the submission document (CC BY 4.0).
 0. **The whole tower is too easy, late floors too** (Gal played it 2026-12-26; the head start is the first answer, play again before adding more). Earlier (measured 2026-12-24): an autopilot that never dodges cleared floors 1-6 in both runs and died on 7. Gal agrees.
@@ -297,7 +300,8 @@ Later (from the design doc):
 - **One floor = one screen** for now; `CameraRig` already supports `Follow` mode for wider floors.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
   (`Assets/Prefabs/`): swap sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.
-- **Look order for a floor**: tower section `environmentOverride` > template `environment` > the view's
+- **The look belongs to the floor template, not to the tower** (Gal): the tower only holds what is about the tower. The old "Look" row per section is gone.
+- **Look order for a floor**: template `environment` > the view's
   `defaultPrefabs`, slot by slot (a look may leave slots empty). Special floors: their own look first, then the same order, then the template of the section they are in.
   Layout rules (`FloorSettings`) and look (`EnvironmentPrefabs`) stay separate, so one template can wear many looks.
 - **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
@@ -351,6 +355,8 @@ Later (from the design doc):
 - **People are safe**: zombies ignore them and they block nothing. They speak on real time, so the player can stand still and read.
 - **The Tower Builder only chooses, Special Floors edits** (Gal): a floor is random or one of the special floors; locked floors are gone, a hand-made
   special floor does the same and can be used on several floors and towers.
+- **Only zombies are dangerous** (Gal): the world never hurts the player (no moving cars, no traps); walls and furniture may only be in the way.
+- **The garage is about parked cars** (Gal): long rows side by side, no road pieces. A special floor texture may come later.
 - **Few items on the floor, strong upgrades on safe floors** (Gal): what lies around is a rare small help; what builds a run is the choice of 1 of 3.
   Any item can be in the pool; one the player can't take again is not offered.
 - **One pocket item**, swapped like a weapon. An item that would change nothing (healing at full HP) stays on the floor.
@@ -479,8 +485,8 @@ Style:
   pulses when active); `Decals/`: Splat, Debris, Survivor; `Debug/`: Debug Cell, Debug Dot). Listed in `EnvironmentPrefabs`.
   Menu SuperBulltHell > Create Missing Environment Prefabs (`EnvironmentPrefabBuilder`) only creates missing ones,
   never overwrites an edited prefab. `Desk` has its own collision `size`, separate from its art.
-- **Floor looks**: `GeneratedFloor.Environment` (set in `FloorPipeline` from the template, overridden in
-  `TowerPipeline` by the section). `FloorView`, `SpawnMarkers`, `DecalLayer` read slots through
+- **Floor looks**: `GeneratedFloor.Environment` (set in `FloorPipeline` from the template, replaced in
+  `TowerPipeline` when a special floor has its own). `FloorView`, `SpawnMarkers`, `DecalLayer` read slots through
   `EnvironmentPrefabs.Pick(look, defaultPrefabs, slot)`. `EnvironmentThemeCreator` (editor) clones a set as variants.
 - **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (walls, entrance/exit, zones, spawns; `RoomPlacer` stamps the template's `RoomStamp`s) -> `KnapsackDirector` (patterns under budget + per-zone density cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
 - **Furniture**: `PlacedFurniture` (prefab, cell, turns, flip) on `FloorLayout.furniture` and `FloorGrid.Furniture`; blocked cells also go into

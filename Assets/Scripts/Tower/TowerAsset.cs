@@ -3,16 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-/// <summary>One part of the tower: <see cref="floorCount"/> floors from one procedural template, with an optional look of its own.</summary>
+/// <summary>One part of the tower: <see cref="floorCount"/> floors from one procedural template.</summary>
 [Serializable]
 public class TowerSection
 {
     [Tooltip("Shown in the Tower Builder and on the HUD.")]
     public string name = "Section";
-    [Tooltip("Procedural template for this section's random floors.")]
+    [Tooltip("Procedural template for this section's random floors. It also decides how they look.")]
     public FloorSettings template;
-    [Tooltip("Look for this section's floors. Empty = the template's look.")]
-    public EnvironmentPrefabs environmentOverride;
     [FormerlySerializedAs("count")]
     [Min(1)] public int floorCount = 5;
     [Tooltip("Added to the tower's density cap per zone on these floors: more (or fewer) patterns fit. May be negative.")]

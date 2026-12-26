@@ -13,14 +13,13 @@ MonoBehaviour:
   m_Name: ServerRoomFloorSettings
   m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
   environment: {fileID: 11400000, guid: 75de84387471741e5998637837bffd7b, type: 2}
-  safeFloor: 0
-  width: 28
-  height: 16
-  zoneCount: 3
-  clearColumns: 3
+  width: 45
+  height: 12
+  zoneCount: 4
+  clearColumns: 4
   allowedPatterns: []
-  budgetMultiplier: 1
-  budgetBonus: 0
+  budgetMultiplier: 1.15
+  budgetBonus: 3
   roomStamps:
   - stamp: {fileID: 11400000, guid: cd21449c7a5d24ef2b9e4b9b54de7fcd, type: 2}
     weight: 2
@@ -36,6 +35,6 @@ MonoBehaviour:
     weight: 1
   roomsMin: 6
   roomsMax: 9
-  spawnRoomsMin: 4
+  spawnRoomsMin: 5
   deskHp: 6
   deskShove: 0.06

@@ -34,7 +34,6 @@ public static class SpecialFloorPresets
     {
         floor.title = section.name.ToUpperInvariant();
         floor.template = made.Template;
-        floor.environment = section.environmentOverride;
         floor.handMade = true;
         floor.layout = FloorLayout.FromGenerated(made, made.Template);
     });
