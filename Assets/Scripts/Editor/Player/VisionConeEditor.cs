@@ -69,9 +69,10 @@ public class VisionConeEditor : Editor
         if (Event.current.type == EventType.Repaint)
         {
             double now = EditorApplication.timeSinceStartup;
-            world.Advance(Mathf.Min((float)(now - lastTime), LongestFrame) * timeSpeed);
+            float gameSeconds = Mathf.Min((float)(now - lastTime), LongestFrame) * timeSpeed;
+            world.Advance(gameSeconds);
             lastTime = now;
-            world.Draw(area, (VisionCone)target, zombiesSeenOutside);
+            world.Draw(area, (VisionCone)target, zombiesSeenOutside, timeSpeed > 0f ? gameSeconds : float.MaxValue); // standing still: no trail of old aims
         }
         EditorGUILayout.LabelField("Left drag: aim.  Right drag: move the player.", EditorStyles.centeredGreyMiniLabel);
     }

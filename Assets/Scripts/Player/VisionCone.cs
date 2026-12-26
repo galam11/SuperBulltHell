@@ -42,6 +42,10 @@ public class VisionCone : MonoBehaviour
     [Tooltip("How blurred the floor and the furniture are outside, in cells. 0 = sharp.")]
     [SerializeField, Range(0f, 3f)] float blur = 1.2f;
 
+    [Header("Memory")]
+    [Tooltip("A zombie that was seen and left the cone fades out over this many game seconds (longer while time is slow). 0 = gone at once.")]
+    [SerializeField, Min(0f)] float zombieMemory = 2f;
+
     [Header("Easier")]
     [Tooltip("On = zombies outside are seen dimly from the start, without an upgrade. V switches it while playing (DevHotkeys).")]
     [SerializeField] bool dimZombiesOutside;
@@ -73,6 +77,7 @@ public class VisionCone : MonoBehaviour
         PlayerStat.VisionBlur => blur,
         PlayerStat.SightThroughWalls => wallsBlockSight ? 0f : 100f,
         PlayerStat.WallShadowFade => wallShadowFade,
+        PlayerStat.ZombieMemory => zombieMemory,
         _ => 0f,
     };
 
@@ -163,7 +168,18 @@ public class VisionCone : MonoBehaviour
         float outside = OutsideVisibility(stats.Get(PlayerStat.ZombiesOutsideVision));
         var zombies = Zombie.All;
         for (int i = 0; i < zombies.Count; i++)
-            zombies[i].SetVisibility(Mathf.Lerp(outside, 1f, Clearness((Vector2)zombies[i].transform.position - eye, aim, sight)));
+        {
+            var zombie = zombies[i];
+            float inSight = Mathf.Lerp(outside, 1f, Clearness((Vector2)zombie.transform.position - eye, aim, sight));
+            zombie.SetVisibility(Remember(zombie.Visibility, inSight, Time.deltaTime));
+        }
+    }
+
+    /// <summary>A zombie appears at once, and fades out slowly after it was seen.</summary>
+    public float Remember(float before, float inSight, float gameSeconds)
+    {
+        float memory = Now(PlayerStat.ZombieMemory);
+        return memory <= 0f ? inSight : Mathf.Max(inSight, before - gameSeconds / memory);
     }
 
     /// <summary>1 = inside the cone or the circle, 0 = outside, between them on the soft edges. Same shape as VisionCone.shader.</summary>

@@ -13,6 +13,8 @@ public class PreviewHorde
         public float Age;
         /// <summary>Already in the room; before that it is still behind the wall.</summary>
         public bool Entered;
+        /// <summary>How well the player saw it last, 0..1 (used by <see cref="VisionWorld"/>).</summary>
+        public float Visibility;
     }
 
     public readonly List<Walker> Walkers = new();

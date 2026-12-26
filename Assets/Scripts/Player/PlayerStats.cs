@@ -78,7 +78,7 @@ public class PlayerStats : MonoBehaviour
         PlayerStat.SafeSecondsAfterHit => settings.safeSecondsAfterHit,
         PlayerStat.PickupReach => settings.pickupReach,
         PlayerStat.ZombiesOutsideVision => settings.zombiesOutsideVision,
-        >= PlayerStat.VisionConeAngle and <= PlayerStat.WallShadowFade => vision != null ? vision.BaseValue(stat) : 0f,
+        >= PlayerStat.VisionConeAngle and <= PlayerStat.ZombieMemory => vision != null ? vision.BaseValue(stat) : 0f,
         _ => 1f, // times are factors of the TimeManager's and the weapon's own numbers
     };
 
@@ -90,7 +90,7 @@ public class PlayerStats : MonoBehaviour
         PlayerStat.SafeSecondsAfterHit or PlayerStat.ShotTimePush or PlayerStat.ZombiesOutsideVision => 0f,
         PlayerStat.HitboxRadius => 0.01f,
         PlayerStat.VisionConeAngle or PlayerStat.VisionConeLength => 1f,
-        PlayerStat.VisionCircleRadius or PlayerStat.VisionDarkness or PlayerStat.VisionBlur or PlayerStat.SightThroughWalls or PlayerStat.WallShadowFade => 0f,
+        PlayerStat.VisionCircleRadius or PlayerStat.VisionDarkness or PlayerStat.VisionBlur or PlayerStat.SightThroughWalls or PlayerStat.WallShadowFade or PlayerStat.ZombieMemory => 0f,
         _ => 0.05f,
     };
 

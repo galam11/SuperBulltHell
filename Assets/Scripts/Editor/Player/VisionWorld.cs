@@ -106,8 +106,9 @@ public class VisionWorld
     /// <summary>Width divided by height.</summary>
     public float Aspect => grid != null ? (float)grid.Width / grid.Height : 1.75f;
 
+    /// <param name="gameSeconds">Since the last drawing, for zombies that fade out after they were seen.</param>
     /// <summary>Draw in the game's order: floor, darkness, zombies, then walls and doors, which stay bright.</summary>
-    public void Draw(Rect area, VisionCone vision, float zombiesSeenOutside)
+    public void Draw(Rect area, VisionCone vision, float zombiesSeenOutside, float gameSeconds)
     {
         if (grid == null) return;
         float scale = area.width / grid.Width;
@@ -130,11 +131,14 @@ public class VisionWorld
         UpdateShade(vision);
         GUI.DrawTexture(area, shade);
 
-        foreach (var walker in horde.Walkers)
+        for (int i = 0; i < horde.Walkers.Count; i++)
         {
+            var walker = horde.Walkers[i];
             if (!walker.Entered) continue;
             var color = ZombieColor;
-            color.a = Mathf.Lerp(vision.OutsideVisibility(zombiesSeenOutside), 1f, vision.Clearness(walker.Position - Eye, Aim, sight));
+            float inSight = Mathf.Lerp(vision.OutsideVisibility(zombiesSeenOutside), 1f, vision.Clearness(walker.Position - Eye, Aim, sight));
+            color.a = walker.Visibility = vision.Remember(walker.Visibility, inSight, gameSeconds);
+            horde.Walkers[i] = walker;
             if (color.a <= 0f) continue;
             Handles.color = color;
             Handles.DrawSolidDisc(Point(walker.Position), Vector3.forward, ZombieRadius * scale);

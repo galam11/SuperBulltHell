@@ -21,6 +21,9 @@ public class Zombie : MonoBehaviour
     public float Radius => Body.HitRadius;
 
     SpriteRenderer sprite;
+    /// <summary>How well the player sees it now: 1 = fully, 0 = not at all.</summary>
+    public float Visibility { get; private set; }
+
     Color baseColor;
     int index = -1;
     bool entered;
@@ -37,6 +40,7 @@ public class Zombie : MonoBehaviour
         index = All.Count;
         All.Add(this);
         entered = false;
+        Visibility = 0f; // from the pool: nobody has seen this one yet
         if (sprite != null)
         {
             float v = UnityEngine.Random.Range(0.82f, 1.08f);
@@ -99,6 +103,7 @@ public class Zombie : MonoBehaviour
     /// <summary>How well the player sees it: 1 = fully, 0 = not at all.</summary>
     public void SetVisibility(float visibility)
     {
+        Visibility = visibility;
         if (sprite == null) return;
         var color = sprite.color;
         color.a = baseColor.a * visibility;

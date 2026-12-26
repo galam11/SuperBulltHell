@@ -29,4 +29,6 @@ public enum PlayerStat
     /// <summary>How well the cone sees through walls, 0 to 100. Use flat amounts: it starts at 0 while walls block sight.</summary>
     [InspectorName("Sight through walls")] SightThroughWalls = 17,
     [InspectorName("Softness of wall shadows")] WallShadowFade = 18,
+    /// <summary>Game seconds until a zombie that left the vision cone is gone.</summary>
+    [InspectorName("Seconds a zombie stays seen")] ZombieMemory = 19,
 }

@@ -160,8 +160,9 @@ Done:
   (a zombie closer than 2 cells). Turn each component off there to compare.
 - **Vision cone** (`feat/vision-cone`): the player sees zombies only in a small circle around them and in a long cone where they aim. Walls block
   the cone (not the circle; glass and desks block nothing). The floor and furniture outside are dimmed and blurred, the stairwell too; walls and doors stay sharp. The `VisionCone` component on the Player prefab holds the numbers and is the switch.
+  A zombie that was seen and leaves the cone fades out over 2 game seconds (`Zombie Memory`), so longer while time is slow.
   On trial: is hiding them too hard? **V** in Play (or `Dim Zombies Outside` on the component) shows them dimly from the start; off by default.
-  **Items can change every number of the cone** (angle, length, circle, softness, darkness, blur, sight through walls): Stat effect in the Item Builder. Only the color is not a stat.
+  **Items can change every number of the cone** (angle, length, circle, softness, darkness, blur, sight through walls, zombie memory): Stat effect in the Item Builder. Only the color is not a stat.
   How well zombies outside are seen is a player stat that starts at 0 (`PlayerSettings`, Vision); the upgrade **Camera Feed** adds 35 out of 100, up to 3 times. It is in
   the `UpgradePool`, so it can only be found once a safe floor is in the tower.
 - **Screen edge glow** (2026-12-26): the frame of the screen turns blue while time is slow and red when a zombie is within 2 cells; stronger = more.
@@ -174,6 +175,7 @@ Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in 
 Not verified yet:
 - Sample world of the vision cone: drawn and run on all 25 floors by script; aiming and moving by mouse were not tried.
 - Walls blocking the cone and the blur: seen in captures from Play (floors 8 and 17) and in the sample world, not played by hand; small bright papers leave a faint grain in the blur.
+- Zombies fading out after they were seen: measured by script in Play (2.0 game seconds), not played by hand.
 - Items that change the cone: every stat was changed and restored by script in Play, and the V key pressed by script; no such item exists as an asset yet.
 - Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), never played with a real mouse. Angle, length, circle and darkness are
   first guesses. The upgrade was not picked up in Play; its stat was added by script. Bosses and shots are not hidden.
