@@ -170,6 +170,7 @@ Done:
 Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
 
 Not verified yet:
+- Sample world of the vision cone: drawn and run on all 25 floors by script; aiming and moving by mouse were not tried.
 - Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), never played with a real mouse. Angle, length, circle and darkness are
   first guesses. The upgrade was not picked up in Play; its stat was added by script. Bosses and shots are not hidden.
 - Screen edge glow: seen in Play screenshots taken by script (full speed, slow, zombie close), not played by hand. The screenshots did not include
@@ -500,7 +501,8 @@ Style:
   `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets `TimeManager.StillFactor / MovingFactor`. New number:
   add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`.
 - **Vision**: `VisionCone` (on the player) feeds `VisionCone.shader` (darkness, child `Vision Darkness`, sorting order of the player) and sets `Zombie.SetVisibility`
-  with the same shape in C#: change both together. Editor: `VisionConeSetup`, `VisionConeEditor` (live picture in the Inspector, works without Play).
+  with the same shape in C#: change both together. Editor: `VisionConeSetup`, `VisionConeEditor` + `VisionWorld` (a sample world in the Inspector, without Play:
+  a generated floor of the tower with its horde walking; aim, move the player, pick a floor). `PreviewHorde` walks the zombies there and in `PatternPreview`.
 - **Items (`Assets/Scripts/Items/`)**: `ItemDefinition` (data), `ItemEffect` (base; subclass it and it appears in the "Add effect" menu;
   stateless, renaming needs `[MovedFrom]`), `ItemRule` (when / if / do, data) played by `ItemRuleRun`, `ItemCondition` (base, same way as
   effects), `EffectDuration`, `EffectRun` (lasting effects that end together), `ItemWords` (parts in plain words), `PlayerItems` (pocket, active items, timers; `RunManager` calls `EndFloor` / `Clear`), `ItemPickup`.

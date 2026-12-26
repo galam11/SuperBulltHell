@@ -1,0 +1,181 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// A sample world for the <see cref="VisionCone"/> Inspector: a floor of the tower, generated like in the game, with its horde walking
+/// on it, drawn the way the player would see it. Nothing is created in the scene.
+/// </summary>
+public class VisionWorld
+{
+    const float StepSeconds = 1f / 60f, PlayerRadius = 0.27f, ZombieRadius = 0.25f;
+    const int ShadePixelsPerCell = 6;
+    static readonly Color FloorA = new(0.29f, 0.31f, 0.39f), FloorB = new(0.26f, 0.28f, 0.36f), WallColor = new(0.42f, 0.32f, 0.62f),
+        DeskColor = new(0.6f, 0.46f, 0.42f), GlassColor = new(0.6f, 0.85f, 1f, 0.45f), DoorColor = new(1f, 0.4f, 0.25f),
+        EntranceColor = new(0.2f, 0.36f, 0.55f), ExitColor = new(0.95f, 0.76f, 0.2f), ZombieColor = new(0.4f, 0.8f, 0.3f), PlayerColor = new(0.35f, 0.6f, 1f);
+
+    readonly PreviewHorde horde = new();
+    readonly List<PatternPlayer> patterns = new();
+    FloorGrid grid;
+    Texture2D shade;
+    Color[] pixels;
+    float zombieSpeed = 1f, unspent;
+    int dragButton = -1;
+
+    public Vector2 Eye;
+    public Vector2 Aim = Vector2.right;
+    public bool IsReady => grid != null;
+    public int ZombieCount => horde.Walkers.Count;
+
+    /// <summary>Build a floor of the tower. The player stands in the middle of its safe path.</summary>
+    public void Build(TowerAsset tower, int floorNumber, int seed)
+    {
+        grid = null;
+        patterns.Clear();
+        horde.Walkers.Clear();
+        var run = Find<RunSettings>();
+        var settings = Find<HordeSettings>();
+        if (tower == null || run == null || settings == null || tower.sections.Count == 0) return;
+
+        var floor = TowerPipeline.Generate(tower, floorNumber, seed, tower.sections[0].template, run);
+        grid = floor.Grid;
+        Eye = FloorGrid.Center(floor.SafePath != null ? floor.SafePath[floor.SafePath.Count / 2] : grid.Entrance);
+        zombieSpeed = floor.Rules.SpeedMultiplierFor(floorNumber);
+        if (floor.Director == null) return;
+        foreach (var pick in floor.Director.Picks)
+        {
+            if (!pick.Placed) continue;
+            var stage = new PatternStage { Point = pick.Point, Partner = pick.Partner, Zone = grid.Zones[pick.Zone], Grid = grid, Settings = settings };
+            patterns.Add(new PatternPlayer(pick.Pattern, stage, 0f, Launch));
+        }
+        Advance(3f); // start with zombies all over the floor
+    }
+
+    void Launch(ZombieLaunch launch)
+    {
+        launch.Velocity *= zombieSpeed;
+        launch.Curve *= zombieSpeed;
+        launch.Acceleration *= zombieSpeed * zombieSpeed;
+        if (launch.Entry.Seconds > 0f) launch.Entry = launch.Entry.Faster(zombieSpeed);
+        horde.Add(launch);
+    }
+
+    /// <summary>Run the horde for some game seconds.</summary>
+    public void Advance(float seconds)
+    {
+        if (grid == null) return;
+        for (unspent += seconds; unspent >= StepSeconds; unspent -= StepSeconds)
+        {
+            foreach (var pattern in patterns) pattern.Advance(StepSeconds, Eye);
+            horde.Step(StepSeconds, grid);
+        }
+    }
+
+    /// <summary>Left drag aims, right drag moves the player. True when something changed.</summary>
+    public bool HandleMouse(Rect area)
+    {
+        if (grid == null) return false;
+        int id = GUIUtility.GetControlID(FocusType.Passive);
+        var e = Event.current;
+        if (e.type == EventType.ContextClick && area.Contains(e.mousePosition)) e.Use(); // the right button moves the player here
+        if (e.type == EventType.MouseDown && e.button <= 1 && area.Contains(e.mousePosition))
+        {
+            GUIUtility.hotControl = id;
+            dragButton = e.button;
+        }
+        if (GUIUtility.hotControl != id) return false;
+        if (e.type == EventType.MouseUp)
+        {
+            GUIUtility.hotControl = 0;
+            e.Use();
+            return false;
+        }
+        if (e.type is not (EventType.MouseDown or EventType.MouseDrag)) return false;
+
+        var point = new Vector2((e.mousePosition.x - area.x) / area.width * grid.Width, (area.yMax - e.mousePosition.y) / area.height * grid.Height);
+        if (dragButton == 1)
+            Eye = new Vector2(Mathf.Clamp(point.x, 1.3f, grid.Width - 1.3f), Mathf.Clamp(point.y, 1.3f, grid.Height - 1.3f));
+        else if ((point - Eye).sqrMagnitude > 0.01f) Aim = (point - Eye).normalized;
+        e.Use();
+        return true;
+    }
+
+    /// <summary>Width divided by height.</summary>
+    public float Aspect => grid != null ? (float)grid.Width / grid.Height : 1.75f;
+
+    /// <summary>Draw in the game's order: floor, zombies, darkness, then walls and doors, which stay bright.</summary>
+    public void Draw(Rect area, VisionCone vision, float zombiesSeenOutside)
+    {
+        if (grid == null) return;
+        float scale = area.width / grid.Width;
+        Rect Cell(float x, float y, float width = 1f, float height = 1f) => new(area.x + x * scale, area.yMax - (y + height) * scale, width * scale, height * scale);
+        Vector3 Point(Vector2 p) => new(area.x + p.x * scale, area.yMax - p.y * scale);
+
+        for (int y = 0; y < grid.Height; y++)
+            for (int x = 0; x < grid.Width; x++)
+                EditorGUI.DrawRect(Cell(x, y), (x + y) % 2 == 0 ? FloorA : FloorB);
+        foreach (var desk in grid.DeskCells) EditorGUI.DrawRect(Cell(desk.x + 0.05f, desk.y + 0.05f, 0.9f, 0.9f), DeskColor);
+        foreach (var spawn in grid.SpawnPoints)
+            if (spawn.IsVent && spawn.InUse) EditorGUI.DrawRect(Cell(spawn.Cell.x + 0.15f, spawn.Cell.y + 0.15f, 0.7f, 0.7f), DoorColor);
+        EditorGUI.DrawRect(Cell(grid.Entrance.x, grid.Entrance.y), EntranceColor);
+        EditorGUI.DrawRect(Cell(grid.Exit.x, grid.Exit.y), ExitColor);
+
+        foreach (var walker in horde.Walkers)
+        {
+            if (!walker.Entered) continue;
+            var color = ZombieColor;
+            color.a = Mathf.Lerp(zombiesSeenOutside / 100f, 1f, vision.Clearness(walker.Position - Eye, Aim));
+            if (color.a <= 0f) continue;
+            Handles.color = color;
+            Handles.DrawSolidDisc(Point(walker.Position), Vector3.forward, ZombieRadius * scale);
+        }
+
+        UpdateShade(vision);
+        GUI.DrawTexture(area, shade);
+
+        for (int y = 0; y < grid.Height; y++)
+            for (int x = 0; x < grid.Width; x++)
+            {
+                var type = grid.Get(x, y);
+                if (type != CellType.Floor) EditorGUI.DrawRect(Cell(x, y), type == CellType.Wall ? WallColor : GlassColor);
+            }
+        foreach (var spawn in grid.SpawnPoints)
+        {
+            if (spawn.IsVent || !spawn.InUse) continue;
+            EditorGUI.DrawRect(spawn.IsSide ? Cell(spawn.Cell.x + 0.2f, spawn.Cell.y, 0.6f, spawn.Width) : Cell(spawn.Cell.x, spawn.Cell.y + 0.2f, spawn.Width, 0.6f), DoorColor);
+        }
+        Handles.color = PlayerColor;
+        Handles.DrawSolidDisc(Point(Eye), Vector3.forward, PlayerRadius * scale);
+    }
+
+    void UpdateShade(VisionCone vision)
+    {
+        int width = grid.Width * ShadePixelsPerCell, height = grid.Height * ShadePixelsPerCell;
+        if (shade == null || shade.width != width || shade.height != height)
+        {
+            Dispose();
+            shade = new Texture2D(width, height, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+            pixels = new Color[width * height];
+        }
+        var darkness = vision.Darkness;
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                var offset = new Vector2(x + 0.5f, y + 0.5f) / ShadePixelsPerCell - Eye;
+                pixels[y * width + x] = new Color(darkness.r, darkness.g, darkness.b, darkness.a * (1f - vision.Clearness(offset, Aim)));
+            }
+        shade.SetPixels(pixels);
+        shade.Apply();
+    }
+
+    public void Dispose()
+    {
+        if (shade != null) Object.DestroyImmediate(shade);
+    }
+
+    static T Find<T>() where T : ScriptableObject
+    {
+        var found = AssetDatabase.FindAssets($"t:{typeof(T).Name}");
+        return found.Length > 0 ? AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(found[0])) : null;
+    }
+}

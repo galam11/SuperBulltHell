@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,29 +11,20 @@ public class PatternPreview
 
     const int RoomWidth = 16, RoomHeight = 14;
     const float StepSeconds = 1f / 60f;
-    const float MaxZombieAge = 15f;
-
-    struct Walker
-    {
-        public Vector2 Position;
-        public ZombieLaunch Launch;
-        public float Age;
-        public bool Entered;
-    }
 
     static readonly Color FloorColor = new(0.17f, 0.18f, 0.21f), WallColor = new(0.38f, 0.4f, 0.47f);
     static readonly Color ZombieColor = new(0.5f, 0.78f, 0.35f), PlayerColor = new(0.35f, 0.65f, 1f);
 
     readonly PatternDefinition definition;
     readonly HordeSettings settings;
-    readonly List<Walker> walkers = new();
+    readonly PreviewHorde horde = new();
     readonly FloorGrid grid = new(RoomWidth, RoomHeight);
     PatternPlayer player;
     Spawn spawn;
 
     /// <summary>Where aimed volleys point. Drag in the preview to move it.</summary>
     public Vector2 Target = new(RoomWidth * 0.5f, 4f);
-    public int ZombieCount => walkers.Count;
+    public int ZombieCount => horde.Walkers.Count;
     public Spawn SpawnAt => spawn;
 
     public PatternPreview(PatternDefinition definition, HordeSettings settings)
@@ -51,7 +41,7 @@ public class PatternPreview
     public void Restart(Spawn at)
     {
         spawn = at;
-        walkers.Clear();
+        horde.Walkers.Clear();
         var top = SpawnPoint.Create(SpawnKind.Door, new Vector2Int(RoomWidth / 2, RoomHeight - 1), 1, WallSide.Top, grid);
         var stage = new PatternStage
         {
@@ -65,8 +55,7 @@ public class PatternPreview
             Partner = at == Spawn.Pair
                 ? SpawnPoint.Create(SpawnKind.Door, new Vector2Int(RoomWidth / 2, 0), 1, WallSide.Bottom, grid) : null,
         };
-        player = new PatternPlayer(definition, stage, 0.2f, launch =>
-            walkers.Add(new Walker { Position = launch.Position, Launch = launch }));
+        player = new PatternPlayer(definition, stage, 0.2f, horde.Add);
     }
 
     /// <summary>Run the simulation for <paramref name="seconds"/> of game time.</summary>
@@ -75,24 +64,7 @@ public class PatternPreview
         for (float t = 0f; t < seconds; t += StepSeconds)
         {
             player.Advance(StepSeconds, Target);
-            for (int i = walkers.Count - 1; i >= 0; i--)
-            {
-                var w = walkers[i];
-                w.Age += StepSeconds;
-                if (w.Age < w.Launch.Entry.Seconds) w.Position = w.Launch.Entry.At(w.Age, out _);
-                else
-                {
-                    ref var velocity = ref w.Launch.Velocity;
-                    if (w.Launch.Curve != 0f) velocity = Quaternion.Euler(0f, 0f, w.Launch.Curve * StepSeconds) * velocity;
-                    velocity += velocity.normalized * (w.Launch.Acceleration * StepSeconds);
-                    w.Position += velocity * StepSeconds;
-                }
-                var cell = FloorGrid.CellOf(w.Position);
-                bool inside = grid.IsInterior(cell.x, cell.y);
-                w.Entered |= inside;
-                if (w.Entered && !inside || w.Age > MaxZombieAge) walkers.RemoveAt(i);
-                else walkers[i] = w;
-            }
+            horde.Step(StepSeconds, grid);
         }
     }
 
@@ -116,7 +88,7 @@ public class PatternPreview
 
         Handles.color = ZombieColor;
         float radius = settings.bodySize.x * 0.5f * scale;
-        foreach (var w in walkers)
+        foreach (var w in horde.Walkers)
             if (w.Entered) Handles.DrawSolidDisc(ToGui(w.Position), Vector3.forward, radius);
         Handles.color = PlayerColor;
         Handles.DrawSolidDisc(ToGui(Target), Vector3.forward, radius);
