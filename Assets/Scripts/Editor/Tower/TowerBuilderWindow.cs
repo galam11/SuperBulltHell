@@ -224,7 +224,7 @@ public class TowerBuilderWindow : EditorWindow
         var property = serializedTower.FindProperty("sections");
         var list = new ReorderableList(serializedTower, property, true, true, true, true)
         {
-            elementHeight = EditorGUIUtility.singleLineHeight * 4 + 16,
+            elementHeight = EditorGUIUtility.singleLineHeight * 3 + 14,
             drawHeaderCallback = r => EditorGUI.LabelField(r, "Structure  (top = first floors)"),
         };
         list.onAddCallback = l =>
@@ -242,7 +242,6 @@ public class TowerBuilderWindow : EditorWindow
             float line = EditorGUIUtility.singleLineHeight;
             var row1 = new Rect(rect.x, rect.y + 4, rect.width, line);
             var row2 = new Rect(rect.x, rect.y + 6 + line, rect.width, line);
-            var row3 = new Rect(rect.x, rect.y + 8 + line * 2, rect.width, line);
 
             int first = tower.FirstFloorOf(index);
             int count = Mathf.Max(1, element.FindPropertyRelative("floorCount").intValue);
@@ -264,27 +263,14 @@ public class TowerBuilderWindow : EditorWindow
                 template == null ? EditorStyles.boldLabel : EditorStyles.miniLabel);
 
             // How much more (or less) these floors hold than the tower's own rules give them.
-            var row4 = new Rect(rect.x, rect.y + 10 + line * 3, rect.width, line);
-            float half = row4.width * 0.5f;
-            EditorGUI.LabelField(new Rect(row4.x, row4.y, 80, line), new GUIContent("Extra density",
+            var row3 = new Rect(rect.x, rect.y + 8 + line * 2, rect.width, line);
+            float half = row3.width * 0.5f;
+            EditorGUI.LabelField(new Rect(row3.x, row3.y, 80, line), new GUIContent("Extra density",
                 "Added to the density cap per zone on these floors: more patterns fit. May be negative."));
-            EditorGUI.PropertyField(new Rect(row4.x + 84, row4.y, 40, line), element.FindPropertyRelative("extraDensity"), GUIContent.none);
-            EditorGUI.LabelField(new Rect(row4.x + half, row4.y, 80, line), new GUIContent("Extra budget",
+            EditorGUI.PropertyField(new Rect(row3.x + 84, row3.y, 40, line), element.FindPropertyRelative("extraDensity"), GUIContent.none);
+            EditorGUI.LabelField(new Rect(row3.x + half, row3.y, 80, line), new GUIContent("Extra budget",
                 "Added to the director's budget on these floors. Raise it with the density when a floor is not full. May be negative."));
-            EditorGUI.PropertyField(new Rect(row4.x + half + 84, row4.y, 40, line), element.FindPropertyRelative("extraBudget"), GUIContent.none);
-
-            // Look: the section's own prefab set, else the template's.
-            var lookProp = element.FindPropertyRelative("environmentOverride");
-            EditorGUI.LabelField(new Rect(row3.x, row3.y, 50, line), new GUIContent("Look",
-                "Prefab set for this section's floors. Empty = the template's look (or the scene default)."));
-            float lookWidth = row3.width - 50;
-            EditorGUI.PropertyField(new Rect(row3.x + 50, row3.y, lookWidth * 0.55f, line), lookProp, GUIContent.none);
-            if (lookProp.objectReferenceValue == null)
-            {
-                var inherited = template != null ? template.environment : null;
-                EditorGUI.LabelField(new Rect(row3.x + 54 + lookWidth * 0.55f, row3.y, lookWidth * 0.45f - 4, line),
-                    inherited != null ? $"from template: {inherited.name}" : "scene default", EditorStyles.miniLabel);
-            }
+            EditorGUI.PropertyField(new Rect(row3.x + half + 84, row3.y, 40, line), element.FindPropertyRelative("extraBudget"), GUIContent.none);
         };
         return list;
     }

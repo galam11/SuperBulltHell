@@ -19,7 +19,6 @@ public static class TowerPipeline
             result = FloorPipeline.Generate(floor, seed, template, run, tower.rules, section, false);
             result.SectionName = section?.name ?? "";
         }
-        if (section?.environmentOverride != null && (special == null || special.environment == null)) result.Environment = section.environmentOverride;
         // A special floor without any look of its own wears the look of the floors around it.
         if (result.Environment == null && template != null) result.Environment = template.environment;
         result.TowerFloorCount = tower.TotalFloors;

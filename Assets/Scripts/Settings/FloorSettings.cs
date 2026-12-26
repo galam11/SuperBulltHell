@@ -11,7 +11,7 @@ public class FloorSettings : ScriptableObject
 {
     [Header("Look")]
     [Tooltip("Prefab set (tiles, walls, glass, desks, spawn markers, decals) for floors made from this template. " +
-             "Empty = the scene's default set. A tower section can override it.")]
+             "Empty = the scene's default set.")]
     public EnvironmentPrefabs environment;
 
     [Header("Size (cells, 1 cell = 1 unit)")]
