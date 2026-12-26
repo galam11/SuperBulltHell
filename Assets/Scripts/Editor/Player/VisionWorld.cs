@@ -134,7 +134,7 @@ public class VisionWorld
         {
             if (!walker.Entered) continue;
             var color = ZombieColor;
-            color.a = Mathf.Lerp(zombiesSeenOutside / 100f, 1f, vision.Clearness(walker.Position - Eye, Aim, sight));
+            color.a = Mathf.Lerp(vision.OutsideVisibility(zombiesSeenOutside), 1f, vision.Clearness(walker.Position - Eye, Aim, sight));
             if (color.a <= 0f) continue;
             Handles.color = color;
             Handles.DrawSolidDisc(Point(walker.Position), Vector3.forward, ZombieRadius * scale);

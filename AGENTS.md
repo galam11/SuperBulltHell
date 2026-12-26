@@ -160,6 +160,8 @@ Done:
   (a zombie closer than 2 cells). Turn each component off there to compare.
 - **Vision cone** (`feat/vision-cone`): the player sees zombies only in a small circle around them and in a long cone where they aim. Walls block
   the cone (not the circle; glass and desks block nothing). The floor and furniture outside are dimmed and blurred, the stairwell too; walls and doors stay sharp. The `VisionCone` component on the Player prefab holds the numbers and is the switch.
+  On trial: is hiding them too hard? **V** in Play (or `Dim Zombies Outside` on the component) shows them dimly from the start; off by default.
+  **Items can change every number of the cone** (angle, length, circle, softness, darkness, blur, sight through walls): Stat effect in the Item Builder. Only the color is not a stat.
   How well zombies outside are seen is a player stat that starts at 0 (`PlayerSettings`, Vision); the upgrade **Camera Feed** adds 35 out of 100, up to 3 times. It is in
   the `UpgradePool`, so it can only be found once a safe floor is in the tower.
 - **Screen edge glow** (2026-12-26): the frame of the screen turns blue while time is slow and red when a zombie is within 2 cells; stronger = more.
@@ -172,6 +174,7 @@ Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in 
 Not verified yet:
 - Sample world of the vision cone: drawn and run on all 25 floors by script; aiming and moving by mouse were not tried.
 - Walls blocking the cone and the blur: seen in captures from Play (floors 8 and 17) and in the sample world, not played by hand; small bright papers leave a faint grain in the blur.
+- Items that change the cone: every stat was changed and restored by script in Play, and the V key pressed by script; no such item exists as an asset yet.
 - Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), never played with a real mouse. Angle, length, circle and darkness are
   first guesses. The upgrade was not picked up in Play; its stat was added by script. Bosses and shots are not hidden.
 - Screen edge glow: seen in Play screenshots taken by script (full speed, slow, zombie close), not played by hand. The screenshots did not include
@@ -428,7 +431,7 @@ Style:
 
 1. Open `Assets/Scenes/Game.unity` (or menu **SuperBulltHell > Open Game Scene**) and press Play.
 2. Controls: **WASD** move, **mouse** aim, **click** shoot.
-   **E** pick up a weapon or item, **Q** use the pocket item. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **P** autopilot (walks the BFS path, does not dodge).
+   **E** pick up a weapon or item, **Q** use the pocket item. Dev keys: **G** next weapon, **R** regenerate the floor, **Tab** debug view, **V** zombies outside the vision cone seen dimly / hidden, **P** autopilot (walks the BFS path, does not dodge).
 3. Edit-mode preview: select `Level > Floor Preview (edit mode)`; its component menu has next/previous seed
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
@@ -500,7 +503,7 @@ Style:
   `WeaponDefinitionEditor`, `WeaponPreview`, `WeaponPickupPrefabs` (finds / makes the variant), `WeaponPresets`, `WeaponSetup`.
 - **Player numbers**: `PlayerSettings` (values without items) -> `PlayerStats` (plus active `StatEffect`s; flat first, then percents) -> read by
   `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets `TimeManager.StillFactor / MovingFactor`. New number:
-  add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`.
+  add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`. The cone's numbers without items stay on `VisionCone` (`VisionCone.BaseValue`), so they are tuned next to the sample world.
 - **Sorting layers**: `Default` (floor, furniture, items, people) is what the vision darkness blurs; `Above Darkness` (zombies, player, shots, walls, doors) stays sharp.
   The blur reads the picture of `Default` from the Camera Sorting Layer Texture (`Renderer2D.asset`). A new sprite in front needs `SortingOrders.LayerOf`; a new Light2D must list both layers.
 - **Vision**: `VisionCone` (on the player) feeds `VisionCone.shader` (darkness and blur, child `Vision Darkness`) and sets `Zombie.SetVisibility`

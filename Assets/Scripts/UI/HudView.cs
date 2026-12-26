@@ -63,7 +63,7 @@ public class HudView : MonoBehaviour
 
         string hint = autopilot != null && autopilot.Active
             ? "AUTOPILOT (P to stop)  |  R regenerate floor  |  Tab debug view"
-            : "WASD move  |  Mouse aim  |  Click shoot  |  E pick up  |  R regenerate floor  |  Tab debug view  |  P autopilot  |  G next weapon";
+            : "WASD move  |  Mouse aim  |  Click shoot  |  E pick up  |  R regenerate floor  |  Tab debug view  |  P autopilot  |  G next weapon  |  V dim zombies";
         GUI.Label(new Rect(24, GuiStyles.ReferenceHeight - 44, 1400, 30), hint, GuiStyles.Small);
     }
 }

@@ -15,11 +15,16 @@ public class PlayerStats : MonoBehaviour
 
     readonly List<StatEffect> changes = new();
     PlayerMonitor monitor;
+    VisionCone vision;
     float[] values;
 
     public int MaxArmor => settings != null ? settings.maxArmor : 0;
 
-    void Awake() => monitor = GetComponent<PlayerMonitor>();
+    void Awake()
+    {
+        monitor = GetComponent<PlayerMonitor>();
+        vision = GetComponent<VisionCone>();
+    }
 
     public float Get(PlayerStat stat)
     {
@@ -56,7 +61,7 @@ public class PlayerStats : MonoBehaviour
                 if (change.unit == StatUnit.Percent) factor *= Mathf.Max(0f, 1f + amount / 100f);
                 else value += amount;
             }
-            values[i] = Mathf.Max(Minimum(stat), value * factor);
+            values[i] = Mathf.Clamp(value * factor, Minimum(stat), Maximum(stat));
         }
 
         var time = TimeManager.Instance;
@@ -73,6 +78,7 @@ public class PlayerStats : MonoBehaviour
         PlayerStat.SafeSecondsAfterHit => settings.safeSecondsAfterHit,
         PlayerStat.PickupReach => settings.pickupReach,
         PlayerStat.ZombiesOutsideVision => settings.zombiesOutsideVision,
+        >= PlayerStat.VisionConeAngle and <= PlayerStat.WallShadowFade => vision != null ? vision.BaseValue(stat) : 0f,
         _ => 1f, // times are factors of the TimeManager's and the weapon's own numbers
     };
 
@@ -83,6 +89,18 @@ public class PlayerStats : MonoBehaviour
         PlayerStat.MoveSpeed => 1f,
         PlayerStat.SafeSecondsAfterHit or PlayerStat.ShotTimePush or PlayerStat.ZombiesOutsideVision => 0f,
         PlayerStat.HitboxRadius => 0.01f,
+        PlayerStat.VisionConeAngle or PlayerStat.VisionConeLength => 1f,
+        PlayerStat.VisionCircleRadius or PlayerStat.VisionDarkness or PlayerStat.VisionBlur or PlayerStat.SightThroughWalls or PlayerStat.WallShadowFade => 0f,
         _ => 0.05f,
+    };
+
+    /// <summary>No mix of items can go above this.</summary>
+    static float Maximum(PlayerStat stat) => stat switch
+    {
+        PlayerStat.VisionConeAngle => 360f,
+        PlayerStat.VisionDarkness => 1f,
+        PlayerStat.VisionBlur => 3f,
+        PlayerStat.SightThroughWalls => 100f,
+        _ => float.MaxValue,
     };
 }

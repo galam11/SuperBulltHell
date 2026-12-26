@@ -8,7 +8,7 @@ Shader "SuperBulltHell/Vision Cone"
         [HideInInspector] _EyeAndAim ("Eye (xy), aim direction (zw)", Vector) = (0, 0, 1, 0)
         [HideInInspector] _Cone ("Half angle, its softness, length, its softness", Vector) = (1, 0.1, 16, 3)
         [HideInInspector] _Circle ("Radius, its softness", Vector) = (2.5, 0.8, 0, 0)
-        [HideInInspector] _Walls ("Walls block (0 or 1), softness of their shadow, blur in cells", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _Walls ("How much walls block, softness of their shadow, blur in cells", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -103,7 +103,7 @@ Shader "SuperBulltHell/Vision Cone"
 
                 float cone = (1 - smoothstep(_Cone.x - _Cone.y, _Cone.x + _Cone.y, angle))
                            * (1 - smoothstep(_Cone.z - _Cone.w, _Cone.z, dist));
-                if (_Walls.x > 0.5 && cone > 0) cone *= Openness(to, dist);
+                if (_Walls.x > 0 && cone > 0) cone *= lerp(1, Openness(to, dist), _Walls.x);
                 float circle = 1 - smoothstep(_Circle.x - _Circle.y, _Circle.x, dist);
                 float outside = 1 - max(cone, circle);
                 if (_Walls.z <= 0 || outside <= 0) return half4(_Darkness.rgb, _Darkness.a * outside);

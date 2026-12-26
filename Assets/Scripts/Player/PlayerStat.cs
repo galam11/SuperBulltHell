@@ -16,4 +16,17 @@ public enum PlayerStat
     [InspectorName("Time push of a shot")] ShotTimePush = 7,
     /// <summary>How well zombies outside the <see cref="VisionCone"/> are seen, 0 to 100. Use flat amounts: it starts at 0.</summary>
     [InspectorName("Zombies seen outside the vision cone")] ZombiesOutsideVision = 8,
+
+    // The shape and the darkness of the VisionCone. Their values without items are on that component.
+    [InspectorName("Vision cone angle")] VisionConeAngle = 9,
+    [InspectorName("Vision cone length")] VisionConeLength = 10,
+    [InspectorName("Vision cone side softness")] VisionSideFade = 11,
+    [InspectorName("Vision cone end softness")] VisionEndFade = 12,
+    [InspectorName("Vision circle size")] VisionCircleRadius = 13,
+    [InspectorName("Vision circle softness")] VisionCircleFade = 14,
+    [InspectorName("Darkness outside the vision")] VisionDarkness = 15,
+    [InspectorName("Blur outside the vision")] VisionBlur = 16,
+    /// <summary>How well the cone sees through walls, 0 to 100. Use flat amounts: it starts at 0 while walls block sight.</summary>
+    [InspectorName("Sight through walls")] SightThroughWalls = 17,
+    [InspectorName("Softness of wall shadows")] WallShadowFade = 18,
 }
