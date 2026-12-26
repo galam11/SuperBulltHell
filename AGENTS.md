@@ -500,7 +500,7 @@ Style:
   `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets `TimeManager.StillFactor / MovingFactor`. New number:
   add to `PlayerStat` (never renumber) and `PlayerStats.BaseValue`.
 - **Vision**: `VisionCone` (on the player) feeds `VisionCone.shader` (darkness, child `Vision Darkness`, sorting order of the player) and sets `Zombie.SetVisibility`
-  with the same shape in C#: change both together. Editor: `VisionConeSetup`.
+  with the same shape in C#: change both together. Editor: `VisionConeSetup`, `VisionConeEditor` (live picture in the Inspector, works without Play).
 - **Items (`Assets/Scripts/Items/`)**: `ItemDefinition` (data), `ItemEffect` (base; subclass it and it appears in the "Add effect" menu;
   stateless, renaming needs `[MovedFrom]`), `ItemRule` (when / if / do, data) played by `ItemRuleRun`, `ItemCondition` (base, same way as
   effects), `EffectDuration`, `EffectRun` (lasting effects that end together), `ItemWords` (parts in plain words), `PlayerItems` (pocket, active items, timers; `RunManager` calls `EndFloor` / `Clear`), `ItemPickup`.

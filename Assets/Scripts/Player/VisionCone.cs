@@ -35,6 +35,9 @@ public class VisionCone : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float darkness = 0.6f;
     [SerializeField] Color darknessColor = new(0.02f, 0.02f, 0.05f);
 
+    /// <summary>The color laid over the floor outside, alpha = how strong.</summary>
+    public Color Darkness => new(darknessColor.r, darknessColor.g, darknessColor.b, darkness);
+
     PlayerShooter shooter;
     PlayerStats stats;
     MaterialPropertyBlock block;
@@ -65,11 +68,31 @@ public class VisionCone : MonoBehaviour
         ShowZombies(eye, aim);
         if (darknessRenderer == null) return;
         darknessRenderer.GetPropertyBlock(block);
-        block.SetColor(DarknessId, new Color(darknessColor.r, darknessColor.g, darknessColor.b, darkness));
+        block.SetColor(DarknessId, Darkness);
         block.SetVector(EyeAndAimId, new Vector4(eye.x, eye.y, aim.x, aim.y));
         block.SetVector(ConeId, new Vector4(coneAngle * 0.5f * Mathf.Deg2Rad, sideFade * 0.5f * Mathf.Deg2Rad, coneLength, endFade));
         block.SetVector(CircleId, new Vector4(circleRadius, circleFade));
         darknessRenderer.SetPropertyBlock(block);
+    }
+
+    /// <summary>The outline of the cone and the circle in the Scene view, also when the game is not running.</summary>
+    void OnDrawGizmosSelected()
+    {
+        const int segments = 40;
+        Vector3 eye = transform.position;
+        Vector2 aim = Application.isPlaying && shooter != null ? shooter.AimDirection : Vector2.right;
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(eye, circleRadius);
+
+        Vector3 last = eye;
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = coneAngle * ((float)i / segments - 0.5f);
+            Vector3 next = eye + Quaternion.Euler(0f, 0f, angle) * (Vector3)aim * coneLength;
+            Gizmos.DrawLine(last, next); // the first line is one side of the cone
+            last = next;
+        }
+        Gizmos.DrawLine(last, eye);
     }
 
     void ShowZombies(Vector2 eye, Vector2 aim)
@@ -81,7 +104,7 @@ public class VisionCone : MonoBehaviour
     }
 
     /// <summary>1 = inside the cone or the circle, 0 = outside, between them on the soft edges. Same shape as VisionCone.shader.</summary>
-    float Clearness(Vector2 offset, Vector2 aim)
+    public float Clearness(Vector2 offset, Vector2 aim)
     {
         float distance = offset.magnitude;
         float halfAngle = coneAngle * 0.5f, halfFade = sideFade * 0.5f;
