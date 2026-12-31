@@ -17,6 +17,7 @@ MonoBehaviour:
   titleSeconds: 2.4
   template: {fileID: 11400000, guid: a94526217c582449887dd01543066eb7, type: 2}
   environment: {fileID: 11400000, guid: b7e79d9bc5e554ef98b8c822034534eb, type: 2}
+  music: {fileID: 11400000, guid: f8a4c0851bbd0b04eaf93379243a6b84, type: 2}
   handMade: 1
   layout:
     width: 28

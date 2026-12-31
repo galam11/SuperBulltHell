@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3619bd9675acac74f9ea1ef3b0912318, type: 3}
+  m_Name: SoundSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SoundSettings
+  musicVolume: 0.6
+  effectsVolume: 0.8
+  musicFadeSeconds: 1
+  frozenAfterSeconds: 3
+  frozenFadeInSeconds: 1.5
+  frozenFadeSeconds: 0.25
+  musicUnderStairs: 0.3
+  runStartMusic: {fileID: 8300000, guid: b75521f3866d2104e9a92061126fd753, type: 3}
+  stairsMusic: {fileID: 8300000, guid: 5f251decea3b1224296b9b69fc86b106, type: 3}
+  deathMusic: {fileID: 8300000, guid: 7b7e6e93f25583049813aceab8950802, type: 3}
+  winMusic: {fileID: 8300000, guid: 32d09540b3637ea429e1cc0e58702638, type: 3}
+  shot:
+    clips:
+    - {fileID: 8300000, guid: 3f742584d99940b48a7ac37401414fac, type: 3}
+    - {fileID: 8300000, guid: 18d0e5fa98fd9804c90ccb94907f0c73, type: 3}
+    - {fileID: 8300000, guid: 86b4fbc5a6542084ab89eaa12cf498cb, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    minSecondsBetween: 0.04
+  weaponRanOut:
+    clips:
+    - {fileID: 8300000, guid: 37e1aa2b86558e74fb61aafe4680ce48, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    minSecondsBetween: 0.05
+  pickUp:
+    clips:
+    - {fileID: 8300000, guid: 3ac46a816e6e7b84584f3267677d0de9, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    minSecondsBetween: 0.05
+  heal:
+    clips:
+    - {fileID: 8300000, guid: ef27788641d2b8849a16d65150085be7, type: 3}
+    volume: 0.7
+    pitch: {x: 1, y: 1}
+    minSecondsBetween: 0.05
+  hurt:
+    clips:
+    - {fileID: 8300000, guid: ac498ec811c9712498bac61a31b1b651, type: 3}
+    - {fileID: 8300000, guid: bbfadbabeb3edc5418a0c3f973339e37, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    minSecondsBetween: 0.05
+  playerDeath:
+    clips:
+    - {fileID: 8300000, guid: be7cef4ed01f75c479655361c3a4d415, type: 3}
+    volume: 1
+    pitch: {x: 1, y: 1}
+    minSecondsBetween: 0.05
+  footstep:
+    clips:
+    - {fileID: 8300000, guid: 447838f499b4c26408a1e885c8d2defe, type: 3}
+    - {fileID: 8300000, guid: cab5740e31ec30c438da44aa85222f94, type: 3}
+    - {fileID: 8300000, guid: 0246b09e09cf6b44caa2169cbf42b36e, type: 3}
+    - {fileID: 8300000, guid: f30843f356e04c74b826f22d48adeebf, type: 3}
+    volume: 0.35
+    pitch: {x: 0.92, y: 1.08}
+    minSecondsBetween: 0.05
+  cellsPerFootstep: 1.9
+  heartbeatLoop: {fileID: 8300000, guid: 5413440e42e37374b8bf01dafe3fad90, type: 3}
+  heartbeatVolume: 0.7
+  frozenAirLoop: {fileID: 8300000, guid: d748b0663a1fc1243903f3a5d81abf56, type: 3}
+  frozenAirVolume: 0.35
+  zombieHitsPlayer:
+    clips:
+    - {fileID: 8300000, guid: ff614be0c8230a845be7ed85d5942459, type: 3}
+    - {fileID: 8300000, guid: e5696958a87393b4a992abefbc5e050a, type: 3}
+    - {fileID: 8300000, guid: ebbc1b7397e901148b905d57e09d71ed, type: 3}
+    volume: 0.8
+    pitch: {x: 0.95, y: 1.05}
+    minSecondsBetween: 0.05
+  zombieDeath:
+    clips:
+    - {fileID: 8300000, guid: 28697c3d4052938439b36c3fb7f2ceef, type: 3}
+    - {fileID: 8300000, guid: 7ffbae0debd100e42a0c4c4caf2c6225, type: 3}
+    - {fileID: 8300000, guid: e7b4b336af3727f45a5e3bfa11bf8a31, type: 3}
+    volume: 0.8
+    pitch: {x: 0.92, y: 1.08}
+    minSecondsBetween: 0.05
+  groan:
+    clips:
+    - {fileID: 8300000, guid: 9ec4d9b9d10d3a842b8041ece8064bae, type: 3}
+    - {fileID: 8300000, guid: 5b4dafdb173877248b6c2acda4792d41, type: 3}
+    - {fileID: 8300000, guid: 1652821f9c6fab6499d59ee67e614091, type: 3}
+    - {fileID: 8300000, guid: 22167aa0a51513b4b9aaf81650458f07, type: 3}
+    volume: 0.7
+    pitch: {x: 0.92, y: 1.08}
+    minSecondsBetween: 0.5
+  groanEvery: {x: 1.5, y: 4}
+  hordeLoop: {fileID: 8300000, guid: 7bf27f0a28b09fe40979fda6d6a3f9e0, type: 3}
+  hordeVolume: 0.5
+  zombiesForLoudHorde: 8
+  hearingDistance: 14
+  doorOpens:
+    clips:
+    - {fileID: 8300000, guid: c5b31dfca643ded43b11309581c55cce, type: 3}
+    volume: 0.8
+    pitch: {x: 0.95, y: 1.05}
+    minSecondsBetween: 0.25
+  elevatorOpens:
+    clips:
+    - {fileID: 8300000, guid: 2ed75e99874fe6943ab845e59e2bdef2, type: 3}
+    volume: 0.7
+    pitch: {x: 1, y: 1}
+    minSecondsBetween: 0.25
+  windowBreaks:
+    clips:
+    - {fileID: 8300000, guid: 52ecdeb9612163445a2cd6be6e3dd0c0, type: 3}
+    volume: 0.8
+    pitch: {x: 0.95, y: 1.05}
+    minSecondsBetween: 0.25
+  ventBursts:
+    clips:
+    - {fileID: 8300000, guid: c66dca9de238bc642886f1739d1f9219, type: 3}
+    volume: 0.8
+    pitch: {x: 0.95, y: 1.05}
+    minSecondsBetween: 0.25
+  stairwellDoor:
+    clips:
+    - {fileID: 8300000, guid: 2fd634f2843a7824fb06d3341792d989, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    minSecondsBetween: 0.05
+  textLine:
+    clips:
+    - {fileID: 8300000, guid: fa9d394d926842f46a90bcf535c7ea2a, type: 3}
+    - {fileID: 8300000, guid: 94a72af0f6d59b34790f88db2ca794f8, type: 3}
+    - {fileID: 8300000, guid: 174d3067202a76141876f72caef4a705, type: 3}
+    volume: 0.6
+    pitch: {x: 1, y: 1}
+    minSecondsBetween: 0.05
+  bossAppears:
+    clips:
+    - {fileID: 8300000, guid: e96bd527b3386f44da1ee62e37fcbb81, type: 3}
+    volume: 1
+    pitch: {x: 1, y: 1}
+    minSecondsBetween: 0.05
+  bossHit:
+    clips:
+    - {fileID: 8300000, guid: b05548f36bc25414dac2d4e9674b2862, type: 3}
+    - {fileID: 8300000, guid: 7bb8ee9ab72ff264ba2147a1eea6c05e, type: 3}
+    volume: 0.8
+    pitch: {x: 0.95, y: 1.05}
+    minSecondsBetween: 0.05
+  bossDeath:
+    clips:
+    - {fileID: 8300000, guid: df5a196a6a4e70a479e6456a70738896, type: 3}
+    volume: 1
+    pitch: {x: 1, y: 1}
+    minSecondsBetween: 0.05

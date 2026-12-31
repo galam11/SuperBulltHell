@@ -118,6 +118,8 @@ public static class GameSceneBuilder
         ItemSetup.ConnectScene();
         SpecialFloorSetup.ConnectScene();
         ScreenEdgeGlowSetup.ConnectScene();
+        SoundSetup.CreateAssets();
+        SoundSetup.ConnectScene();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildSettings();

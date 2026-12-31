@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,6 +16,8 @@ public class PickupCollector : MonoBehaviour
     public Pickup Nearest { get; private set; }
     public bool CanTakeNearest => Nearest != null && Nearest.CanBeTakenBy(this);
     public Key PickUpKey => pickUpKey;
+    /// <summary>The player took a weapon or an item.</summary>
+    public event Action PickedUp;
 
     void Awake()
     {
@@ -46,6 +49,7 @@ public class PickupCollector : MonoBehaviour
         var pickup = Nearest;
         Nearest = null;
         pickup.GiveTo(this);
+        PickedUp?.Invoke();
     }
 
     Pickup FindNearest()

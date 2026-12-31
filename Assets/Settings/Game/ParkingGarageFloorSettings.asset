@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ParkingGarageFloorSettings
   m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
   environment: {fileID: 11400000, guid: 04b2561c3dcb9466eb615b791f473d8f, type: 2}
+  music: {fileID: 11400000, guid: cdaa8d83687024f48842f4a70a8d13d7, type: 2}
   width: 30
   height: 30
   zoneCount: 4

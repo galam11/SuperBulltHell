@@ -21,6 +21,8 @@ public class SpecialFloor : ScriptableObject
     public FloorSettings template;
     [Tooltip("Empty = the look of the tower section it is in, or of the template.")]
     public EnvironmentPrefabs environment;
+    [Tooltip("Empty = the music of the template.")]
+    public MusicTrack music;
     [Tooltip("On: always the same floor, painted by hand. Off: a new random floor from the template in every run.")]
     public bool handMade;
     public FloorLayout layout = new();

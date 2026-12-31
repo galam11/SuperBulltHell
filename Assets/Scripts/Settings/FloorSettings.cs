@@ -13,6 +13,8 @@ public class FloorSettings : ScriptableObject
     [Tooltip("Prefab set (tiles, walls, glass, desks, spawn markers, decals) for floors made from this template. " +
              "Empty = the scene's default set.")]
     public EnvironmentPrefabs environment;
+    [Tooltip("Music of floors made from this template. Empty = no music.")]
+    public MusicTrack music;
 
     [Header("Size (cells, 1 cell = 1 unit)")]
     [Min(12)] public int width = 28;

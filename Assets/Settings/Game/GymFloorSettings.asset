@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GymFloorSettings
   m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
   environment: {fileID: 11400000, guid: b7e79d9bc5e554ef98b8c822034534eb, type: 2}
+  music: {fileID: 11400000, guid: 3e244f3f73c5c0741b9d901f548c888f, type: 2}
   width: 36
   height: 20
   zoneCount: 3
