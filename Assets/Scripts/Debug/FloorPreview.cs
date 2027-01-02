@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>
 /// Edit-mode floor preview in the Scene view (no Play needed): runs the same PCG pipeline as the game
@@ -10,7 +9,6 @@ public class FloorPreview : MonoBehaviour
 {
     [Tooltip("Tower to preview. Empty = the tower of the LevelGenerator above this object.")]
     [SerializeField] TowerAsset tower;
-    [FormerlySerializedAs("floorSettings")]
     [SerializeField] FloorSettings fallbackFloorSettings;
     [SerializeField] RunSettings runSettings;
 

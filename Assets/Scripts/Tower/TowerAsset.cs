@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>One part of the tower: <see cref="floorCount"/> floors from one procedural template.</summary>
 [Serializable]
@@ -11,7 +10,6 @@ public class TowerSection
     public string name = "Section";
     [Tooltip("Procedural template for this section's random floors. It also decides how they look.")]
     public FloorSettings template;
-    [FormerlySerializedAs("count")]
     [Min(1)] public int floorCount = 5;
     [Tooltip("Added to the tower's density cap per zone on these floors: more (or fewer) patterns fit. May be negative.")]
     public int extraDensity;

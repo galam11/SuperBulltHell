@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>
 /// Places a <see cref="SpawnMarker"/> prefab on every spawn point of the current floor (doors, elevators,
@@ -9,7 +8,6 @@ public class SpawnMarkers : MonoBehaviour
 {
     [SerializeField] LevelGenerator level;
     [Tooltip("Markers used when the floor's look has none.")]
-    [FormerlySerializedAs("prefabs")]
     [SerializeField] EnvironmentPrefabs defaultPrefabs;
 
     Transform root;

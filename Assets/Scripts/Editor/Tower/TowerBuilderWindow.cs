@@ -427,7 +427,7 @@ public class TowerBuilderWindow : EditorWindow
         if (floor == null) return;
         int patterns = floor.Director?.Picks.Count ?? 0;
         string budget = floor.Director != null ? $"   cost {floor.Director.Spent}   density {floor.Director.DensityUsed}/{floor.Director.DensityCap}" : "";
-        if (!floor.NoZombies && floor.Grid != null && floor.Grid.SpawnPoints.Count == 0)
+        if (floor.Director != null && floor.Grid != null && floor.Grid.SpawnPoints.Count == 0)
             EditorGUILayout.HelpBox("No spawn points: no zombies on this floor. Spawns come only from rooms: give the " +
                                     "template stamps with doors / elevators / windows / vents.", MessageType.Warning);
         if (floor.SafePath == null)
