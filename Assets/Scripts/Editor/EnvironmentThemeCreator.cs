@@ -29,7 +29,7 @@ public static class EnvironmentThemeCreator
     static bool CanCreate() => Selection.activeObject is EnvironmentPrefabs;
 
     /// <summary>Copy <paramref name="source"/> into a new set at <paramref name="assetPath"/> whose prefabs are variants.</summary>
-    public static EnvironmentPrefabs Create(EnvironmentPrefabs source, string assetPath)
+    static EnvironmentPrefabs Create(EnvironmentPrefabs source, string assetPath)
     {
         string name = Path.GetFileNameWithoutExtension(assetPath);
         string dir = $"{ThemesDir}/{name}";

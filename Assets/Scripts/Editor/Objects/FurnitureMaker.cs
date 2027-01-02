@@ -64,8 +64,7 @@ public static class FurnitureMaker
         var art = new GameObject("Art");
         art.transform.SetParent(root.transform, false);
         var size = SizeOf(picture, recipe);
-        EnvironmentPrefabBuilder.AddSprite(art, picture, recipe.turnPicture ? new Vector2(size.y, size.x) : size, Color.white,
-            recipe.flat ? SortingOrders.Floor : SortingOrders.Desk);
+        AddSprite(art, picture, recipe.turnPicture ? new Vector2(size.y, size.x) : size, recipe.flat ? SortingOrders.Floor : SortingOrders.Desk);
         if (recipe.flat) art.transform.localPosition = new Vector3(0f, 0f, -0.01f); // just above the tiles
         if (recipe.turnPicture) art.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
 
@@ -78,6 +77,17 @@ public static class FurnitureMaker
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
         Object.DestroyImmediate(root);
         return prefab.GetComponent<Furniture>();
+    }
+
+    /// <summary>Shows the picture on <paramref name="owner"/>, scaled to this size in the world.</summary>
+    static void AddSprite(GameObject owner, Sprite picture, Vector2 size, int order)
+    {
+        var renderer = owner.AddComponent<SpriteRenderer>();
+        renderer.sprite = picture;
+        renderer.sortingOrder = order;
+        renderer.sortingLayerName = SortingOrders.LayerOf(order);
+        Vector2 shape = picture.bounds.size;
+        owner.transform.localScale = new Vector3(size.x / Mathf.Max(shape.x, 1e-4f), size.y / Mathf.Max(shape.y, 1e-4f), 1f);
     }
 
     static void AddDesk(GameObject root, GameObject art, Vector2 size, Recipe recipe)

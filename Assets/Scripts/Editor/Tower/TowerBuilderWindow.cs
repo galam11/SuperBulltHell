@@ -41,7 +41,7 @@ public class TowerBuilderWindow : EditorWindow
     GUIContent[] floorChoices;
 
     [MenuItem("SuperBulltHell/Tower Builder")]
-    public static void Open() => Open(null);
+    static void Open() => Open(null);
 
     public static void Open(TowerAsset asset)
     {
@@ -186,7 +186,8 @@ public class TowerBuilderWindow : EditorWindow
         var asset = CreateInstance<TowerAsset>();
         var template = FindFirst<FloorSettings>();
         asset.sections.Add(new TowerSection { name = "Offices", template = template, floorCount = 5 });
-        HordePatternBuilder.AddAllTo(asset);
+        asset.rules.patterns = AssetDatabase.FindAssets("t:PatternDefinition")
+            .Select(guid => AssetDatabase.LoadAssetAtPath<PatternDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
         AssetDatabase.CreateAsset(asset, path);
         AssetDatabase.SaveAssets();
         SetTower(asset);
