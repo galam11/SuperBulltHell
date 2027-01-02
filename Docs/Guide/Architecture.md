@@ -8,16 +8,14 @@ The systems and where they live. One job per component; systems talk through eve
 - **RunManager**: only the loop (floor number, seeds, descend/death transitions). Calls LevelGenerator -> HordeManager
   -> PlayerSpawner; raises `FloorStarted`, `Descending`, `Downed`. UI (`HudView`, `BannerView`, `DebugPanelView`) and
   `SpecialFloorRunner` listen.
-- **LevelGenerator**: runs the pipeline (`tower`, or `fallbackFloorSettings` when the tower has no sections / a
-  section has no template), sets `CurrentFloor`, raises `Generated`. Floor visuals subscribe to it and place prefabs
-  from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
+- **LevelGenerator**: runs the pipeline for the floors of its `tower`, sets `CurrentFloor`, raises `Generated`.
+  Without a tower, a floor or a floor template it stops with one error that says what to fix. Floor visuals subscribe
+  to it and place prefabs from `EnvironmentPrefabs`: `FloorView`, `SpawnMarkers`, `DecalLayer`, `FloorDebugOverlay`.
 - **Settings (ScriptableObjects, `Assets/Settings/Game/`)**: `FloorSettings`, `RunSettings`, `HordeSettings`
-  (zombie/player body size), `PlayerSettings`, `PrefabDefaults` (was `ArtSettings`: sprites + character colors used
-  only when creating prefabs), `EnvironmentPrefabs` (a **look**: every floor prefab; one asset per look, e.g.
-  `Server Room.asset`). Tune here, not in code.
+  (zombie/player body size), `EnvironmentPrefabs` (a **look**: every floor prefab; one asset per look, e.g.
+  `Server Room.asset`). Tune here, not in code (the player's numbers are on the `Player` prefab).
 - **Prefabs (`Assets/Prefabs/Game/`)**: `Player` (movement, hitbox, health, collider, shooter, time effectors),
-  `Zombie` (pooled Bullet + Zombie), `PlayerShot`, `HordeEmitter`. Menu SuperBulltHell > Rebuild Prefabs regenerates
-  Player/Zombie/PlayerShot from settings (**do not run it now**, see `AGENTS.md`).
+  `Zombie` (pooled Bullet + Zombie), `PlayerShot`, `HordeEmitter`.
 - **Statics**: `HordeEmitter.Opened`, `Boss.Appeared/WasShot/Died` (events), `CurrentFloor.Grid` (grid for zombies,
   collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`,
   `DecalLayer.Instance`, `TimeEffector.Active`.
@@ -33,27 +31,29 @@ The systems and where they live. One job per component; systems talk through eve
 - **Scaled vs unscaled time:** the player (`PlayerMovement`, `PlayerHitbox` invulnerability) runs on unscaled time.
   Everything that should slow down (bullets, emitters, enemies) must use `Time.deltaTime`. Systems treat
   `timeScale == 0` as paused.
-- **Player numbers**: `PlayerSettings` (values without items) -> `PlayerStats` (plus active `StatEffect`s; flat first,
-  then percents) -> read by `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets
+- **Player numbers**: on the Player prefab. `PlayerStats` (HP, armor, safe seconds after a hit, hitbox, zombies
+  outside the vision, speed, pickup reach) holds the values without items and adds the active `StatEffect`s (flat
+  first, then percents) -> read by `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets
   `TimeManager.StillFactor / MovingFactor`. New number: add to `PlayerStat` (never renumber) and
-  `PlayerStats.BaseValue`. The cone's numbers without items stay on `VisionCone` (`VisionCone.BaseValue`), so they are
-  tuned next to the sample world.
+  `PlayerStats.BaseValue`. `PlayerShooter` has the starting weapon, `PlayerGridCollider` the collision radius against
+  walls. The cone's numbers without items stay on `VisionCone` (`VisionCone.BaseValue`), so they are tuned next to the
+  sample world.
 - **PlayerSpawner**: teleports the player to the entrance, frames the camera. **PlayerHealth**: loses HP on
   `PlayerHitbox.Hit`, raises `Died`.
 - **CameraRig** (`Scripts/Game/`, on the Main Camera): follows the player and stops at the edges of the floor, or
   shows the whole floor (`FixedFit`). Runs on unscaled time.
 - **Vision**: `VisionCone` (on the player) feeds `VisionCone.shader` (darkness and blur, child `Vision Darkness`) and
   sets `Zombie.SetVisibility` (`SightReach` = how far a wall lets the eye see in 720 directions, for both) with the
-  same shape in C#: change both together. Editor: `VisionConeSetup`, `VisionConeEditor` + `VisionWorld` (a sample
-  world in the Inspector, without Play: a generated floor of the tower with its horde walking; aim, move the player,
-  pick a floor). `PreviewHorde` walks the zombies there and in `PatternPreview`.
+  same shape in C#: change both together. Editor: `VisionConeEditor` + `VisionWorld` (a sample world in the Inspector,
+  without Play: a generated floor of the tower with its horde walking; aim, move the player, pick a floor).
+  `PreviewHorde` walks the zombies there and in `PatternPreview`.
 - **Sorting layers**: `Default` (floor, furniture, items, people, zombies) is what the vision darkness dims and blurs;
   `Above Darkness` (player, shots, walls, doors) stays sharp. The blur reads the picture of `Default` from the Camera
   Sorting Layer Texture (`Renderer2D.asset`). A new sprite in front needs `SortingOrders.LayerOf`; a new Light2D must
   list both layers.
 - **Screen edge glow**: `ScreenEdgeGlow` (`Scripts/UI/`, on a uGUI overlay prefab under `UI` in the scene) only
   displays: reads `Time.timeScale` and `ZombieProximityEffector.Influence` (red works also while that component is
-  off). Editor: `ScreenEdgeGlowSetup` (menu Set Up Screen Edge Glow).
+  off).
 
 ## Zombies and patterns
 
@@ -65,7 +65,7 @@ The systems and where they live. One job per component; systems talk through eve
   out; hands out a `ZombieLaunch`, optionally with an `EntryPath` the `Bullet` walks before its normal flight).
   `HordeEmitter` feeds it game time and spawns from the pool; the Inspector preview (`PatternPreview`) uses the same
   player. Editor (`Scripts/Editor/Horde/`): `PatternDefinitionEditor`, `PatternStepDrawer` (shows only fields the
-  shape uses), `HordePatternBuilder` (menu SuperBulltHell > Create Missing Horde Patterns, never overwrites).
+  shape uses).
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate
   multipliers; the head start (`GiveHeadStart`: steps emitters and zombies before the player arrives, keeps the
   entrance free; not on special floors).
@@ -82,16 +82,13 @@ The systems and where they live. One job per component; systems talk through eve
   `SpawnSpec` (`Scripts/Tower/`) = a spawn point on a hand-made floor and its pattern.
 - **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `SpecialFloorSlot` by number), `FloorLayout` (a whole
   floor as data; `FromGenerated` bakes a pipeline result, `ToGrid` rebuilds it), `TowerPipeline.Generate` (hand-made
-  special floor -> `FloorPipeline.FromLayout`; section template -> `FloorPipeline.Generate`; tower without sections ->
-  fallback). `LevelGenerator.tower` selects it. `RunManager.Won` after the last floor; `DevStartFloor` carries the
-  window's start floor into Play. `SpawnPoint.Create` derives mouth/inward from a `WallSide`
-  (top/bottom/left/right/inside).
+  special floor -> `FloorPipeline.FromLayout`; section template -> `FloorPipeline.Generate`). `LevelGenerator.tower`
+  selects it. `RunManager.Won` after the last floor; `DevStartFloor` carries the window's start floor into Play.
+  `SpawnPoint.Create` derives mouth/inward from a `WallSide` (top/bottom/left/right/inside).
 - **Environment prefabs** (`Assets/Prefabs/Environment/`: Tile, Tile Alt, Wall, Glass, Entrance, Stairwell, Outside,
   Desk; `SpawnPoints/`: Door, Elevator, Window, Vent (`SpawnMarker`: drawn in the top wall, `cells` wide,
   rotated/stretched in code, pulses when active); `Decals/`: Splat, Debris, Survivor; `Debug/`: Debug Cell, Debug
-  Dot). Listed in `EnvironmentPrefabs`. Menu SuperBulltHell > Create Missing Environment Prefabs
-  (`EnvironmentPrefabBuilder`) only creates missing ones, never overwrites an edited prefab. `Desk` has its own
-  collision `size`, separate from its art.
+  Dot). Listed in `EnvironmentPrefabs`. `Desk` has its own collision `size`, separate from its art.
 - **Floor looks**: `GeneratedFloor.Environment` (set in `FloorPipeline` from the template, replaced in `TowerPipeline`
   when a special floor has its own). `FloorView`, `SpawnMarkers`, `DecalLayer` read slots through
   `EnvironmentPrefabs.Pick(look, defaultPrefabs, slot)`. `EnvironmentThemeCreator` (editor) clones a set as variants.
@@ -106,7 +103,7 @@ The systems and where they live. One job per component; systems talk through eve
   player, `PlayerShot.Moved`), `RandomLook` (random picture / size per copy). `Desk.Hit` tells riders about hits;
   `Desk` can have its own hit points, shove and debris color; without them `Desk.Init` takes hit points and shove from
   the floor template. Editor (`Scripts/Editor/Objects/`): `ObjectSpawnEditor`, `SpawnChanceDrawer`,
-  `ObjectSpawnSetup`, `BloodSetup`, `ModelPictureMaker` (3D model -> sprite, side or top view).
+  `ModelPictureMaker` (3D model -> sprite, side or top view).
 
 ## Special floors
 
@@ -118,10 +115,9 @@ The systems and where they live. One job per component; systems talk through eve
   goes; `HordeManager.Play / Stop` = patterns outside the director. UI: `SpecialFloorView`. Editor
   (`Scripts/Editor/SpecialFloors/`): `FloorObjectsStage` (opens a floor's things in Prefab Mode, draws the floor under
   them, never saved), `FloorObjectsOverlay` (its palette), `RoomPalette`, `SurfacePalette`, `PrefabPicture`,
-  `PeopleSetup`, `SpecialFloorsWindow`, `SpecialFloorEditor`, `FloorLayoutTools` (brushes, rooms, zones, spawn
-  patterns around the painted grid), `SpecialFloorPresets`, `SpecialFloorSetup`. `FloorObjects` (root of the things
-  placed by hand: connects desks, loose items and people to the floor; `BlockedCells` go to `FloorGrid.ObjectCells`
-  for the path check), `Npc` (lines).
+  `SpecialFloorsWindow`, `SpecialFloorEditor`, `FloorLayoutTools` (brushes, rooms, zones, spawn patterns around the
+  painted grid), `SpecialFloorPresets`. `FloorObjects` (root of the things placed by hand: connects desks, loose items
+  and people to the floor; `BlockedCells` go to `FloorGrid.ObjectCells` for the path check), `Npc` (lines).
 
 ## Items and weapons
 
@@ -132,7 +128,7 @@ The systems and where they live. One job per component; systems talk through eve
   `EndFloor` / `Clear`), `ItemPickup`. `Upgrades/`: `UpgradePool` (data + the draw), `UpgradeOffer` (lays the choices
   out when `UpgradesPart` asks, `UpgradeChoice` prefab). `PlayerMonitor` (on the player) raises `PlayerEvent`s and
   counts `PlayerCount`s; add new ones there. UI: `ItemsView`. Editor (`Scripts/Editor/Items/`): `PartListGUI` (add
-  menu + fields for effects and conditions), `ItemBuilderWindow`, `ItemDefinitionEditor`, `ItemPresets`, `ItemSetup`.
+  menu + fields for effects and conditions), `ItemBuilderWindow`, `ItemDefinitionEditor`, `ItemPresets`.
 - **Pickups (`Assets/Scripts/Pickups/`)**: `Pickup` (base of `WeaponPickup`, `ItemPickup`), `PickupCollector` (E),
   `PickupPromptView`. Editor (`Scripts/Editor/Pickups/`): `PickupPrefabs` (a prefab variant per asset),
   `DefinitionWindow` (base of the Weapon, Item and Special Floors windows).
@@ -140,7 +136,7 @@ The systems and where they live. One job per component; systems talk through eve
   shared by the game and the editor preview), `WeaponView` (draws the held weapon), `ThrownWeapon`, `WeaponPickup` (on
   a `LooseItem`; base prefab + a variant per weapon). Placed by the object spawns. `PlayerShooter` = aim + trigger for
   the equipped weapon. Editor (`Scripts/Editor/Weapons/`): `WeaponBuilderWindow`, `WeaponDefinitionEditor`,
-  `WeaponPreview`, `WeaponPickupPrefabs` (finds / makes the variant), `WeaponPresets`, `WeaponSetup`.
+  `WeaponPreview`, `WeaponPickupPrefabs` (finds / makes the variant), `WeaponPresets`.
 
 ## Art and sound
 
@@ -148,8 +144,7 @@ The systems and where they live. One job per component; systems talk through eve
   events, picks the sound), `SoundPlayer` (voices, side, distance), `SoundLoop` (heartbeat, horde, frozen air),
   `MusicPlayer` + `MusicDeck` (a track and its frozen twin in step, fades by how long the player and the mouse are
   still). Data: `SoundSettings` (`SoundCue`s, volumes), `MusicTrack` (`Assets/Settings/Music`). Recordings:
-  `Assets/Audio`. Editor: `SoundSetup` (menu Set Up Sound, creates only what is missing). New sound: a `SoundCue` in
-  `SoundSettings` + one line in `GameSounds`.
+  `Assets/Audio`. New sound: a `SoundCue` in `SoundSettings` + one line in `GameSounds`.
 
 ## Editor and dev tools
 
@@ -165,6 +160,10 @@ The systems and where they live. One job per component; systems talk through eve
   rules to `HordeManager`.
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view
   preview with seed/floor context menu), `FloorDebugGizmos`.
+- **InspectorGUI**: titles, fields and the pickup prefab row shared by the Inspectors of weapons, items and special
+  floors.
+- **SpriteGUI**: draws a sprite in editor windows and Inspectors.
+- **GameSceneMenu**: the menu SuperBulltHell > Open Game Scene.
 
 ## Folders
 

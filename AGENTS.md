@@ -33,12 +33,12 @@ started. Each floor must be crossed to the stairwell on the opposite side.
 
 ## Do not break things
 
-- **Do not run SuperBulltHell > Rebuild Prefabs now**: `PrefabDefaults` still holds the old shapes, so it would undo
-  the new art of Player, Zombie and PlayerShot.
+- No menu rebuilds the scene, the prefabs or the settings assets: edit them directly in Unity, and restore a lost or
+  broken one from Git.
 - Never hand-delete or hand-write `.meta` files of existing assets. Moving or renaming an asset must move its `.meta`
   too, or GUID references break. Unity makes the `.meta` of new files on import.
-- Avoid hand-editing `.unity` / `.prefab` / `.asset` YAML unless necessary; use Editor commands or scripts (see
-  `GameSceneBuilder`).
+- Avoid hand-editing `.unity` / `.prefab` / `.asset` YAML unless necessary; use the Editor, Editor commands
+  or scripts.
 - Don't edit build output: `Library/`, `Temp/`, `Logs/`, `UserSettings/`, generated `*.csproj` / `*.slnx`.
 - Use the new Input System only, never legacy `UnityEngine.Input`.
 
@@ -59,7 +59,7 @@ started. Each floor must be crossed to the stairwell on the opposite side.
 - **Claim** the backlog item (name + branch) in `Docs/Guide/Backlog.md` first, in a tiny commit to `main` or in your PR.
 - **Small, focused merges** back to `main` with `--no-ff`; merge `main` into your branch often.
 - **Don't edit the same scene or prefab in parallel**: Unity YAML merges badly. Prefer code and `Settings/` assets; if
-  the scene must change, use `GameSceneBuilder` or tell the team.
+  the scene must change, tell the team first.
 - **Never commit a broken build**: compile (`unity recompile`) and press Play in `Game.unity` before merging.
 - Commit messages: a short title line, then what changed and why.
 
@@ -92,8 +92,8 @@ small component rather than growing an existing one.
   (`EnvironmentPrefabs`).
 - **References are wired in the scene/prefab** (`[SerializeField] private`), not found at runtime (`Find`,
   `FindObjectOfType` only as a last resort). Keep statics to the documented few.
-- **Names say what the thing is, in the game's words**, even if longer: `fallbackFloorSettings`,
-  `spawnRoomsPerFloor`, `startingWeapon`, `safeFloorEvery`, `FloorNumber`, `SafePath`. No vague `count`, `radius`,
+- **Names say what the thing is, in the game's words**, even if longer: `safeSecondsAfterHit`,
+  `spawnRoomsPerFloor`, `startingWeapon`, `wallCollisionRadius`, `FloorNumber`, `SafePath`. No vague `count`, `radius`,
   `gap`, `cfg`, `Big` when it could mean several things.
 - Renaming a serialized field: add `[FormerlySerializedAs("oldName")]` so scenes, prefabs and assets keep their
   values, and update the `FindProperty("...")` strings in editor code.
@@ -119,8 +119,6 @@ Animation, Aseprite importer, PSD importer, Tilemap (+extras), Timeline, uGUI, T
    The Scene view shows the floor, picks and path.
 4. Tower: **SuperBulltHell > Tower Builder** (or double-click `Tower.asset`). "Use in scene" assigns it to the open
    scene's LevelGenerator; "Play from here" starts Play on the selected floor.
-5. Rebuild: **SuperBulltHell > Build Game Scene** makes the scene, **SuperBulltHell > Create Missing Environment
-   Prefabs** only deleted environment prefabs. Settings assets are created only if missing.
 
 The Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach the Input System:
 use the autopilot (P) for unattended play tests.
