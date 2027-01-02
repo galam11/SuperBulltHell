@@ -8,26 +8,20 @@ using UnityEngine;
 [DefaultExecutionOrder(20)] // after zombies moved and applied floor rules
 public class ZombieSeparation : MonoBehaviour
 {
-    [Tooltip("Optional. If set, Min Distance comes from its body size + gap.")]
+    [Tooltip("The distance two zombies must keep comes from its body size + gap.")]
     [SerializeField] HordeSettings horde;
-    [Tooltip("Center distance two zombies must keep (body width + gap).")]
-    [SerializeField, Min(0.05f)] float minDistance = 0.6f;
     [Tooltip("Fraction of the overlap fixed per frame. 1 = instant.")]
     [SerializeField, Range(0.05f, 1f)] float stiffness = 0.6f;
-    [Tooltip("Area covered by the hash, in world units. Follows the current floor (plus margin).")]
-    [SerializeField] Rect area = new(-6f, -6f, 40f, 28f);
+    [Tooltip("How far around the floor zombies are still kept apart, in world units.")]
     [SerializeField, Min(0f)] float areaMargin = 8f;
 
-    public Rect Area
-    {
-        get => area;
-        set => area = value;
-    }
-
-    void Awake()
-    {
-        if (horde != null) minDistance = horde.PitchAcross;
-    }
+    /// <summary>Area covered by the hash, in world units: the current floor plus the margin.</summary>
+    Rect area = new(-6f, -6f, 40f, 28f);
+    int[] head = Array.Empty<int>();
+    int[] next = Array.Empty<int>();
+    int[] cellOf = Array.Empty<int>();
+    Vector2[] positions = Array.Empty<Vector2>();
+    int columns, rows;
 
     void OnEnable() => CurrentFloor.Changed += OnFloorChanged;
     void OnDisable() => CurrentFloor.Changed -= OnFloorChanged;
@@ -38,18 +32,13 @@ public class ZombieSeparation : MonoBehaviour
         area = new Rect(-areaMargin, -areaMargin, grid.Width + areaMargin * 2f, grid.Height + areaMargin * 2f);
     }
 
-    int[] head = Array.Empty<int>();
-    int[] next = Array.Empty<int>();
-    int[] cellOf = Array.Empty<int>();
-    Vector2[] positions = Array.Empty<Vector2>();
-    int columns, rows;
-
     void LateUpdate()
     {
         var zombies = Zombie.All;
         int n = zombies.Count;
         if (n < 2 || Time.timeScale <= 0f) return;
 
+        float minDistance = horde.PitchAcross;
         float cellSize = minDistance;
         columns = Mathf.Max(1, Mathf.CeilToInt(area.width / cellSize));
         rows = Mathf.Max(1, Mathf.CeilToInt(area.height / cellSize));

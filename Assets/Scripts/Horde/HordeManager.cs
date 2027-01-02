@@ -24,14 +24,8 @@ public class HordeManager : MonoBehaviour
     /// <summary>Current linger fire-rate multiplier (1 = normal).</summary>
     public float LingerMultiplier => HordeEmitter.FireRateMultiplier;
 
-    void OnDisable()
-    {
-        // Only drop emitters here: touching BulletPool.Instance while quitting would create a new pool.
-        foreach (var emitter in emitters)
-            if (emitter != null) Destroy(emitter.gameObject);
-        emitters.Clear();
-        active = false;
-    }
+    // Not Clear: touching BulletPool.Instance while quitting would create a new pool.
+    void OnDisable() => DropEmitters();
 
     /// <summary>Start the floor's horde. Floors without zombies (no director result) spawn nothing.</summary>
     public void Spawn(GeneratedFloor floor)
@@ -111,12 +105,17 @@ public class HordeManager : MonoBehaviour
     /// <summary>Remove all emitters and every zombie on screen.</summary>
     public void Clear()
     {
+        DropEmitters();
+        HordeEmitter.FireRateMultiplier = 1f;
+        BulletPool.Instance.ClearAll();
+    }
+
+    void DropEmitters()
+    {
         foreach (var emitter in emitters)
             if (emitter != null) Destroy(emitter.gameObject);
         emitters.Clear();
         active = false;
-        HordeEmitter.FireRateMultiplier = 1f;
-        BulletPool.Instance.ClearAll();
     }
 
     void Update()

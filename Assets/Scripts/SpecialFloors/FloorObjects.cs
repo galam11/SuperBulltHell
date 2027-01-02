@@ -15,11 +15,10 @@ public class FloorObjects : MonoBehaviour
     public void Begin(SpecialFloorRunner floor)
     {
         var grid = floor.Floor.Grid;
-        var template = floor.Floor.Template;
         foreach (Transform thing in transform) grid.KeepClear.Add(FloorGrid.CellOf(thing.position));
         foreach (var desk in GetComponentsInChildren<Desk>())
         {
-            desk.Init(grid, template.deskHp, template.deskShove);
+            desk.Init(grid, floor.Floor.Template);
             grid.DeskCells.AddRange(CellsUnder(desk)); // rows of zombies open around it
         }
         // The map's own desks count too: something put on a desk rides it.

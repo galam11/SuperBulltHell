@@ -43,7 +43,7 @@ public class PatternPlayer
     }
 
     /// <summary>Start over from the first step of every layer.</summary>
-    public void Restart(float startDelay = 0f)
+    void Restart(float startDelay = 0f)
     {
         states = new LayerState[definition.layers.Count];
         for (int i = 0; i < states.Length; i++)

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UnityEngine;
 
 /// <summary>One <see cref="ItemRule"/> of a working item in play: checks its conditions, counts, waits for its cooldown and runs its effects.</summary>
 public class ItemRuleRun

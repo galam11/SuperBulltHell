@@ -68,7 +68,7 @@ public class BannerView : MonoBehaviour
     void OnWon(int floor) =>
         Show("ESCAPED", $"All {floor} floors cleared. Back to the roof for another run.", run.Settings.winDelay);
 
-    public void Show(string bannerTitle, string bannerSubtitle, float seconds)
+    void Show(string bannerTitle, string bannerSubtitle, float seconds)
     {
         title = bannerTitle;
         subtitle = bannerSubtitle;

@@ -4,9 +4,9 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "SuperBulltHell/Music Track", fileName = "New Music Track")]
 public class MusicTrack : ScriptableObject
 {
-    [Tooltip("Heard while time runs.")]
+    [Tooltip("Heard while the player moves.")]
     public AudioClip loop;
-    [Tooltip("Heard while time is slow. Same length as the loop. Empty = the loop plays all the time.")]
+    [Tooltip("Heard once the player has stood still for a while. Same length as the loop. Empty = the loop plays all the time.")]
     public AudioClip frozenLoop;
     [Range(0f, 1f)] public float volume = 1f;
 }

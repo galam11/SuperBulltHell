@@ -19,7 +19,7 @@ public class SpecialFloor : ScriptableObject
 
     [Tooltip("Size, rooms and patterns, like any other floor type.")]
     public FloorSettings template;
-    [Tooltip("Empty = the look of the tower section it is in, or of the template.")]
+    [Tooltip("Empty = the look of the template, or else of the tower section it is in.")]
     public EnvironmentPrefabs environment;
     [Tooltip("Empty = the music of the template.")]
     public MusicTrack music;
