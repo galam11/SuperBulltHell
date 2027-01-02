@@ -2,38 +2,49 @@ using UnityEngine;
 
 /// <summary>
 /// The player only sees clearly in a small circle around them and in a long cone where they aim; the rest is dimmed, blurred and
-/// zombies there are hidden. The cone is a trapezoid: it starts as wide as the circle and opens from there (from 180 degrees on it is a
-/// plain cone from the player). Walls block the cone, not the circle. <see cref="PlayerStat.ZombiesOutsideVision"/> (upgrades) shows them little by little.
+/// zombies there are hidden. The cone is a trapezoid: a near end close to the player, a far end, and two sides that open between them (from
+/// 180 degrees on it is a plain cone from the player). Walls block the cone, not the circle. <see cref="PlayerStat.ZombiesOutsideVision"/> (upgrades) shows them little by little.
 /// Turn the component on or off on the Player prefab. All numbers can be changed while playing, and by items (<see cref="PlayerStat"/>).
 /// </summary>
 [RequireComponent(typeof(PlayerShooter), typeof(PlayerStats))]
 public class VisionCone : MonoBehaviour
 {
     static readonly int DarknessId = Shader.PropertyToID("_Darkness"), EyeAndAimId = Shader.PropertyToID("_EyeAndAim"),
-        ConeId = Shader.PropertyToID("_Cone"), CircleId = Shader.PropertyToID("_Circle"),
+        ConeId = Shader.PropertyToID("_Cone"), CircleId = Shader.PropertyToID("_Circle"), NearEndId = Shader.PropertyToID("_NearEnd"),
         WallsId = Shader.PropertyToID("_Walls"), NearnessId = Shader.PropertyToID("_WallNearness");
 
     [Tooltip("Child that covers the screen. Its sorting order decides what gets dark: everything drawn below it.")]
     [SerializeField] SpriteRenderer darknessRenderer;
 
-    [Header("Cone")]
-    [Tooltip("How much its two sides open, in degrees between them. It starts as wide as the circle. From 180 on it is a plain cone from the player.")]
+    [Header("Cone: near end (at the player)")]
+    [Tooltip("How wide the cone is at its near end, in cells from side to side. 0 = the sides start from a point.")]
+    [SerializeField, Range(0f, 10f)] float nearWidth = 2.5f;
+    [Tooltip("How far in front of the player the near end lies, in cells. 0 = right at the player.")]
+    [SerializeField, Range(0f, 10f)] float nearDistance = 0.5f;
+    [Tooltip("Cells before the near end over which the cone fades in. From the near end on it is fully clear. 0 = a sharp edge.")]
+    [SerializeField, Range(0f, 5f)] float nearFade = 0.5f;
+
+    [Header("Cone: far end")]
+    [Tooltip("How much the cone opens from the near end to the far end, in degrees between its sides. More = a wider far end. " +
+             "From 180 on it is a plain cone from the player, without a near end.")]
     [SerializeField, Range(10f, 360f)] float coneAngle = 100f;
-    [Tooltip("How far in front of the player it reaches, in cells.")]
+    [Tooltip("How far in front of the player the far end lies, in cells.")]
     [SerializeField, Min(1f)] float coneLength = 18f;
+    [Tooltip("Cells before the far end over which the cone fades out.")]
+    [SerializeField, Min(0.01f)] float endFade = 4f;
+
+    [Header("Cone: sides and walls")]
     [Tooltip("Degrees over which its sides fade.")]
     [SerializeField, Range(0.1f, 45f)] float sideFade = 8f;
-    [Tooltip("Cells over which its far end fades, measured along the aim.")]
-    [SerializeField, Min(0.01f)] float endFade = 4f;
     [Tooltip("The cone stops at walls and leaves a shadow behind them. Glass and desks do not block it.")]
     [SerializeField] bool wallsBlockSight = true;
     [Tooltip("Degrees over which the edge of a wall's shadow softens.")]
     [SerializeField, Range(0f, 10f)] float wallShadowFade = 2f;
 
     [Header("Circle")]
-    [Tooltip("Always clear around the player, also behind, in cells. The cone starts as wide as this circle, so a bigger one widens it too.")]
+    [Tooltip("Always clear around the player, also behind, in cells.")]
     [SerializeField, Min(0f)] float circleRadius = 2.5f;
-    [Tooltip("Cells over which its edge fades. The start of the cone fades in over the same distance.")]
+    [Tooltip("Cells over which its edge fades.")]
     [SerializeField, Min(0.01f)] float circleFade = 0.8f;
 
     [Header("Darkness")]
@@ -105,11 +116,11 @@ public class VisionCone : MonoBehaviour
 
     bool IsTrapezoid => HalfAngle < WidestTrapezoid;
 
-    /// <summary>The sides of the trapezoid meet this far behind the eye, so beside the eye they are as far apart as the circle is wide.</summary>
-    float ApexBehindEye => IsTrapezoid ? Now(PlayerStat.VisionCircleRadius) / Mathf.Tan(HalfAngle * Mathf.Deg2Rad) : 0f;
+    /// <summary>The sides of the trapezoid meet this far behind the eye, or in front of it when negative.</summary>
+    float ApexBehindEye => IsTrapezoid ? nearWidth * 0.5f / Mathf.Tan(HalfAngle * Mathf.Deg2Rad) - nearDistance : 0f;
 
-    /// <summary>Cells in front of the eye over which the trapezoid fades in, inside the circle. 0 = a plain cone, which has no short side.</summary>
-    float ShortSideFade => IsTrapezoid ? Mathf.Max(0.001f, Mathf.Min(Now(PlayerStat.VisionCircleFade), Now(PlayerStat.VisionCircleRadius))) : 0f;
+    /// <summary>Where the near end starts to fade in, in cells in front of the eye. Always a little before the near end, so no fade is no division by zero.</summary>
+    float NearFadeStart => nearDistance - Mathf.Max(0.001f, nearFade);
 
     /// <summary>How much a wall hides: 1 = everything behind it, 0 = nothing.</summary>
     float WallBlocking => 1f - Now(PlayerStat.SightThroughWalls) / 100f;
@@ -149,7 +160,8 @@ public class VisionCone : MonoBehaviour
         block.SetColor(DarknessId, Darkness);
         block.SetVector(EyeAndAimId, new Vector4(eye.x, eye.y, aim.x, aim.y));
         block.SetVector(ConeId, new Vector4(HalfAngle * Mathf.Deg2Rad, HalfSideFade * Mathf.Deg2Rad, Now(PlayerStat.VisionConeLength), Now(PlayerStat.VisionEndFade)));
-        block.SetVector(CircleId, new Vector4(Now(PlayerStat.VisionCircleRadius), Now(PlayerStat.VisionCircleFade), ApexBehindEye, ShortSideFade));
+        block.SetVector(CircleId, new Vector4(Now(PlayerStat.VisionCircleRadius), Now(PlayerStat.VisionCircleFade)));
+        block.SetVector(NearEndId, new Vector4(ApexBehindEye, NearFadeStart, nearDistance, IsTrapezoid ? 1f : 0f));
         block.SetVector(WallsId, new Vector4(WallBlocking, Now(PlayerStat.WallShadowFade) * Mathf.Deg2Rad, Blur));
         block.SetVectorArray(NearnessId, sight.Nearness);
         darknessRenderer.SetPropertyBlock(block);
@@ -158,57 +170,58 @@ public class VisionCone : MonoBehaviour
     /// <summary>The outline of the cone and the circle in the Scene view, also when the game is not running.</summary>
     void OnDrawGizmosSelected()
     {
-        Vector3 eye = transform.position;
         Vector2 aim = Application.isPlaying && shooter != null ? shooter.AimDirection : Vector2.right;
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(eye, Now(PlayerStat.VisionCircleRadius));
+        Gizmos.DrawWireSphere(transform.position, Now(PlayerStat.VisionCircleRadius));
+        if (IsTrapezoid) DrawTrapezoid(aim);
+        else DrawPlainCone(aim);
+    }
 
-        float corner = FarCornerAngle, start = IsTrapezoid ? 90f : corner; // the short side is at right angles to the aim
-        Vector3 last = eye;
-        DrawOutline(-start, -corner); // the first line is half of the short side, or one side of a plain cone
-        DrawOutline(-corner, corner);
-        DrawOutline(corner, start);
-        Gizmos.DrawLine(last, eye);
+    void DrawTrapezoid(Vector2 aim)
+    {
+        float farDistance = Mathf.Max(nearDistance, Now(PlayerStat.VisionConeLength)), nearHalf = nearWidth * 0.5f;
+        float farHalf = nearHalf + (farDistance - nearDistance) * Mathf.Tan(HalfAngle * Mathf.Deg2Rad);
+        Vector2 left = Vector2.Perpendicular(aim), near = aim * nearDistance, far = aim * farDistance;
+        DrawEdge(near + left * nearHalf, far + left * farHalf);
+        DrawEdge(far + left * farHalf, far - left * farHalf);
+        DrawEdge(far - left * farHalf, near - left * nearHalf);
+        DrawEdge(near - left * nearHalf, near + left * nearHalf);
+    }
 
-        void DrawOutline(float from, float to)
+    void DrawPlainCone(Vector2 aim)
+    {
+        const int segments = 40;
+        float halfAngle = Mathf.Min(HalfAngle, 180f);
+        Vector2 last = Vector2.zero;
+        for (int i = 0; i <= segments; i++)
         {
-            const int segments = 40;
-            for (int i = 0; i <= segments; i++)
-            {
-                float angle = Mathf.Lerp(from, to, (float)i / segments);
-                Vector3 direction = Quaternion.Euler(0f, 0f, angle) * (Vector3)aim;
-                float reach = OutlineDistance(Mathf.Abs(angle), corner);
-                if (Application.isPlaying && WallBlocking > 0f) reach = Mathf.Min(reach, sight.DistanceAt(direction));
-                Vector3 next = eye + direction * reach;
-                Gizmos.DrawLine(last, next);
-                last = next;
-            }
+            float angle = Mathf.Lerp(-halfAngle, halfAngle, (float)i / segments);
+            Vector2 next = Quaternion.Euler(0f, 0f, angle) * (Vector3)aim * Now(PlayerStat.VisionConeLength);
+            next = StoppedByWalls(next);
+            DrawFromEye(last, next); // the first line is one side of the cone
+            last = next;
+        }
+        DrawFromEye(last, Vector2.zero);
+    }
+
+    /// <summary>One edge of the trapezoid, in small steps because walls can stop any part of it.</summary>
+    void DrawEdge(Vector2 from, Vector2 to)
+    {
+        const int segments = 100;
+        Vector2 last = StoppedByWalls(from);
+        for (int i = 1; i <= segments; i++)
+        {
+            Vector2 next = StoppedByWalls(Vector2.Lerp(from, to, (float)i / segments));
+            DrawFromEye(last, next);
+            last = next;
         }
     }
 
-    /// <summary>Degrees between the aim and a far corner, seen from the eye.</summary>
-    float FarCornerAngle
-    {
-        get
-        {
-            if (!IsTrapezoid) return Mathf.Min(HalfAngle, 180f);
-            float length = Now(PlayerStat.VisionConeLength);
-            float halfWidth = Now(PlayerStat.VisionCircleRadius) + length * Mathf.Tan(HalfAngle * Mathf.Deg2Rad);
-            return Mathf.Atan2(halfWidth, length) * Mathf.Rad2Deg;
-        }
-    }
+    /// <summary>The same point seen from the eye, or the wall in front of it. Walls are known only while playing.</summary>
+    Vector2 StoppedByWalls(Vector2 offset) =>
+        Application.isPlaying && WallBlocking > 0f ? Vector2.ClampMagnitude(offset, sight.DistanceAt(offset)) : offset;
 
-    /// <summary>From the eye to the outline, without walls, <paramref name="angle"/> degrees away from the aim.</summary>
-    float OutlineDistance(float angle, float corner)
-    {
-        const float rounding = 0.001f;
-        float length = Now(PlayerStat.VisionConeLength);
-        if (!IsTrapezoid) return length;
-        float along = Mathf.Cos(angle * Mathf.Deg2Rad), across = Mathf.Sin(angle * Mathf.Deg2Rad);
-        return angle <= corner + rounding
-            ? length / along
-            : Now(PlayerStat.VisionCircleRadius) / (across - along * Mathf.Tan(HalfAngle * Mathf.Deg2Rad));
-    }
+    void DrawFromEye(Vector2 from, Vector2 to) => Gizmos.DrawLine(transform.position + (Vector3)from, transform.position + (Vector3)to);
 
     void ShowZombies(Vector2 eye, Vector2 aim)
     {
@@ -233,12 +246,14 @@ public class VisionCone : MonoBehaviour
     /// <param name="walls">What the eye can reach, already traced from where it stands.</param>
     public float Clearness(Vector2 offset, Vector2 aim, SightReach walls)
     {
-        float distance = offset.magnitude, along = Vector2.Dot(aim, offset);
-        float halfAngle = HalfAngle, halfFade = HalfSideFade, shortSideFade = ShortSideFade, blocking = WallBlocking;
+        float distance = offset.magnitude, along = Vector2.Dot(aim, offset), apexBehindEye = ApexBehindEye;
+        float halfAngle = HalfAngle, halfFade = HalfSideFade, blocking = WallBlocking;
         float coneLength = Now(PlayerStat.VisionConeLength), circleRadius = Now(PlayerStat.VisionCircleRadius);
-        float cone = (1f - SmoothStep(halfAngle - halfFade, halfAngle + halfFade, Vector2.Angle(aim, offset + aim * ApexBehindEye)))
-                   * (1f - SmoothStep(coneLength - Now(PlayerStat.VisionEndFade), coneLength, shortSideFade > 0f ? along : distance));
-        if (shortSideFade > 0f) cone *= SmoothStep(0f, shortSideFade, along);
+        bool trapezoid = IsTrapezoid, behindApex = trapezoid && along + apexBehindEye <= 0f;
+        float angle = behindApex ? 180f : Vector2.Angle(aim, offset + aim * apexBehindEye);
+        float cone = (1f - SmoothStep(halfAngle - halfFade, halfAngle + halfFade, angle))
+                   * (1f - SmoothStep(coneLength - Now(PlayerStat.VisionEndFade), coneLength, trapezoid ? along : distance));
+        if (trapezoid) cone *= SmoothStep(NearFadeStart, nearDistance, along);
         if (blocking > 0f && cone > 0f) cone *= Mathf.Lerp(1f, walls.Openness(offset, Now(PlayerStat.WallShadowFade)), blocking);
         float circle = 1f - SmoothStep(circleRadius - Now(PlayerStat.VisionCircleFade), circleRadius, distance);
         return Mathf.Max(cone, circle);
