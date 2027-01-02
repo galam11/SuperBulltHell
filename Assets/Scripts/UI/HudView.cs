@@ -30,8 +30,7 @@ public class HudView : MonoBehaviour
         if (run.FloorNumber == 1 && run.Current.Special == null) sb.Append("ROOF");
         else
         {
-            sb.Append("FLOOR ").Append(run.FloorNumber);
-            if (run.TotalFloors > 0) sb.Append('/').Append(run.TotalFloors);
+            sb.Append("FLOOR ").Append(run.FloorNumber).Append('/').Append(run.TotalFloors);
             if (run.Current.Special != null) sb.Append("  ").Append(run.Current.Special.title);
         }
         if (!string.IsNullOrEmpty(run.Current.SectionName)) sb.Append("  ").Append(run.Current.SectionName);

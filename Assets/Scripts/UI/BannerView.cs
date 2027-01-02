@@ -46,13 +46,10 @@ public class BannerView : MonoBehaviour
                 Show($"FLOOR {floor.FloorNumber}", "Regenerated", 1f);
                 break;
             default:
-                Show($"FLOOR {FloorLabel(floor)}", Subtitle(floor), floorBannerSeconds);
+                Show($"FLOOR {floor.FloorNumber}/{floor.TowerFloorCount}", Subtitle(floor), floorBannerSeconds);
                 break;
         }
     }
-
-    static string FloorLabel(GeneratedFloor floor) =>
-        floor.TowerFloorCount > 0 ? $"{floor.FloorNumber}/{floor.TowerFloorCount}" : floor.FloorNumber.ToString();
 
     static string Subtitle(GeneratedFloor floor)
     {

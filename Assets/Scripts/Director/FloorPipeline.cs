@@ -15,9 +15,9 @@ public class GeneratedFloor
     public EnvironmentPrefabs Environment;
     /// <summary>The special floor's own music, else the template's. Null = none.</summary>
     public MusicTrack Music => Special != null && Special.music != null ? Special.music : Template != null ? Template.music : null;
-    /// <summary>Tower section name, empty without a tower.</summary>
+    /// <summary>Tower section name, empty on a special floor.</summary>
     public string SectionName = "";
-    /// <summary>Floors in the tower, 0 = endless (no tower).</summary>
+    /// <summary>Floors in the tower.</summary>
     public int TowerFloorCount;
     /// <summary>True when the floor is a fixed, hand-painted layout (no director).</summary>
     public bool IsHandMade;
@@ -43,7 +43,7 @@ public static class FloorPipeline
         TowerRules rules, TowerSection section, bool noZombies)
     {
         var result = new GeneratedFloor { FloorNumber = floor, Seed = seed, Template = template, Rules = rules,
-            Environment = template != null ? template.environment : null };
+            Environment = template.environment };
         int zoneDensityCap = rules.ZoneDensityCapFor(floor, section);
         int budget = template.AdjustBudget(rules.BudgetFor(floor, section));
 

@@ -89,7 +89,7 @@ public class TowerDensityGraph
             int seeds = template == null ? 0 : special != null && special.HasLayout ? 1 : SeedsPerFloor;
             if (nextSeed < seeds)
             {
-                var floor = TowerPipeline.Generate(tower, nextFloor, 1 + nextFloor * 7919 + nextSeed * 31, template, run);
+                var floor = TowerPipeline.Generate(tower, nextFloor, 1 + nextFloor * 7919 + nextSeed * 31, run);
                 sum += floor.Director?.DensityUsed ?? 0;
                 nextSeed++;
                 continue;
