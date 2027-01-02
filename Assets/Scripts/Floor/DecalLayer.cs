@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>
 /// Flat decorations on the floor, placed from <see cref="EnvironmentPrefabs"/>: zombie splats, desk debris,
@@ -11,7 +10,6 @@ public class DecalLayer : MonoBehaviour
 
     [SerializeField] LevelGenerator level;
     [Tooltip("Decals used when the floor's look has none.")]
-    [FormerlySerializedAs("prefabs")]
     [SerializeField] EnvironmentPrefabs defaultPrefabs;
     [Tooltip("Oldest decals are removed past this count.")]
     [SerializeField, Min(10)] int maxDecals = 400;
@@ -57,7 +55,7 @@ public class DecalLayer : MonoBehaviour
         Clear();
     }
 
-    public void Clear()
+    void Clear()
     {
         if (root != null) Destroy(root.gameObject);
         root = new GameObject("Decals").transform;
