@@ -21,7 +21,6 @@ public static class PrefabPicture
         foreach (var art in Sprites) bounds.Encapsulate(art.bounds);
         float scale = Mathf.Min(area.width / bounds.size.x, area.height / bounds.size.y);
         var matrix = GUI.matrix;
-        var color = GUI.color;
         foreach (var art in Sprites.OrderBy(art => art.sortingOrder))
         {
             var t = art.transform;
@@ -30,9 +29,8 @@ public static class PrefabPicture
             var middle = area.center + new Vector2(offset.x, -offset.y) * scale;
             GUI.matrix = matrix;
             GUIUtility.RotateAroundPivot(-t.eulerAngles.z, middle); // GUI angles go clockwise
-            SurfacePalette.DrawPicture(new Rect(middle - size * 0.5f, size), art.sprite, art.color);
+            SpriteGUI.Draw(new Rect(middle - size * 0.5f, size), art.sprite, art.sprite.textureRect, art.color);
         }
         GUI.matrix = matrix;
-        GUI.color = color;
     }
 }

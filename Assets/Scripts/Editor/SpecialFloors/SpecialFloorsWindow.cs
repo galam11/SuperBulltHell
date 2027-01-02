@@ -5,7 +5,7 @@ using UnityEngine;
 public class SpecialFloorsWindow : DefinitionWindow<SpecialFloor>
 {
     [MenuItem("SuperBulltHell/Special Floors")]
-    public static void Open() => Open(null);
+    static void Open() => Open(null);
 
     public static void Open(SpecialFloor floor)
     {

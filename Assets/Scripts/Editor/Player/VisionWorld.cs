@@ -23,11 +23,9 @@ public class VisionWorld
     float blurredBy = -1f;
     float zombieSpeed = 1f, unspent;
     int dragButton = -1;
+    Vector2 eye, aim = Vector2.right;
 
-    public Vector2 Eye;
-    public Vector2 Aim = Vector2.right;
     public bool IsReady => grid != null;
-    public int ZombieCount => horde.Walkers.Count;
 
     /// <summary>Build a floor of the tower. The player stands in the middle of its safe path.</summary>
     public void Build(TowerAsset tower, int floorNumber, int seed)
@@ -42,7 +40,7 @@ public class VisionWorld
 
         var floor = TowerPipeline.Generate(tower, floorNumber, seed, tower.sections[0].template, run);
         grid = floor.Grid;
-        Eye = FloorGrid.Center(floor.SafePath != null ? floor.SafePath[floor.SafePath.Count / 2] : grid.Entrance);
+        eye = FloorGrid.Center(floor.SafePath != null ? floor.SafePath[floor.SafePath.Count / 2] : grid.Entrance);
         zombieSpeed = floor.Rules.SpeedMultiplierFor(floorNumber);
         if (floor.Director == null) return;
         foreach (var pick in floor.Director.Picks)
@@ -69,7 +67,7 @@ public class VisionWorld
         if (grid == null) return;
         for (unspent += seconds; unspent >= StepSeconds; unspent -= StepSeconds)
         {
-            foreach (var pattern in patterns) pattern.Advance(StepSeconds, Eye);
+            foreach (var pattern in patterns) pattern.Advance(StepSeconds, eye);
             horde.Step(StepSeconds, grid);
         }
     }
@@ -97,8 +95,8 @@ public class VisionWorld
 
         var point = new Vector2((e.mousePosition.x - area.x) / area.width * grid.Width, (area.yMax - e.mousePosition.y) / area.height * grid.Height);
         if (dragButton == 1)
-            Eye = new Vector2(Mathf.Clamp(point.x, 1.3f, grid.Width - 1.3f), Mathf.Clamp(point.y, 1.3f, grid.Height - 1.3f));
-        else if ((point - Eye).sqrMagnitude > 0.01f) Aim = (point - Eye).normalized;
+            eye = new Vector2(Mathf.Clamp(point.x, 1.3f, grid.Width - 1.3f), Mathf.Clamp(point.y, 1.3f, grid.Height - 1.3f));
+        else if ((point - eye).sqrMagnitude > 0.01f) aim = (point - eye).normalized;
         e.Use();
         return true;
     }
@@ -112,7 +110,7 @@ public class VisionWorld
     {
         if (grid == null) return;
         float scale = area.width / grid.Width;
-        sight.Trace(grid, Eye);
+        sight.Trace(grid, eye);
         Rect Cell(float x, float y, float width = 1f, float height = 1f) => new(area.x + x * scale, area.yMax - (y + height) * scale, width * scale, height * scale);
         Vector3 Point(Vector2 p) => new(area.x + p.x * scale, area.yMax - p.y * scale);
 
@@ -136,7 +134,7 @@ public class VisionWorld
             var walker = horde.Walkers[i];
             if (!walker.Entered) continue;
             var color = ZombieColor;
-            float clear = vision.Clearness(walker.Position - Eye, Aim, sight);
+            float clear = vision.Clearness(walker.Position - eye, aim, sight);
             float inSight = Mathf.Lerp(vision.OutsideVisibility(zombiesSeenOutside), 1f, clear);
             color.a = walker.Visibility = vision.Remember(walker.Visibility, inSight, gameSeconds);
             horde.Walkers[i] = walker;
@@ -153,7 +151,7 @@ public class VisionWorld
             EditorGUI.DrawRect(spawn.IsSide ? Cell(spawn.Cell.x + 0.2f, spawn.Cell.y, 0.6f, spawn.Width) : Cell(spawn.Cell.x, spawn.Cell.y + 0.2f, spawn.Width, 0.6f), DoorColor);
         }
         Handles.color = PlayerColor;
-        Handles.DrawSolidDisc(Point(Eye), Vector3.forward, PlayerRadius * scale);
+        Handles.DrawSolidDisc(Point(eye), Vector3.forward, PlayerRadius * scale);
     }
 
     /// <summary>In the game the darkness lies over zombies too: outside the cone they are dimmed and smeared like the floor.</summary>
@@ -188,9 +186,9 @@ public class VisionWorld
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
-                var offset = new Vector2(x + 0.5f, y + 0.5f) / ShadePixelsPerCell - Eye;
+                var offset = new Vector2(x + 0.5f, y + 0.5f) / ShadePixelsPerCell - eye;
                 var color = Color.Lerp(blurred[y * width + x], solid, darkness.a);
-                color.a = 1f - vision.Clearness(offset, Aim, sight);
+                color.a = 1f - vision.Clearness(offset, aim, sight);
                 pixels[y * width + x] = color;
             }
         shade.SetPixels(pixels);

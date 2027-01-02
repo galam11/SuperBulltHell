@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public static class FurnitureMaker
 {
-    public const string PrefabDir = "Assets/Prefabs/Furniture", PictureDir = "Assets/Art/Furniture";
+    const string PrefabDir = "Assets/Prefabs/Furniture", PictureDir = "Assets/Art/Furniture";
 
     /// <summary>What a new piece is like.</summary>
     [System.Serializable]

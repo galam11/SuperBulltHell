@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// The Furniture brush's settings: picture buttons for every prefab with a <see cref="Furniture"/> component (grouped by folder), turn and
-/// flip. Shared by the room stamp Inspector and the Tower Builder.
+/// flip. Shared by the room stamp Inspector and the Special Floors window.
 /// </summary>
 public class FurniturePalette
 {

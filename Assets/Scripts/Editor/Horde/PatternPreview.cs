@@ -21,9 +21,8 @@ public class PatternPreview
     readonly FloorGrid grid = new(RoomWidth, RoomHeight);
     PatternPlayer player;
     Spawn spawn;
+    Vector2 target = new(RoomWidth * 0.5f, 4f); // where aimed volleys point
 
-    /// <summary>Where aimed volleys point. Drag in the preview to move it.</summary>
-    public Vector2 Target = new(RoomWidth * 0.5f, 4f);
     public int ZombieCount => horde.Walkers.Count;
     public Spawn SpawnAt => spawn;
 
@@ -63,7 +62,7 @@ public class PatternPreview
     {
         for (float t = 0f; t < seconds; t += StepSeconds)
         {
-            player.Advance(StepSeconds, Target);
+            player.Advance(StepSeconds, target);
             horde.Step(StepSeconds, grid);
         }
     }
@@ -76,7 +75,7 @@ public class PatternPreview
         var e = Event.current;
         if (e.type is EventType.MouseDown or EventType.MouseDrag && e.button == 0 && room.Contains(e.mousePosition))
         {
-            Target = new Vector2(Mathf.Clamp((e.mousePosition.x - room.x) / scale, 1f, RoomWidth - 1f),
+            target = new Vector2(Mathf.Clamp((e.mousePosition.x - room.x) / scale, 1f, RoomWidth - 1f),
                 Mathf.Clamp((room.yMax - e.mousePosition.y) / scale, 1f, RoomHeight - 1f));
             e.Use();
         }
@@ -91,6 +90,6 @@ public class PatternPreview
         foreach (var w in horde.Walkers)
             if (w.Entered) Handles.DrawSolidDisc(ToGui(w.Position), Vector3.forward, radius);
         Handles.color = PlayerColor;
-        Handles.DrawSolidDisc(ToGui(Target), Vector3.forward, radius);
+        Handles.DrawSolidDisc(ToGui(target), Vector3.forward, radius);
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 public class ItemBuilderWindow : DefinitionWindow<ItemDefinition>
 {
     [MenuItem("SuperBulltHell/Item Builder")]
-    public static void Open() => GetWindow<ItemBuilderWindow>("Item Builder").minSize = new Vector2(640f, 520f);
+    static void Open() => GetWindow<ItemBuilderWindow>("Item Builder").minSize = new Vector2(640f, 520f);
 
     protected override string Noun => "item";
     protected override string Subtitle(ItemDefinition item) => item.Summary().Split('\n')[0];

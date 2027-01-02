@@ -1,6 +1,7 @@
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using static InspectorGUI;
 
 /// <summary>
 /// Inspector for <see cref="SpecialFloor"/> (also shown inside the Special Floors window): opening words, parts from a menu of every
@@ -32,13 +33,13 @@ public class SpecialFloorEditor : Editor
         DrawSummary();
         serializedObject.Update();
         Title("Start");
-        Fields("title", "openingLine", "titleSeconds");
+        Fields(serializedObject, "title", "openingLine", "titleSeconds");
         Title("What happens here");
         PartListGUI.Draw(serializedObject.FindProperty("parts"), typeof(FloorPart), "Part", "Add part");
         Title("Zombies");
-        Fields("zombies", "hordeSpeedsUp");
+        Fields(serializedObject, "zombies", "hordeSpeedsUp");
         Title("The floor");
-        Fields("template", "environment", "music", "handMade");
+        Fields(serializedObject, "template", "environment", "music", "handMade");
         serializedObject.ApplyModifiedProperties();
         DrawFloor();
     }
@@ -159,15 +160,4 @@ public class SpecialFloorEditor : Editor
 
     static RunSettings Run => AssetDatabase.LoadAssetAtPath<RunSettings>("Assets/Settings/Game/RunSettings.asset");
     static TowerRules Rules => AssetDatabase.LoadAssetAtPath<TowerAsset>("Assets/Settings/Game/Tower.asset").rules;
-
-    static void Title(string text)
-    {
-        EditorGUILayout.Space(8);
-        EditorGUILayout.LabelField(text, EditorStyles.boldLabel);
-    }
-
-    void Fields(params string[] names)
-    {
-        foreach (string field in names) EditorGUILayout.PropertyField(serializedObject.FindProperty(field));
-    }
 }

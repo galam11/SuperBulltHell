@@ -81,14 +81,13 @@ public static class FloorObjectsStage
     }
 
     /// <summary>Put a prefab on the floor and select it.</summary>
-    public static GameObject Place(GameObject prefab, Vector2 position)
+    public static void Place(GameObject prefab, Vector2 position)
     {
         var placed = (GameObject)PrefabUtility.InstantiatePrefab(prefab, Root.transform);
         placed.transform.position = position;
         GameObjectUtility.EnsureUniqueNameForSibling(placed);
         Undo.RegisterCreatedObjectUndo(placed, $"Place {prefab.name}");
         Selection.activeGameObject = placed;
-        return placed;
     }
 
     // ---------- The floor under the things ----------

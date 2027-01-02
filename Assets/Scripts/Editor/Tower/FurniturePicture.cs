@@ -16,7 +16,6 @@ public static class FurniturePicture
             : b.transform.position.z.CompareTo(a.transform.position.z));
         var root = piece.prefab.transform;
         var matrix = GUI.matrix;
-        var color = GUI.color;
         foreach (var art in Sprites)
         {
             if (art.sprite == null) continue;
@@ -29,17 +28,10 @@ public static class FurniturePicture
             GUI.matrix = matrix;
             GUIUtility.RotateAroundPivot(-90f * piece.quarterTurns, center); // GUI angles go clockwise
             GUIUtility.RotateAroundPivot(-art.transform.eulerAngles.z * side, middle);
-            var texture = art.sprite.texture;
-            var part = art.sprite.textureRect;
-            var uv = new Rect(part.x / texture.width, part.y / texture.height, part.width / texture.width, part.height / texture.height);
-            if (piece.mirrored != art.flipX) uv = new Rect(uv.xMax, uv.y, -uv.width, uv.height);
-            if (art.flipY) uv = new Rect(uv.x, uv.yMax, uv.width, -uv.height);
             var tint = art.color;
             tint.a *= alpha;
-            GUI.color = tint;
-            GUI.DrawTextureWithTexCoords(new Rect(middle - size * 0.5f, size), texture, uv);
+            SpriteGUI.Draw(new Rect(middle - size * 0.5f, size), art.sprite, art.sprite.textureRect, tint, piece.mirrored != art.flipX, art.flipY);
         }
         GUI.matrix = matrix;
-        GUI.color = color;
     }
 }
