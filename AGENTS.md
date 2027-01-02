@@ -28,7 +28,8 @@ started. Each floor must be crossed to the stairwell on the opposite side.
   under a budget that grows with depth, rewarding variety and capping density per zone. A BFS check guarantees a safe
   path from entrance to exit; otherwise the floor is regenerated.
 - **Roguelike loop.** Death sends the cop back to the roof (helicopter extraction). Every 5th floor is a safe
-  survivors floor. The final floor holds the boss (the source of the infection).
+  survivors floor. The final floor holds the boss (the source of the infection). This is the design;
+  what is in the tower today is in `Docs/Guide/Status.md`.
 
 ## Do not break things
 
@@ -80,7 +81,7 @@ small component rather than growing an existing one.
 - **One job per component.** If a class "generates AND draws", split it. Orchestrators (`RunManager`) only coordinate.
 - **Abstractions at extension points.** When a second variant appears, add a base class / interface and subclass
   (`TimeEffector` -> `PlayerSpeedEffector`, `TimePulseEffector`). Systems depend on the abstraction.
-- **Measure and act are separate.** Sensors report values (`ISpeedSource`, effectors); a manager decides (`TimeManager`).
+- **Measure and act are separate.** `PlayerMovement` measures, `TimeManager` decides what to do with it.
 - **Events over reaching into others.** Publish `event Action<...>` (`LevelGenerator.Generated`,
   `RunManager.FloorStarted`); subscribe in `OnEnable`, unsubscribe in `OnDisable`.
 - **Algorithms are plain C#** without scene side effects (generator, director, validator), so the Editor can preview
@@ -91,9 +92,9 @@ small component rather than growing an existing one.
   (`EnvironmentPrefabs`).
 - **References are wired in the scene/prefab** (`[SerializeField] private`), not found at runtime (`Find`,
   `FindObjectOfType` only as a last resort). Keep statics to the documented few.
-- **Names say what the thing is, in the game's words**, even if longer: `fallbackFloorSettings`, `ammoPerFloor`,
-  `shotPierce`, `safeFloorEvery`, `FloorNumber`, `SafePath`. No vague `count`, `radius`, `gap`, `cfg`, `Big` when it
-  could mean several things.
+- **Names say what the thing is, in the game's words**, even if longer: `fallbackFloorSettings`,
+  `spawnRoomsPerFloor`, `startingWeapon`, `safeFloorEvery`, `FloorNumber`, `SafePath`. No vague `count`, `radius`,
+  `gap`, `cfg`, `Big` when it could mean several things.
 - Renaming a serialized field: add `[FormerlySerializedAs("oldName")]` so scenes, prefabs and assets keep their
   values, and update the `FindProperty("...")` strings in editor code.
 - Comments in English only. Every public class gets a `/// <summary>` saying its one job.

@@ -11,8 +11,8 @@ _Agreed with Gal 2026-12-16. The end date is an assumption (no confirmed submiss
 |---|---|---|---|
 | 1 (Dec 16-22) | Stable base | ~~Finish and merge `feat/pattern-definitions`~~ (done); per-zone knapsack fix; tests for director, BFS and rooms; safe floor back in the tower | Same seed gives the same floor, tests pass |
 | 2 (Dec 23-29) | Difficulty and PCG | ~~Density cap that grows with depth~~ (done, per tower); patterns per floor type; tool that runs hundreds of seeds and charts difficulty, variety and failures | Difficulty rises to the last floor; charts ready for the presentation |
-| 3 (Dec 30-Jan 5) | Content, replayability | Server Room in the tower plus one more floor type; choice of 3 upgrades on safe floors; saved best floor | Full run with 3 different areas and choices |
-| 4 (Jan 6-12) | Ending and feel | One boss with 2-3 phases built from existing patterns; sound; screen shake and hit effects; start of real art | Boss can be beaten; every action is heard and seen |
+| 3 (Dec 30-Jan 5) | Content, replayability | ~~Server Room in the tower plus one more floor type~~ (done); choice of 3 upgrades on safe floors (built, needs a safe floor in the tower); saved best floor | Full run with 3 different areas and choices |
+| 4 (Jan 6-12) | Ending and feel | One boss with 2-3 phases built from existing patterns (first draft: Subject Zero); ~~sound~~ (done); screen shake and hit effects; ~~start of real art~~ (done) | Boss can be beaten; every action is heard and seen |
 | 5 (Jan 13-19) | Submission, no new features | Menu, pause, real HUD; dev keys off; balancing with 5 outside players; build and presentation | Stable build a stranger understands alone |
 
 Why this order (found by reading the code before `feat/pattern-definitions` was merged, game not run):
@@ -55,7 +55,7 @@ safe floor, basic sound and the build. After submission: permanent meta-progress
      `WeaponDefinition`, and new objects that hold them (`ObjectSpawn`).
    - **Safe zone with a choice of 1 of 3 strong upgrades** (Gal, the goal). Ready: pool, draw, laying out, taking, the
      Safe Zone floor. Still to do: put it in the tower between the areas (Gal wanted the areas first, they are done),
-     a real look for the place, more upgrades in the pool (6 now; 5 safe floors would use 5), balancing.
+     a real look for the place, more upgrades in the pool (7 now; 5 safe floors would use 5), balancing.
 1. **Vent rooms hide the showy patterns.** Vents sit between walls (`Utility Closet`), so Spiral, Pinwheel, Double
    spiral and Bloom mostly die on the closet walls. Make a room with an open vent.
 2. **Off-grid objects** (Gal): place desks and similar objects freely, not only on grid cells; maybe choose per floor
@@ -66,17 +66,17 @@ safe floor, basic sound and the build. After submission: permanent meta-progress
      several rooms with doors that open.
 3. Tower Builder follow-ups: resize a hand-made floor; preview a template from its own inspector.
 4. The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
-5. **Assignment 8 - Storytelling** (whole team, due Sunday 2026-12-20, 12:00): the story document is drafted. Still to
-   do: pick the game's name (working title: Zombie Tower Descent), put story elements in the prototype, record a
-   prototype video and add its link to the document, submit.
+5. **Assignment 8 - Storytelling** (whole team, was due Sunday 2026-12-20, 12:00): the date has passed; check with the
+   team whether it was submitted. The story document is drafted. Open when last updated: pick the game's name (working
+   title: Zombie Tower Descent), put story elements in the prototype, record a prototype video and add its link to the
+   document, submit.
 
 ### Later (from the design doc)
 
 - Room stamps follow-ups: rules between rooms (e.g. no two closets side by side), stamps that may hold a wall spawn (a
   door opening into a room), alignment of rooms into rows.
 - Floor themes: offices (dense walls), cafeteria (fans, bursts), server room (fast streams, narrow aisles), gym
-  (spirals, open), parking garage (crossfire). Looks are done (see Floor looks in `Docs/Guide/Status.md`); still to
-  do: pattern weights per theme and real art for each look.
+  (spirals, open), parking garage (crossfire). Looks and art are done; still to do: pattern weights per theme.
 - Safe-floor survivors offering a choice of upgrades (e.g. slower time when still, more ammo, more HP).
 - Permanent meta-progression from rescued survivors / intel between runs.
 - Boss floor: the super zombie with shifting bullet-hell patterns.

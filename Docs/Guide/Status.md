@@ -61,27 +61,26 @@ tower without sections = endless descent) and every floor object built from **pr
   without dodging, 100 floors: 1.4 hits per floor instead of 0.8. Not a real run.
 - **Every tower has its own rules** (`TowerRules` inside `TowerAsset`): pattern list, budget curve, density cap per
   zone and its growth per floor, extra rooms with spawns per floor (`spawnRoomsPerFloor`, 1 in the main tower),
-  variety, zombie speed, lingering. `DirectorSettings` is gone. Each section can add or remove density / budget for
-  its floors (`extraDensity`, `extraBudget`). Edit in the Tower Builder side panel ("Structure" and "Difficulty &
-  patterns" tabs) or in the tower Inspector; both show the **Density per floor** graph (bars = density really placed,
-  line = the most that fits, colors = sections).
+  variety, zombie speed, lingering. Each section can add or remove density / budget for its floors (`extraDensity`,
+  `extraBudget`). Edit in the Tower Builder side panel ("Structure" and "Difficulty & patterns" tabs) or in the tower
+  Inspector; both show the **Density per floor** graph (bars = density really placed, line = the most that fits,
+  colors = sections).
 
 ### Floors, rooms and objects
 
-- Floor generation: 28x16 grid, 3 zones, entrance/stairwell, interior walls, glass, desks, spawn points (door /
-  elevator / window in top+bottom walls, optional side walls per template, optional vent per zone).
+- Floor generation: each template sets its own size and number of zones, from 28x16 with 3 zones (offices) to 45x12
+  (server room) and 30x30 (garage) with 4. Entrance left, stairwell right, everything else comes from room stamps.
 - **Room stamps** (`feat/room-stamps`): floors are built **only** from hand-painted pieces; the random interior walls
   / glass / desk clusters are gone (Gal: "only what I create").
   - `RoomStamp` asset = cells, desks, vents, size, anchor (Anywhere / AgainstWall), mirror, rotate (`canRotate`:
     Anywhere stamps may turn 90/180/270 degrees, e.g. a 4x2 desk block becomes 2x4), `editorColor`. Paint it in its
-    Inspector (same painter as the Tower Builder).
+    Inspector (same painter as the Special Floors window).
   - A template lists stamps in `FloorSettings.roomStamps`, each with **its weight on that template**
     (`WeightedRoomStamp`: one stamp can be common on one floor type and rare on another), + `roomsMin/Max`;
     `RoomPlacer` places them.
   - **Spawn points also come only from stamps**: vents inside a stamp, and doors / elevators / windows in
     `RoomStamp.wallSpawns` (AgainstWall stamps; painted in the grey wall row under the stamp in its Inspector).
-    `FloorSettings.spawnRoomsMin` = the first N rooms are picked from stamps with spawns, so floors have zombies. The
-    random wall/side/zone spawns and their template fields are gone.
+    `FloorSettings.spawnRoomsMin` = the first N rooms are picked from stamps with spawns, so floors have zombies.
   - Empty list = an open floor with no zombies (warnings in the template Inspector and the Tower Builder).
   - Every room shows as a colored box with its name in the Tower Builder and the Scene-view gizmos.
   - **Room brush** (Special Floors window): pick a stamp + flips + rotation (R turns 90 degrees), click to place;
@@ -91,12 +90,11 @@ tower without sections = endless descent) and every floor object built from **pr
     (Server Room look) and the tower's `FloorSettings` (4-9 spawns per floor over 100 seeds). `SafeFloorSettings` has
     no rooms (open floor).
   - New stamp: Create > SuperBulltHell > Room Stamp.
-- Procedural templates now also have: allowed patterns, door/window/elevator weights, budget multiplier/bonus,
-  side-wall spawn chance.
+- Templates also have: allowed patterns, budget multiplier and bonus.
 - **Floor looks** (`feat/floor-themes`): each floor can have its own prefab set (`EnvironmentPrefabs`). Pick it on the
   template (`FloorSettings.environment`); a special floor may have its own. New look: right-click a set >
-  SuperBulltHell > New Theme From This Prefab Set (prefab variants in `Assets/Prefabs/Themes/<name>/`). Example:
-  `Server Room` (dark teal). Not assigned to any section yet.
+  SuperBulltHell > New Theme From This Prefab Set (prefab variants in `Assets/Prefabs/Themes/<name>/`). Every area of
+  the tower has its look; Offices wear the default set.
 - **Object spawns** (`feat/object-spawns`): every floor prefab (tile, wall, desk, door...) has an `ObjectSpawn` with
   groups: how many (per copy or per floor) + a chance in percent per prefab. Edit it in the prefab's Inspector, drop
   prefabs in. First content: 11 office items (`Assets/Prefabs/Objects`), blood on floor / walls / desks
@@ -117,20 +115,18 @@ tower without sections = endless descent) and every floor object built from **pr
   random floor you see as a new special floor and opens it in the Special Floors window. Last floor -> ESCAPED -> new
   run. `Assets/Settings/Game/Tower.asset` (Offices, Cafeteria, Gym, ServerRoom, Parking Garage, 5 floors each = 25;
   floor 1 is the special floor Roof) is wired into Game.unity.
-- **Cafeteria** (floors 6-10): `CafeteriaFloorSettings`, 8 stamps in `Rooms/Cafeteria`, look `Cafeteria`. Models from
-  KayKit Restaurant and Furniture Bits. 40 seeds per floor: always a safe path and zombies. Seen in Play, not played
-  by hand.
+- **Cafeteria** (floors 6-10): `CafeteriaFloorSettings`, 8 stamps in `Rooms/Cafeteria`, look `Cafeteria`. 40 seeds per
+  floor: always a safe path and zombies. Seen in Play, not played by hand.
 - **Gym** (floors 11-15) and **Parking Garage** (21-25): `GymFloorSettings`, `ParkingGarageFloorSettings`, 10 stamps
-  each in `Rooms/Gym` and `Rooms/Parking Garage`, a look each. Cars take 2x4 cells, trucks 2x5; one Car prefab picks a
+  in `Rooms/Gym`, 19 in `Rooms/Parking Garage`, a look each. Cars take 2x4 cells, trucks 2x5; one Car prefab picks a
   random picture. Their first pictures came from the VNB-Leo gym set and Kenney Car Kit, since replaced. 30 seeds per
-  floor over all 25 floors: always a safe path and zombies. Density climbs 5, 12 (floor 5), 15 (10), 16 (15), 22 (20),
-  22 (25). ServerRoom has `extraBudget` -16 to keep that climb smooth. Both seen in Play, not played by hand.
+  floor over all 25 floors: always a safe path and zombies. Both seen in Play, not played by hand.
 - **Fuller Parking Garage** (`feat/remove-tower-look`, 2026-12-26): long rows of parked cars side by side
   (`Long Car Row`, `Car Aisle`, `Long Wall Row`, `Burned Car Row`), five more rooms (Car Crash, Drain Lane, Fire Truck
   Bay, Burned Row, Tractor Corner), new vehicles (burned car, race car, fire truck, tractor, more pictures for Car and
-  Truck) and 13 patterns instead of 7. Now 30x30 with 4 zones. The tower's `maxBudget` went from 60 to 80, so the
-  budget keeps growing to floor 25. Density, 40 seeds per floor: about 40-41 on floors 21-25 (was 24), above the
-  server room (32-34); always a safe path. Seen in Play captures, not played by hand.
+  Truck) and 13 patterns. The tower's `maxBudget` went from 60 to 80, so the budget keeps growing to floor 25.
+  Density, 40 seeds per floor: about 40-41 on floors 21-25, above the server room (32-34); always a safe path. Seen in
+  Play captures, not played by hand.
 
 ### Special floors
 
@@ -149,8 +145,8 @@ tower without sections = endless descent) and every floor object built from **pr
     prefab can be dragged in.
   - **People** (`Npc`, 10 in `Assets/Prefabs/People`) say their lines when the player comes close; write the lines in
     the Inspector. Menu Set Up People creates missing ones.
-  - Examples, all first drafts: Roof (first lesson), Safe Zone, Subject Zero (boss). **Only the Roof is in the tower
-    (floor 1)**; the areas Gal wanted first are ready now.
+  - Examples, all first drafts: Roof (first lesson), Safe Zone, Subject Zero (boss). **Only the Roof is placed in the
+    tower (floor 1)**: today no floor is safe and the last one has no boss. The areas Gal wanted first are ready now.
 
 ### Items and weapons
 
@@ -169,8 +165,8 @@ tower without sections = endless descent) and every floor object built from **pr
     cooldown and a limit per floor, all chosen in the Item Builder without code.
   - Six upgrades that last the whole run are made only of these blocks: Steady Hand, Zero Pulse, Adrenaline, No
     Looking Back, Thick Skin, Shockwave. They no longer lie on the floor: **the Safe Zone offers 3 different ones, the
-    player takes one** (`UpgradePool.asset`: which, weights, how many). The groundwork works, but **no floor of the
-    tower is safe yet**, so upgrades can't be found in a run.
+    player takes one** (`UpgradePool.asset`: which, weights, how many). Until a safe floor is in the tower, upgrades
+    can't be found in a run.
   - First six: Serum Syringe, Stable Serum, Security Vest, First Aid Kit, Running Shoes, Coffee; about one item every
     nine floors (14 in 120).
 
@@ -192,9 +188,7 @@ tower without sections = endless descent) and every floor object built from **pr
 - **Old art deleted** (Gal, 2027-01-02): the whole `Assets/ThirdParty` (Kenney, KayKit, Quaternius, VNB-Leo, Skywolf
   packs: models, sprites, impact sounds) and the old pictures nothing used. They stay in the git history (last commit
   with them: `1a2c4bf`). The four plain shapes in `Assets/Art/Sprites` stay: `Square` and `Circle` are used in the
-  game, all four by `PrefabDefaults`. The menus Set Up People, Set Up Object Spawns, blood and weapon setup built
-  their pictures from those packs: they still find what exists, but can't draw a deleted prefab again. The Texture
-  brush now offers only `Assets/Art/Floor Textures`.
+  game, all four by `PrefabDefaults`. The Texture brush now offers only `Assets/Art/Floor Textures`.
 - **Sound** (`feat/sound`, 2027-01-01): Ziv's music and effects ("Frozen Bullets"), only for what already happens in
   the game. Every floor template and special floor has a `music` track; each track has a frozen twin that fades in
   after 3 seconds without walking or moving the mouse (`frozenAfterSeconds`) and leaves at once on either. Short
@@ -206,7 +200,7 @@ tower without sections = endless descent) and every floor object built from **pr
 ### Cleanups and history
 
 - **Naming pass**: unclear names renamed (settings fields, `GeneratedFloor`, `ArtSettings` -> `PrefabDefaults`,
-  `LevelGenerator.fallbackFloorSettings`, ...); old serialized names kept via `FormerlySerializedAs`.
+  `LevelGenerator.fallbackFloorSettings`, ...); a few old serialized names are still read via `FormerlySerializedAs`.
 - **Cleanup**: removed the first prototype (SampleScene, `BulletEmitter`, `EnemySpawner`, `Prefabs/Enemies`,
   `Prefabs/Bullet.prefab`) and the unused URP scene template. Every remaining script and asset is in use.
 - Branches merged so far: `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`,
@@ -215,10 +209,17 @@ tower without sections = endless descent) and every floor object built from **pr
   `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns`
   -> `main`; `feat/items` + `claude/tower-areas-7b1973`, merged into `feat/items`; then `feat/special-floor-picker`,
   `feat/floor-editing` -> `main` (2026-12-24). `feat/dead-descent-art` -> `main` (2027-01-02).
+- **Code cleanup** (2027-01-02, `feat/code-cleanup`): dead code, duplicates and old names removed. Checked after the
+  merge: 500 tower floors (25 floors x 20 seeds) and 15 special floor runs are identical to before; Play on floors 1,
+  5, 8, 13, 23, Safe Zone and Subject Zero without console errors or warnings; shooting, being hit and breaking a desk
+  work. Not played by hand.
 
 ## Known problems
 
 - Item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
+- The menus **Set Up People**, **Set Up Object Spawns** (also makes the blood) and **Set Up Weapons** take their
+  pictures from packs in `Assets/ThirdParty` that were deleted. They keep what exists, but can't make a missing
+  person, object, blood stain or weapon picture again.
 - If no layout has a safe path after `maxGenerateAttempts`, the fallback floor has no rooms, so no zombies.
 - Problems of the difficulty and the director are in `Docs/Guide/Backlog.md`.
 
@@ -232,7 +233,7 @@ tower without sections = endless descent) and every floor object built from **pr
   played by hand; small bright papers leave a faint grain in the blur.
 - Zombies fading out after they were seen: measured by script in Play (2.0 game seconds), not played by hand.
 - Items that change the cone: every stat was changed and restored by script in Play, and the V key pressed by script;
-  no such item exists as an asset yet.
+  no item that changes the shape of the cone exists yet.
 - Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), then tried by Gal,
   who chose the angle, length, circle, darkness, blur and memory now on the prefab. The upgrade was not picked up in
   Play; its stat was added by script. Bosses and shots are not hidden.
@@ -264,10 +265,10 @@ tower without sections = endless descent) and every floor object built from **pr
   the ESCAPED win were tested by script/autopilot, not by clicking. Try every brush once and Undo.
 - Stamp wall row: conversion tested by script (round trip), but the Inspector capture came out blank in that session,
   so the wall row was never seen drawn. Check it once by eye.
-- Room stamp Inspector painting and the Tower Builder Room brush by mouse (drawn and checked in captures; stamps and
-  hand-placed rooms were made by script: add/remove/clone round trip tested). All example stamps use anchor Anywhere
-  (Gal: rooms anywhere on the floor, not only by a wall). AgainstWall stays available; wide AgainstWall stamps fit
-  rarely (solid cells must avoid the space in front of wall spawns).
+- Room stamp Inspector painting and the Room brush of the Special Floors window by mouse (drawn and checked in
+  captures; stamps and hand-placed rooms were made by script: add/remove/clone round trip tested). All example stamps
+  use anchor Anywhere (Gal: rooms anywhere on the floor, not only by a wall). AgainstWall stays available; wide
+  AgainstWall stamps fit rarely (solid cells must avoid the space in front of wall spawns).
 
 ### Items and weapons
 
