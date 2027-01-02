@@ -12,7 +12,7 @@ public static class WeaponPresets
     public class Preset
     {
         public string Name;
-        /// <summary>Model of the Animated Guns pack, and the name of the picture made from it.</summary>
+        /// <summary>Name of its picture in <see cref="ModelPictureMaker.PictureDir"/>, and of the model <see cref="WeaponSetup"/> draws it from.</summary>
         public string Model;
         public Action<WeaponDefinition> Fill;
     }

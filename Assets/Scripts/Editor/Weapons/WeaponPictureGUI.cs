@@ -12,15 +12,7 @@ public static class WeaponPictureGUI
     public static void Draw(Rect rect, WeaponDefinition weapon, bool flipY = false)
     {
         var sprite = weapon.picture;
-        if (sprite == null) return;
-        var texture = sprite.texture;
-        var part = sprite.rect;
-        var uv = new Rect(part.x / texture.width, part.y / texture.height, part.width / texture.width, part.height / texture.height);
-        if (flipY) uv = new Rect(uv.x, uv.yMax, uv.width, -uv.height);
-        var old = GUI.color;
-        GUI.color = weapon.pictureTint;
-        GUI.DrawTextureWithTexCoords(rect, texture, uv);
-        GUI.color = old;
+        if (sprite != null) SpriteGUI.Draw(rect, sprite, sprite.rect, weapon.pictureTint, flipY: flipY);
     }
 
     /// <summary>The picture fitted into <paramref name="area"/>. Returns where it was drawn.</summary>

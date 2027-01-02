@@ -1,5 +1,6 @@
 using UnityEditor;
 using UnityEngine;
+using static InspectorGUI;
 
 /// <summary>
 /// Inspector for <see cref="WeaponDefinition"/> (also shown inside the Weapon Builder): a shooting range, the picture
@@ -47,40 +48,18 @@ public class WeaponDefinitionEditor : Editor
         Title("Picture");
         DrawPicture();
         Title("Trigger");
-        Fields("ammo", "fireMode", "cooldown", "shotsPerTrigger");
-        if (Weapon.shotsPerTrigger > 1) Fields("burstInterval");
-        Fields("bulletsPerShot");
-        if (Weapon.bulletsPerShot > 1) Fields("spreadAngle");
-        Fields("randomAngle");
+        Fields(serializedObject, "ammo", "fireMode", "cooldown", "shotsPerTrigger");
+        if (Weapon.shotsPerTrigger > 1) Fields(serializedObject, "burstInterval");
+        Fields(serializedObject, "bulletsPerShot");
+        if (Weapon.bulletsPerShot > 1) Fields(serializedObject, "spreadAngle");
+        Fields(serializedObject, "randomAngle");
         Title("Bullet");
-        Fields("bulletPierce", "bulletRange", "bulletSpeed", "bulletDeskDamage", "bulletColor", "bulletScale");
+        Fields(serializedObject, "bulletPierce", "bulletRange", "bulletSpeed", "bulletDeskDamage", "bulletColor", "bulletScale");
         Title("Time");
-        Fields("timePush", "timePushSeconds");
+        Fields(serializedObject, "timePush", "timePushSeconds");
         serializedObject.ApplyModifiedProperties();
         EditorGUILayout.HelpBox($"Standing still, one trigger pull moves the world {preview.WorldSecondsPerTrigger():0.00} extra seconds.", MessageType.None);
-        DrawPickup();
-    }
-
-    void DrawPickup()
-    {
-        Title("In the world");
-        if (pickup != null)
-        {
-            using (new EditorGUI.DisabledScope(true)) EditorGUILayout.ObjectField("Pickup prefab", pickup, typeof(GameObject), false);
-        }
-        else if (GUILayout.Button("Make pickup prefab")) pickup = WeaponPickupPrefabs.FindOrCreate(Weapon);
-        EditorGUILayout.LabelField("Drop this weapon into a group of a desk's or tile's Object Spawn to make it appear there.", EditorStyles.wordWrappedMiniLabel);
-    }
-
-    static void Title(string text)
-    {
-        EditorGUILayout.Space(8);
-        EditorGUILayout.LabelField(text, EditorStyles.boldLabel);
-    }
-
-    void Fields(params string[] names)
-    {
-        foreach (string field in names) EditorGUILayout.PropertyField(serializedObject.FindProperty(field));
+        PickupPrefab(ref pickup, () => WeaponPickupPrefabs.FindOrCreate(Weapon), "weapon");
     }
 
     void DrawRange()
@@ -102,14 +81,14 @@ public class WeaponDefinitionEditor : Editor
 
     void DrawPicture()
     {
-        Fields("picture");
+        Fields(serializedObject, "picture");
         if (Weapon.picture != null)
         {
             if (WeaponPictureGUI.EditPoints(GUILayoutUtility.GetRect(10f, PictureHeight, GUILayout.ExpandWidth(true)), Weapon))
                 serializedObject.Update();
             EditorGUILayout.LabelField("Drag the blue point to the hand and the orange one to the end of the barrel.", EditorStyles.centeredGreyMiniLabel);
         }
-        Fields("length", "pictureTint");
+        Fields(serializedObject, "length", "pictureTint");
         using (new EditorGUILayout.HorizontalScope())
         {
             model = (GameObject)EditorGUILayout.ObjectField(new GUIContent("From a 3D model",
