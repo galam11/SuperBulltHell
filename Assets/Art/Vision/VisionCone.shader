@@ -8,6 +8,7 @@ Shader "SuperBulltHell/Vision Cone"
         [HideInInspector] _EyeAndAim ("Eye (xy), aim direction (zw)", Vector) = (0, 0, 1, 0)
         [HideInInspector] _Cone ("Half angle, its softness, length, its softness", Vector) = (1, 0.1, 16, 3)
         [HideInInspector] _Circle ("Radius, its softness", Vector) = (2.5, 0.8, 0, 0)
+        [HideInInspector] _NearEnd ("How far behind the eye the cone's sides meet, where its near end starts to fade in, where it is clear, 1 = trapezoid 0 = plain cone", Vector) = (0, 0, 0, 0)
         [HideInInspector] _Walls ("How much walls block, softness of their shadow, blur in cells", Vector) = (0, 0, 0, 0)
     }
     SubShader
@@ -32,6 +33,7 @@ Shader "SuperBulltHell/Vision Cone"
                 float4 _EyeAndAim;
                 float4 _Cone;
                 float4 _Circle;
+                float4 _NearEnd;
                 float4 _Walls;
             CBUFFER_END
 
@@ -99,10 +101,15 @@ Shader "SuperBulltHell/Vision Cone"
                 float2 to = i.world - _EyeAndAim.xy;
                 float dist = length(to);
                 float2 aim = _EyeAndAim.zw;
-                float angle = abs(atan2(aim.x * to.y - aim.y * to.x, dot(aim, to)));
+                float along = dot(aim, to);
+                bool trapezoid = _NearEnd.w > 0;
+                float fromApex = along + _NearEnd.x;
+                float angle = trapezoid && fromApex <= 0 ? PI : abs(atan2(aim.x * to.y - aim.y * to.x, fromApex)); // nothing behind the point where the sides meet
 
+                // Same shape as VisionCone.Clearness, which decides where zombies are seen: change both together.
                 float cone = (1 - smoothstep(_Cone.x - _Cone.y, _Cone.x + _Cone.y, angle))
-                           * (1 - smoothstep(_Cone.z - _Cone.w, _Cone.z, dist));
+                           * (1 - smoothstep(_Cone.z - _Cone.w, _Cone.z, trapezoid ? along : dist));
+                if (trapezoid) cone *= smoothstep(_NearEnd.y, _NearEnd.z, along);
                 if (_Walls.x > 0 && cone > 0) cone *= lerp(1, Openness(to, dist), _Walls.x);
                 float circle = 1 - smoothstep(_Circle.x - _Circle.y, _Circle.x, dist);
                 float outside = 1 - max(cone, circle);

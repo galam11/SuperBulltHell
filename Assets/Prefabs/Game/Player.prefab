@@ -614,10 +614,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VisionCone
   darknessRenderer: {fileID: 6387247473295922420}
+  nearWidth: 2.5
+  nearDistance: 0.5
+  nearFade: 0.5
   coneAngle: 60
   coneLength: 90
-  sideFade: 8
   endFade: 4
+  sideFade: 8
   wallsBlockSight: 1
   wallShadowFade: 2
   circleRadius: 2

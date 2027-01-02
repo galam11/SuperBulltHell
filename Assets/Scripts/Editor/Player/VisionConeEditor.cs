@@ -62,7 +62,7 @@ public class VisionConeEditor : Editor
         }
         timeSpeed = EditorGUILayout.Slider(new GUIContent("Time", "0 = the zombies stand still, 1 = full speed."), timeSpeed, 0f, 1f);
         zombiesSeenOutside = EditorGUILayout.Slider(new GUIContent("Zombies seen outside",
-            "Only for this picture: 0 = start of a run, 35 = one Camera Feed. The real start value is in Player Settings > Vision."), zombiesSeenOutside, 0f, 100f);
+            "Only for this picture: 0 = start of a run, 35 = one Camera Feed. The real start value is in Player Stats > Vision."), zombiesSeenOutside, 0f, 100f);
 
         var area = GUILayoutUtility.GetAspectRect(world.Aspect);
         if (world.HandleMouse(area)) Repaint();
