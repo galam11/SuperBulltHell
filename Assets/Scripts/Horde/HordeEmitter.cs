@@ -16,25 +16,20 @@ public class HordeEmitter : MonoBehaviour
     /// <summary>The first zombie that comes out while the player is on the floor (the ones of the head start do not count).</summary>
     public static event Action<SpawnPoint> Opened;
 
-    PatternDefinition pattern;
     SpawnPoint point;
     Bullet zombiePrefab;
     PatternPlayer player;
     bool zombieCameOut, opened;
 
-    public PatternDefinition Pattern => pattern;
-    public SpawnPoint Point => point;
-
     /// <summary>1 = the pattern's own pace.</summary>
     public float Pace { get; set; } = 1f;
 
-    public void Init(PatternDefinition horde, PatternStage stage, Bullet prefab, float startDelay)
+    public void Init(PatternDefinition pattern, PatternStage stage, Bullet prefab, float startDelay)
     {
-        pattern = horde;
         point = stage.Point;
         zombiePrefab = prefab;
         transform.position = point.Mouth;
-        player = new PatternPlayer(horde, stage, startDelay, SpawnZombie);
+        player = new PatternPlayer(pattern, stage, startDelay, SpawnZombie);
     }
 
     void Update()

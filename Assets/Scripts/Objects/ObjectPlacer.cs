@@ -40,7 +40,7 @@ public class ObjectPlacer
     readonly Dictionary<Vector2Int, List<(Vector2 position, float radius)>> usedSpots = new();
 
     /// <param name="depth">0 on the first floor, 1 on the last: how much of what belongs beside something is scattered.</param>
-    public ObjectPlacer(FloorGrid grid, List<Vector2Int> safePath, System.Random rng, float depth = 0f)
+    public ObjectPlacer(FloorGrid grid, List<Vector2Int> safePath, System.Random rng, float depth)
     {
         this.grid = grid;
         this.rng = rng;

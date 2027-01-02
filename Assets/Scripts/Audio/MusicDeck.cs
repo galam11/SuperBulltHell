@@ -26,7 +26,7 @@ public class MusicDeck
     }
 
     /// <param name="target">Level to fade to, 0..1. A deck that reaches 0 stops.</param>
-    /// <param name="frozen">0 = time runs, 1 = time is slow.</param>
+    /// <param name="frozen">0 = only the loop, 1 = only its frozen twin.</param>
     public void Advance(float target, float step, float frozen, float volume)
     {
         if (Track == null) return;
@@ -43,7 +43,7 @@ public class MusicDeck
         frozenLoop.volume = loudness * Mathf.Sin(frozen * Mathf.PI * 0.5f);
     }
 
-    public void Stop()
+    void Stop()
     {
         loop.Stop();
         frozenLoop.Stop();

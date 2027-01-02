@@ -53,7 +53,7 @@ public class FloorBuilder
         {
             var item = Object.Instantiate(piece.prefab, piece.Center, piece.Rotation, desks);
             if (piece.mirrored) item.transform.localScale = Vector3.Scale(item.transform.localScale, new Vector3(-1f, 1f, 1f));
-            if (item.TryGetComponent<Desk>(out var blocker)) blocker.Init(grid, template.deskHp, template.deskShove);
+            if (item.TryGetComponent<Desk>(out var blocker)) blocker.Init(grid, template);
         }
 
         foreach (var cell in grid.DeskCells)
@@ -61,7 +61,7 @@ public class FloorBuilder
             var deskPrefab = Get(p => p.desk, grid.SurfaceAt(cell));
             if (deskPrefab == null || grid.IsFurniture(cell)) continue;
             var desk = Object.Instantiate(deskPrefab, FloorGrid.Center(cell), Quaternion.identity, desks);
-            desk.Init(grid, template.deskHp, template.deskShove);
+            desk.Init(grid, template);
         }
     }
 

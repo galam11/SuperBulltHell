@@ -17,7 +17,7 @@ public class WeaponPickup : Pickup
         if (weapon != null) Set(weapon, weapon.ammo);
     }
 
-    public void Set(WeaponDefinition newWeapon, int ammo)
+    void Set(WeaponDefinition newWeapon, int ammo)
     {
         weapon = newWeapon;
         Ammo = ammo;

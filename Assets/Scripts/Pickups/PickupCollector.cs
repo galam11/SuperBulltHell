@@ -43,7 +43,7 @@ public class PickupCollector : MonoBehaviour
     }
 
     /// <summary>Take the nearest thing, if it is of any use.</summary>
-    public void PickUp()
+    void PickUp()
     {
         if (!CanTakeNearest) return;
         var pickup = Nearest;

@@ -77,7 +77,7 @@ public class ObjectSpawner : MonoBehaviour
 
         if (created.TryGetComponent<Desk>(out var blocker))
         {
-            blocker.Init(floor.Grid, floor.Template.deskHp, floor.Template.deskShove);
+            blocker.Init(floor.Grid, floor.Template);
             floor.Grid.DeskCells.Add(FloorGrid.CellOf(placement.Position)); // rows of zombies open around it
         }
         else if (!created.TryGetComponent<LooseItem>(out var loose))
