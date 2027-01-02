@@ -23,15 +23,18 @@ and every floor object built from **prefabs** (all merged 2026-12-14).
 - **Two more things push time**, on trial, both on in the Player prefab: `MouseMoveEffector` (moving the mouse) and
   `ZombieProximityEffector` (a zombie closer than 2 cells). Turn each off there to compare.
 - **Vision cone** (merged 2026-12-26): the player sees zombies only in a small circle around them and in a long cone
-  where they aim. Walls block the cone (not the circle; glass and desks block nothing). The floor and furniture
-  outside are dimmed and blurred, the stairwell too; walls and doors stay sharp. The `VisionCone` component on the
-  Player prefab holds the numbers and is the switch.
+  where they aim. Since 2027-01-02 the cone is a trapezoid, with a near end and a far end. Walls block the cone (not
+  the circle; glass and desks block nothing). The floor and furniture outside are dimmed and blurred, the stairwell
+  too; walls and doors stay sharp. The `VisionCone` component on the Player prefab holds the numbers and is the
+  switch.
+  - Near end: `nearWidth`, `nearDistance`, `nearFade`. Far end: `coneAngle`, `coneLength`, `endFade`. From 180 degrees
+    on it is a plain cone without a near end.
   - A zombie that was seen and leaves the cone fades out over 2 game seconds (`Zombie Memory`), so longer while time
     is slow. Outside the cone zombies are dark and blurred like the floor (Gal: sharp ones looked odd).
   - On trial: is hiding them too hard? **V** in Play (or `Dim Zombies Outside` on the component) shows them dimly from
     the start; off by default.
-  - **Items can change every number of the cone** (angle, length, circle, softness, darkness, blur, sight through
-    walls, zombie memory): Stat effect in the Item Builder. Only the color is not a stat.
+  - **Items can change the numbers of the cone** (angle, length, circle, softness, darkness, blur, sight through
+    walls, zombie memory): Stat effect in the Item Builder. The near end and the color are not stats.
   - How well zombies outside are seen is a player stat that starts at 0 (`PlayerStats` on the Player prefab); the
     upgrade **Camera Feed** adds 35 out of 100, up to 3 times. It is in the `UpgradePool`.
 - **Screen edge glow** (2026-12-26): the frame of the screen turns blue while time is slow and red when a zombie is
@@ -208,11 +211,11 @@ and every floor object built from **prefabs** (all merged 2026-12-14).
   `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns`
   -> `main`; `feat/items` + `claude/tower-areas-7b1973`, merged into `feat/items`; then `feat/special-floor-picker`,
   `feat/floor-editing` -> `main` (2026-12-24). `feat/dead-descent-art` -> `main` (2027-01-02).
-- **Code cleanup** (2027-01-02, `feat/code-cleanup`): dead code, duplicates and old names removed, then the setup
-  menus, the player settings asset and the endless tower (see `Docs/Guide/Decisions.md`). Checked after the first
-  merge, before those three: 500 tower floors (25 floors x 20 seeds) and 15 special floor runs were identical to
-  before; Play on floors 1, 5, 8, 13, 23, Safe Zone and Subject Zero without console errors or warnings; shooting,
-  being hit and breaking a desk work. Not played by hand.
+- **Code cleanup** (2027-01-02, `feat/code-cleanup`, merged into `main`): dead code, duplicates and old names removed,
+  then the setup menus, the player settings asset and the endless tower (see `Docs/Guide/Decisions.md`). Checked after
+  all removals and the trapezoid: 515 floors (500 of the tower, 15 special floor runs) are identical to before; Play
+  without errors or warnings; shooting, being hit and breaking a desk work; a missing tower stops with one clear
+  error. Not played through by hand.
 
 ## Known problems
 
@@ -234,6 +237,7 @@ and every floor object built from **prefabs** (all merged 2026-12-14).
 - Vision cone: seen in captures from Play (two directions, visibility 0 / 35 / 105, switched off), then tried by Gal,
   who chose the angle, length, circle, darkness, blur and memory now on the prefab. The upgrade was not picked up in
   Play; its stat was added by script. Bosses and shots are not hidden.
+- The trapezoid: its numbers are not final, Gal still tunes them by eye.
 - Screen edge glow: seen in Play screenshots taken by script (full speed, slow, zombie close), not played by hand. The
   screenshots did not include the texts of the HUD, so check they are readable over the color. Strengths are first
   guesses.
