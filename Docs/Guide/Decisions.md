@@ -146,6 +146,8 @@ under their subject, with the reason.
 - **The Tower Builder only chooses, Special Floors edits** (Gal): a floor is random or one of the special floors;
   locked floors are gone, a hand-made special floor does the same and can be used on several floors and towers.
 - **Play from here** restarts on that floor after death/win for the whole Play session (testing a boss room).
+- **Looks, sound and feel are tuned by a person in the Inspector** (Gal, 2027-01-02; the rule is in `AGENTS.md`): a
+  person sees and hears things an agent can't check yet.
 - **No setup or rebuild menus** (Gal, 2027-01-02): they built the first scene, prefabs and assets. Those exist now and
   are edited directly; a lost one is restored from Git.
 

@@ -88,6 +88,8 @@ small component rather than growing an existing one.
   them and tests can run them.
 - **Data in ScriptableObjects, not in code.** No magic numbers in gameplay code: tunables go in a `Settings` asset, or
   a `[SerializeField]` with `[Tooltip]` for one component.
+- **What an agent can't judge, a person tunes** (Gal): looks, sound and feel (shapes, widths, fades, volumes, timing) get
+  Inspector fields with plain-words tooltips. The agent picks a reasonable start value and says where the fields are.
 - **Visuals are prefabs**, never built in code. A new kind of object = a new prefab + a slot in a settings asset
   (`EnvironmentPrefabs`).
 - **References are wired in the scene/prefab** (`[SerializeField] private`), not found at runtime (`Find`,
