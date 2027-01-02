@@ -44,9 +44,9 @@ The systems and where they live. One job per component; systems talk through eve
   shows the whole floor (`FixedFit`). Runs on unscaled time.
 - **Vision**: `VisionCone` (on the player) feeds `VisionCone.shader` (darkness and blur, child `Vision Darkness`) and
   sets `Zombie.SetVisibility` (`SightReach` = how far a wall lets the eye see in 720 directions, for both) with the
-  same shape in C#: change both together. Editor: `VisionConeEditor` + `VisionWorld` (a sample world in the Inspector,
-  without Play: a generated floor of the tower with its horde walking; aim, move the player, pick a floor).
-  `PreviewHorde` walks the zombies there and in `PatternPreview`.
+  same shape in C#, a trapezoid (`VisionCone.Clearness`): change both together. Editor: `VisionConeEditor` +
+  `VisionWorld` (a sample world in the Inspector, without Play: a generated floor of the tower with its horde walking;
+  aim, move the player, pick a floor). `PreviewHorde` walks the zombies there and in `PatternPreview`.
 - **Sorting layers**: `Default` (floor, furniture, items, people, zombies) is what the vision darkness dims and blurs;
   `Above Darkness` (player, shots, walls, doors) stays sharp. The blur reads the picture of `Default` from the Camera
   Sorting Layer Texture (`Renderer2D.asset`). A new sprite in front needs `SortingOrders.LayerOf`; a new Light2D must

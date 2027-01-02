@@ -14,6 +14,8 @@ under their subject, with the reason.
 - **Zombies outside the vision cone start fully hidden, and upgrades reveal them** (Gal): first dimly, in the end all
   of them. So seeing is something the player earns in a run. Walls block the cone, and what is outside is too blurred
   to make out furniture (Gal). The circle stays, so a zombie that touches the player was always visible first.
+- **The vision cone is a trapezoid** (Gal, 2027-01-02), to see better close to the player. Its near end is narrower
+  than the circle on purpose: as wide as the circle it made a strange W shape.
 - **The camera always shows the same amount of world** (Gal): it follows the player and shows part of the floor, so
   big floors do not look tiny. `CameraRig` on the Main Camera: `Follow Size` 8 = 16 cells high; mode `FixedFit` still
   shows a whole floor. Bullets and zombies are removed outside the **floor**, not outside the camera (`BulletPool`),
@@ -138,6 +140,8 @@ under their subject, with the reason.
   looks.
 - **Music belongs to the floor template too**, for the same reason; a special floor may have its own. Floors that
   share a track keep it playing across the stairs.
+- **The frozen music does not follow the player's speed** (Gal, 2027-01-02): following it directly, and slowing the
+  music to half speed, were tried and dropped. The tries are on the branch `claude/music-player-speed-98937b`.
 - **All sounds are 2D**: `SoundPlayer` works out side and distance from the player, so the listener sits on the Sound
   prefab and the camera needs none.
 
