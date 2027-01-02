@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -12,10 +13,14 @@ public class HordeEmitter : MonoBehaviour
     /// <summary>Depth speed-up for zombie movement, set by the HordeManager.</summary>
     public static float ZombieSpeedMultiplier = 1f;
 
+    /// <summary>The first zombie that comes out while the player is on the floor (the ones of the head start do not count).</summary>
+    public static event Action<SpawnPoint> Opened;
+
     PatternDefinition pattern;
     SpawnPoint point;
     Bullet zombiePrefab;
     PatternPlayer player;
+    bool zombieCameOut, opened;
 
     public PatternDefinition Pattern => pattern;
     public SpawnPoint Point => point;
@@ -35,7 +40,11 @@ public class HordeEmitter : MonoBehaviour
     void Update()
     {
         var target = PlayerMovement.Instance;
+        zombieCameOut = false;
         Step(Time.deltaTime, target != null ? (Vector2?)target.transform.position : null);
+        if (opened || !zombieCameOut) return;
+        opened = true;
+        Opened?.Invoke(point);
     }
 
     /// <summary>Advance by <paramref name="dt"/> game seconds. <paramref name="target"/> = where the player is.</summary>
@@ -48,10 +57,15 @@ public class HordeEmitter : MonoBehaviour
     void SpawnZombie(ZombieLaunch launch)
     {
         // Curve and acceleration scale with the speed, so a pattern keeps its shape on deeper floors.
+        zombieCameOut = true;
         float m = ZombieSpeedMultiplier;
         var zombie = BulletPool.Spawn(zombiePrefab, launch.Position, launch.Velocity * m, launch.Curve * m, launch.Acceleration * m * m);
         if (launch.Entry.Seconds > 0f && zombie != null) zombie.EnterAlong(launch.Entry.Faster(m));
     }
+
+    // Reset statics when domain reload is disabled (Enter Play Mode options).
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => Opened = null;
 
     void OnDrawGizmos()
     {

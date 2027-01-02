@@ -38,7 +38,7 @@ public class SpecialFloorEditor : Editor
         Title("Zombies");
         Fields("zombies", "hordeSpeedsUp");
         Title("The floor");
-        Fields("template", "environment", "handMade");
+        Fields("template", "environment", "music", "handMade");
         serializedObject.ApplyModifiedProperties();
         DrawFloor();
     }

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ServerRoomFloorSettings
   m_EditorClassIdentifier: Assembly-CSharp::FloorSettings
   environment: {fileID: 11400000, guid: 75de84387471741e5998637837bffd7b, type: 2}
+  music: {fileID: 11400000, guid: a0536b79c08bcdf458e579a13b35d70a, type: 2}
   width: 45
   height: 12
   zoneCount: 4

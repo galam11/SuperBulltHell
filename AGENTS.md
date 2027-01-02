@@ -47,7 +47,7 @@ Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe flo
 
 ## Where we are (status)
 
-_Last updated: 2026-12-26 (Gal + Claude)._
+_Last updated: 2027-01-01 (Ziv)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, hand-made special
 floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -173,6 +173,9 @@ Done:
   the `UpgradePool`, so it can only be found once a safe floor is in the tower.
 - **Screen edge glow** (2026-12-26): the frame of the screen turns blue while time is slow and red when a zombie is within 2 cells; stronger = more.
   Colors, strength, thickness and fade are on `Assets/Prefabs/UI/Screen Edge Glow.prefab`; untick `ScreenEdgeGlow` to turn it off.
+- **Sound** (`feat/sound`, 2027-01-01): Ziv's music and effects ("Frozen Bullets"), only for what already happens in the game. Every floor template and special floor has a `music` track;
+  each track has a frozen twin that fades in after 3 seconds without walking or moving the mouse (`frozenAfterSeconds`) and leaves at once on either. Short pieces for run start, stairs, death and win. All effects, volumes and distances are in `SoundSettings.asset`. Played and approved by Ziv.
+  Ready but not in the project, because nothing in the game uses them yet: reload, shell drop, alarm, barricade, survivor knock, clue found, menu and pause sounds, and the music for the menu and four more levels.
 - **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
   kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
 
@@ -265,7 +268,7 @@ Agreed / likely next:
 3. Tower Builder follow-ups: resize a hand-made floor; preview a template from its own inspector.
 4. Real art: replace the placeholder shapes inside the prefabs (`Assets/Prefabs/Environment`, `SpawnPoints`,
    `Decals`) using `Assets/ThirdParty`. Its FBX models need rendering to top-down sprites first; its sprites are ready.
-   Still missing: zombie voices, gunshot, music, server racks, elevator. The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
+   Still missing: server racks, elevator. The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
 5. **Assignment 8 - Storytelling** (whole team, due Sunday 2026-12-20, 12:00): the story document is drafted. Still to do:
    pick the game's name (working title: Zombie Tower Descent), put story elements in the prototype, record a
    prototype video and add its link to the document, submit.
@@ -305,6 +308,8 @@ Later (from the design doc):
   **floor**, not outside the camera (`BulletPool`), so the horde goes on where nobody looks.
 - **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
   (`Assets/Prefabs/`): swap sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.
+- **Music belongs to the floor template too**, for the same reason; a special floor may have its own. Floors that share a track keep it playing across the stairs.
+- **All sounds are 2D**: `SoundPlayer` works out side and distance from the player, so the listener sits on the Sound prefab and the camera needs none.
 - **The look belongs to the floor template, not to the tower** (Gal): the tower only holds what is about the tower. The old "Look" row per section is gone.
 - **Look order for a floor**: template `environment` > the view's
   `defaultPrefabs`, slot by slot (a look may leave slots empty). Special floors: their own look first, then the same order, then the template of the section they are in.
@@ -558,12 +563,16 @@ Style:
   wall spawns (its wall row must face the top/bottom wall), so AgainstWall stamps are never turned by `RoomPlacer`.
 - **Screen edge glow**: `ScreenEdgeGlow` (`Scripts/UI/`, on a uGUI overlay prefab under `UI` in the scene) only displays: reads `Time.timeScale` and
   `ZombieProximityEffector.Influence` (red works also while that component is off). Editor: `ScreenEdgeGlowSetup` (menu Set Up Screen Edge Glow).
+- **Sound (`Assets/Scripts/Audio/`, prefab `Assets/Prefabs/Audio/Sound.prefab`)**: `GameSounds` (listens to the game's events, picks the sound), `SoundPlayer` (voices, side, distance), `SoundLoop` (heartbeat, horde, frozen air),
+  `MusicPlayer` + `MusicDeck` (a track and its frozen twin in step, fades by how long the player and the mouse are still). Data: `SoundSettings` (`SoundCue`s, volumes), `MusicTrack` (`Assets/Settings/Music`). Recordings: `Assets/Audio`.
+  Editor: `SoundSetup` (menu Set Up Sound, creates only what is missing). New sound: a `SoundCue` in `SoundSettings` + one line in `GameSounds`.
 - **Dev tools**: `DevHotkeys` (R regenerate, Tab `DebugView`, P `PathAutopilot`), `FloorPreview` (edit-mode Scene-view preview with seed/floor context menu), `FloorDebugGizmos`.
-- **Statics**: `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
+- **Statics**: `HordeEmitter.Opened`, `Boss.Appeared/WasShot/Died` (events), `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
 `Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 (one CC BY pack: VNB-Leo), each with its license; list new packs in `CREDITS.md`.
-`Assets/Scripts/`: `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `SpecialFloors/`, `Pickups/`, `Items/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
+`Assets/Audio/`: the team's own music and effects.
+`Assets/Scripts/`: `Audio/`, `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `SpecialFloors/`, `Pickups/`, `Items/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI
 

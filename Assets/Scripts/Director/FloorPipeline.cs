@@ -15,6 +15,8 @@ public class GeneratedFloor
     public TowerRules Rules;
     /// <summary>Prefab set to build this floor from (section override, else the template's). Null = the scene default.</summary>
     public EnvironmentPrefabs Environment;
+    /// <summary>The special floor's own music, else the template's. Null = none.</summary>
+    public MusicTrack Music => Special != null && Special.music != null ? Special.music : Template != null ? Template.music : null;
     /// <summary>Tower section name, empty without a tower.</summary>
     public string SectionName = "";
     /// <summary>Floors in the tower, 0 = endless (no tower).</summary>

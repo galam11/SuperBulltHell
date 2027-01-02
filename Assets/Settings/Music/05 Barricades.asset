@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 356d9f6054891b346963b92bd2ee900d, type: 3}
+  m_Name: 05 Barricades
+  m_EditorClassIdentifier: Assembly-CSharp::MusicTrack
+  loop: {fileID: 8300000, guid: ada515a901e32744ab2c8239c8f8c786, type: 3}
+  frozenLoop: {fileID: 8300000, guid: ec2baab9066579c4f9225ea739054c28, type: 3}
+  volume: 1
