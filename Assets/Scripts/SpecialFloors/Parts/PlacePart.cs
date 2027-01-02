@@ -45,8 +45,7 @@ public class PlacePart : FloorPart
             wait = part.againAfterSeconds;
             if (placed.TryGetComponent<Npc>(out var person)) person.Begin(floor);
             if (!placed.TryGetComponent<Desk>(out var desk)) return;
-            var template = floor.Floor.Template;
-            desk.Init(floor.Floor.Grid, template.deskHp, template.deskShove);
+            desk.Init(floor.Floor.Grid, floor.Floor.Template);
             floor.Floor.Grid.DeskCells.Add(cell);
         }
 

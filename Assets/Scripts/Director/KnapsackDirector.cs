@@ -12,9 +12,10 @@ using UnityEngine;
 /// </summary>
 public static class KnapsackDirector
 {
-    /// <param name="template">Optional: only patterns it allows are considered.</param>
+    /// <summary>Choose the patterns. What they cost is summed by <see cref="Place"/>, once it is known which ones fit.</summary>
+    /// <param name="template">Only patterns it allows are considered.</param>
     public static DirectorResult Choose(FloorGrid grid, int budget, int zoneDensityCap, TowerRules rules,
-        System.Random rng, FloorSettings template = null)
+        System.Random rng, FloorSettings template)
     {
         var result = new DirectorResult
         {
@@ -35,7 +36,7 @@ public static class KnapsackDirector
         foreach (var pattern in rules.patterns)
         {
             if (pattern == null) continue;
-            if (template != null && !template.Allows(pattern)) continue;
+            if (!template.Allows(pattern)) continue;
             int available = pattern.placement switch
             {
                 PatternPlacement.Wall => wallPoints,
@@ -91,12 +92,6 @@ public static class KnapsackDirector
         }
 
         result.Picks.Reverse();
-        foreach (var pick in result.Picks)
-        {
-            result.Spent += pick.Pattern.cost;
-            result.DensityUsed += pick.Pattern.density;
-            result.TotalValue += pick.Value;
-        }
         return result;
     }
 
@@ -106,9 +101,6 @@ public static class KnapsackDirector
     /// </summary>
     public static void Place(DirectorResult result, FloorGrid grid, int zoneDensityCap, System.Random rng)
     {
-        foreach (var zone in grid.Zones) zone.Density = 0;
-        foreach (var point in grid.SpawnPoints) point.InUse = false;
-
         var order = new List<DirectorPick>(result.Picks);
         order.Sort((a, b) =>
         {
@@ -135,10 +127,7 @@ public static class KnapsackDirector
             }
         }
 
-        // Refund what could not be placed so the numbers on the HUD are honest.
-        result.Spent = 0;
-        result.DensityUsed = 0;
-        result.TotalValue = 0f;
+        // Count only what was placed, so the numbers on the HUD are honest.
         foreach (var pick in result.Picks)
         {
             if (!pick.Placed) continue;

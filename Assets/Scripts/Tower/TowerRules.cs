@@ -82,13 +82,4 @@ public class TowerRules
 
     public float LingerMultiplier(float secondsOnFloor) =>
         Mathf.Min(lingerMaxMultiplier, 1f + Mathf.Max(0f, secondsOnFloor - lingerGrace) / lingerRamp);
-
-    /// <summary>The pattern with this asset name, or null.</summary>
-    public PatternDefinition Find(string patternName)
-    {
-        if (string.IsNullOrEmpty(patternName) || patterns == null) return null;
-        foreach (var pattern in patterns)
-            if (pattern != null && pattern.name == patternName) return pattern;
-        return null;
-    }
 }

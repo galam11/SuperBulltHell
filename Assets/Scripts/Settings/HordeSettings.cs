@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>Zombie body and movement tuning. The player prefab uses the same body size.</summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Settings/Horde", fileName = "HordeSettings")]
@@ -8,7 +7,6 @@ public class HordeSettings : ScriptableObject
     [Tooltip("Zombie AND player body size (width, length). They are the same size.")]
     public Vector2 bodySize = new(0.45f, 0.6f);
     [Tooltip("Minimum empty space between two zombies.")]
-    [FormerlySerializedAs("gap")]
     [Min(0f)] public float zombieGap = 0.15f;
     [Tooltip("Base zombie speed (units / game second). Patterns scale this.")]
     [Min(0.1f)] public float baseSpeed = 2.4f;

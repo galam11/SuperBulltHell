@@ -75,7 +75,7 @@ public class PlayerHealth : MonoBehaviour
         Changed?.Invoke(Hp);
     }
 
-    void OnHit(int _)
+    void OnHit()
     {
         if (Invincible || IsDead) return;
         if (Armor > 0)

@@ -125,8 +125,8 @@ public class FloorLayoutTools
         // The floor type's own list, or every pattern in the tower when that list is empty.
         bool ownList = template.allowedPatterns != null && template.allowedPatterns.Length > 0;
         var choices = new List<PatternDefinition> { null };
-        choices.AddRange((ownList ? template.allowedPatterns : rules.patterns.ToArray()).Where(p => p != null).Distinct());
-        var current = spawn.FindPattern(rules);
+        choices.AddRange((ownList ? template.allowedPatterns : rules.patterns).Where(p => p != null).Distinct());
+        var current = spawn.hordePattern != null ? spawn.hordePattern : null; // a missing asset counts as (none)
         if (!choices.Contains(current)) choices.Add(current); // picked earlier, not allowed here any more
 
         EditorGUI.BeginChangeCheck();
@@ -145,7 +145,7 @@ public class FloorLayoutTools
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(owner, "Edit spawn");
-            spawn.SetPattern(pattern);
+            spawn.hordePattern = pattern;
             spawn.startDelay = delay;
             spawn.partnerIndex = partner;
             EditorUtility.SetDirty(owner);

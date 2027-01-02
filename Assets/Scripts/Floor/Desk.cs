@@ -57,14 +57,14 @@ public class Desk : MonoBehaviour
         }
     }
 
-    /// <summary>Set up a freshly placed desk for <paramref name="floor"/>.</summary>
-    public void Init(FloorGrid floor, int hitPoints, float shoveDistance)
+    /// <summary>Set up a freshly placed desk for <paramref name="floor"/>. <paramref name="template"/> has the numbers it does not set itself.</summary>
+    public void Init(FloorGrid floor, FloorSettings template)
     {
         grid = floor;
         if (body != null) baseColor = body.color;
         halfSize = Footprint.size * 0.5f;
-        hp = maxHp = Mathf.Max(1, ownHitPoints > 0 ? ownHitPoints : hitPoints);
-        shove = ownShove > 0f ? ownShove : shoveDistance;
+        hp = maxHp = Mathf.Max(1, ownHitPoints > 0 ? ownHitPoints : template.deskHp);
+        shove = ownShove > 0f ? ownShove : template.deskShove;
     }
 
     /// <summary>Turned closer to 90 or 270 degrees than to 0 or 180: width and height swap.</summary>
@@ -84,7 +84,7 @@ public class Desk : MonoBehaviour
     }
 
     /// <summary>True if a circle touches this desk.</summary>
-    public bool Overlaps(Vector2 point, float radius)
+    bool Overlaps(Vector2 point, float radius)
     {
         Rect r = Rect;
         Vector2 closest = new(Mathf.Clamp(point.x, r.xMin, r.xMax), Mathf.Clamp(point.y, r.yMin, r.yMax));
@@ -129,7 +129,6 @@ public class Desk : MonoBehaviour
 
     void Break(Vector2 direction)
     {
-        if (broken) return;
         broken = true;
         All.Remove(this); // free the space this frame, Destroy happens at frame end
         if (DecalLayer.Instance != null) DecalLayer.Instance.AddDebris(Rect, debrisColor.a > 0f ? debrisColor : baseColor);

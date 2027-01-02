@@ -6,12 +6,13 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// The player's hand: aims with the mouse (or right stick) and fires the equipped <see cref="WeaponDefinition"/> with
 /// left click (or right trigger). The last shot throws the weapon away; the player is then unarmed until
-/// <see cref="WeaponPicker"/> finds a new one.
+/// <see cref="PickupCollector"/> picks up a new one.
 /// </summary>
 [RequireComponent(typeof(PlayerStats))]
 public class PlayerShooter : MonoBehaviour
 {
-    [SerializeField] PlayerSettings settings;
+    [Tooltip("Weapon in hand at the start of every run. Empty = unarmed.")]
+    [SerializeField] WeaponDefinition startingWeapon;
     [Tooltip("Child that draws the held weapon.")]
     [SerializeField] WeaponView weaponView;
     [SerializeField] PlayerShot shotPrefab;
@@ -48,11 +49,7 @@ public class PlayerShooter : MonoBehaviour
     }
 
     /// <summary>Start of a run: back to the first weapon, fully loaded.</summary>
-    public void EquipStartingWeapon()
-    {
-        var weapon = settings != null ? settings.startingWeapon : null;
-        Equip(weapon, weapon != null ? weapon.ammo : 0);
-    }
+    public void EquipStartingWeapon() => Equip(startingWeapon, startingWeapon != null ? startingWeapon.ammo : 0);
 
     /// <summary>Hold a weapon with this much ammo (null = unarmed). The old one is gone.</summary>
     public void Equip(WeaponDefinition weapon, int ammo)

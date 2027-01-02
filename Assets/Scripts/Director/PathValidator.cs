@@ -10,13 +10,14 @@ public static class PathValidator
 {
     static readonly Vector2Int[] Steps = { Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down };
 
-    /// <summary>Mark cells within <paramref name="radius"/> of active spawn mouths.</summary>
-    public static bool[] DangerMap(FloorGrid grid, IEnumerable<SpawnPoint> active, float radius)
+    /// <summary>Mark cells within <paramref name="radius"/> of the mouths of spawn points in use.</summary>
+    public static bool[] DangerMap(FloorGrid grid, float radius)
     {
         var danger = new bool[grid.Width * grid.Height];
         float r2 = radius * radius;
-        foreach (var point in active)
+        foreach (var point in grid.SpawnPoints)
         {
+            if (!point.InUse) continue;
             // Look a little into the room for wall spawns, centered for vents.
             Vector2 center = point.Mouth + point.Inward * 0.5f;
             int minX = Mathf.FloorToInt(center.x - radius), maxX = Mathf.FloorToInt(center.x + radius);

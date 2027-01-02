@@ -69,7 +69,7 @@ public class PlayerItems : MonoBehaviour
     }
 
     /// <summary>Use the item in the pocket. It stays there if it would be wasted.</summary>
-    public void UsePocket()
+    void UsePocket()
     {
         if (Pocket == null || !CanApply(Pocket)) return;
         var item = Pocket;

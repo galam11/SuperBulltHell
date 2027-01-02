@@ -1,6 +1,7 @@
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using static InspectorGUI;
 
 /// <summary>
 /// Inspector for <see cref="ItemDefinition"/> (also shown inside the Item Builder): picture, story, how it is used, its effects and its
@@ -24,22 +25,22 @@ public class ItemDefinitionEditor : Editor
         serializedObject.Update();
         Title("Picture");
         DrawPicture(GUILayoutUtility.GetRect(10f, PictureHeight, GUILayout.ExpandWidth(true)), Item);
-        Fields("picture", "pictureTint", "size");
+        Fields(serializedObject, "picture", "pictureTint", "size");
         Title("Story");
-        Fields("story");
+        Fields(serializedObject, "story");
         Title("At once");
         PartListGUI.Draw(serializedObject.FindProperty("effects"), typeof(ItemEffect), "Effect", "Add effect");
         Title("Rules: when something happens");
         DrawRules();
         Title("Use");
-        Fields("use");
+        Fields(serializedObject, "use");
         if (Item.KeepsWorking)
         {
             DrawDuration(serializedObject.FindProperty("lasts"), "Works for");
-            Fields("maxCopies");
+            Fields(serializedObject, "maxCopies");
         }
         serializedObject.ApplyModifiedProperties();
-        DrawPickup();
+        PickupPrefab(ref pickup, () => ItemPickupPrefabs.FindOrCreate(Item), "item");
     }
 
     /// <summary>Draw an item's picture as big as fits, in its own proportions.</summary>
@@ -47,15 +48,10 @@ public class ItemDefinitionEditor : Editor
     {
         var sprite = item.picture;
         if (sprite == null) return;
-        var old = GUI.color;
-        GUI.color = item.pictureTint;
-        var texture = sprite.texture;
         var part = sprite.rect;
         float scale = Mathf.Min(area.width / part.width, area.height / part.height);
         var size = part.size * scale;
-        GUI.DrawTextureWithTexCoords(new Rect(area.center - size * 0.5f, size), texture,
-            new Rect(part.x / texture.width, part.y / texture.height, part.width / texture.width, part.height / texture.height));
-        GUI.color = old;
+        SpriteGUI.Draw(new Rect(area.center - size * 0.5f, size), sprite, part, item.pictureTint);
     }
 
     void DrawSummary()
@@ -120,27 +116,5 @@ public class ItemDefinitionEditor : Editor
         EditorGUILayout.PropertyField(lifetime, new GUIContent(label));
         if (lifetime.intValue == (int)ItemLifetime.Seconds) EditorGUILayout.PropertyField(duration.FindPropertyRelative("seconds"));
         if (lifetime.intValue == (int)ItemLifetime.UntilEvent) EditorGUILayout.PropertyField(duration.FindPropertyRelative("until"));
-    }
-
-    void DrawPickup()
-    {
-        Title("In the world");
-        if (pickup != null)
-        {
-            using (new EditorGUI.DisabledScope(true)) EditorGUILayout.ObjectField("Pickup prefab", pickup, typeof(GameObject), false);
-        }
-        else if (GUILayout.Button("Make pickup prefab")) pickup = ItemPickupPrefabs.FindOrCreate(Item);
-        EditorGUILayout.LabelField("Drop this item into a group of a desk's or tile's Object Spawn to make it appear there.", EditorStyles.wordWrappedMiniLabel);
-    }
-
-    static void Title(string text)
-    {
-        EditorGUILayout.Space(8);
-        EditorGUILayout.LabelField(text, EditorStyles.boldLabel);
-    }
-
-    void Fields(params string[] names)
-    {
-        foreach (string field in names) EditorGUILayout.PropertyField(serializedObject.FindProperty(field));
     }
 }

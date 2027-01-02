@@ -1,44 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
-
-/// <summary>Which wall a spawn point sits in (or Inside for vents).</summary>
-public enum WallSide { Top, Bottom, Left, Right, Inside }
-
-/// <summary>A spawn point on a fixed floor and the horde pattern it fires .</summary>
-[Serializable]
-public class SpawnSpec
-{
-    public SpawnKind kind = SpawnKind.Door;
-    [Tooltip("First cell: the wall cell for wall spawns, the floor cell for vents.")]
-    public Vector2Int cell;
-    [Min(1)] public int width = 1;
-    public WallSide side = WallSide.Top;
-    [Tooltip("Horde pattern that comes out here. Empty = this spawn stays idle.")]
-    public PatternDefinition hordePattern;
-    [Tooltip("Floors made before patterns were assets stored a name; used only while Horde Pattern is empty.")]
-    [FormerlySerializedAs("pattern")]
-    [HideInInspector] public string oldPatternName = "";
-    [Tooltip("Index of the second spawn for two-point patterns (Crossfire). -1 = none.")]
-    [FormerlySerializedAs("partner")]
-    public int partnerIndex = -1;
-    [Tooltip("Game seconds before the first zombie. Negative = random (HordeSettings.startDelay).")]
-    public float startDelay = -1f;
-
-    public bool HasPattern => !string.IsNullOrEmpty(PatternName);
-    public string PatternName => hordePattern != null ? hordePattern.name : oldPatternName;
-
-    /// <summary>The pattern to play, looking up an old name in the director's list. Null = idle.</summary>
-    public PatternDefinition FindPattern(TowerRules rules) =>
-        hordePattern != null ? hordePattern : rules.Find(oldPatternName);
-
-    public void SetPattern(PatternDefinition pattern)
-    {
-        hordePattern = pattern;
-        oldPatternName = "";
-    }
-}
 
 /// <summary>
 /// A whole floor as plain serializable data: cells, desks, entrance/exit, spawns and their patterns, and the rooms on it.
@@ -51,7 +13,6 @@ public class FloorLayout
     public int height;
     [Tooltip("Zones split the columns between the pads; WallGap rows and the density cap use them.")]
     [Min(1)] public int zoneCount = 3;
-    [FormerlySerializedAs("padColumns")]
     [Min(2)] public int clearColumns = 4;
     public CellType[] cells = Array.Empty<CellType>();
     public List<Vector2Int> desks = new();
@@ -141,7 +102,7 @@ public class FloorLayout
             {
                 if (!pick.Placed || pick.Point == null) continue;
                 var spec = layout.spawns[index[pick.Point]];
-                spec.SetPattern(pick.Pattern);
+                spec.hordePattern = pick.Pattern;
                 if (pick.Partner != null) spec.partnerIndex = index[pick.Partner];
             }
         return layout;
@@ -269,7 +230,7 @@ public class FloorLayout
     }
 
     /// <summary>Nothing stands on the cell any more: no wall, glass, desk, blocking furniture (the whole piece) or vent. Flat pieces stay.</summary>
-    public void EmptyCell(Vector2Int cell)
+    void EmptyCell(Vector2Int cell)
     {
         Set(cell.x, cell.y, CellType.Floor);
         desks.Remove(cell);
@@ -295,7 +256,7 @@ public class FloorLayout
         return -1;
     }
 
-    /// <summary>Remove a spawn and fix partnerIndex indices that pointed past it.</summary>
+    /// <summary>Remove a spawn and fix partner indices that pointed past it.</summary>
     public void RemoveSpawn(int index)
     {
         if (index < 0 || index >= spawns.Count) return;

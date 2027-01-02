@@ -5,21 +5,19 @@ using UnityEngine;
 public class GeneratedFloor
 {
     public int FloorNumber;
-    /// <summary>No horde on this floor.</summary>
-    public bool NoZombies;
     /// <summary>What makes this floor special, or null on a normal floor.</summary>
     public SpecialFloor Special;
     /// <summary>Template the floor came from (desk tuning etc.). </summary>
     public FloorSettings Template;
     /// <summary>Horde rules of the tower this floor belongs to.</summary>
     public TowerRules Rules;
-    /// <summary>Prefab set to build this floor from (section override, else the template's). Null = the scene default.</summary>
+    /// <summary>Prefab set to build this floor from (the special floor's own, else the template's). Null = the scene default.</summary>
     public EnvironmentPrefabs Environment;
     /// <summary>The special floor's own music, else the template's. Null = none.</summary>
     public MusicTrack Music => Special != null && Special.music != null ? Special.music : Template != null ? Template.music : null;
-    /// <summary>Tower section name, empty without a tower.</summary>
+    /// <summary>Tower section name, empty on a special floor.</summary>
     public string SectionName = "";
-    /// <summary>Floors in the tower, 0 = endless (no tower).</summary>
+    /// <summary>Floors in the tower.</summary>
     public int TowerFloorCount;
     /// <summary>True when the floor is a fixed, hand-painted layout (no director).</summary>
     public bool IsHandMade;
@@ -27,6 +25,7 @@ public class GeneratedFloor
     public int Attempts;
     public bool UsedEmptyLayout;
     public FloorGrid Grid;
+    /// <summary>The horde of this floor, null = no zombies.</summary>
     public DirectorResult Director;
     public bool[] DangerCells;
     public List<Vector2Int> SafePath;
@@ -43,8 +42,8 @@ public static class FloorPipeline
     public static GeneratedFloor Generate(int floor, int seed, FloorSettings template, RunSettings run,
         TowerRules rules, TowerSection section, bool noZombies)
     {
-        var result = new GeneratedFloor { FloorNumber = floor, NoZombies = noZombies, Seed = seed, Template = template, Rules = rules,
-            Environment = template != null ? template.environment : null };
+        var result = new GeneratedFloor { FloorNumber = floor, Seed = seed, Template = template, Rules = rules,
+            Environment = template.environment };
         int zoneDensityCap = rules.ZoneDensityCapFor(floor, section);
         int budget = template.AdjustBudget(rules.BudgetFor(floor, section));
 
@@ -55,16 +54,13 @@ public static class FloorPipeline
             var grid = FloorGenerator.Generate(template, rng, obstacles: !fallback, extraSpawnRooms: rules.ExtraSpawnRoomsFor(floor));
 
             DirectorResult picks = null;
-            var active = new List<SpawnPoint>();
-            if (!result.NoZombies)
+            if (!noZombies)
             {
                 picks = KnapsackDirector.Choose(grid, budget, zoneDensityCap, rules, rng, template);
                 KnapsackDirector.Place(picks, grid, zoneDensityCap, rng);
-                foreach (var point in grid.SpawnPoints)
-                    if (point.InUse) active.Add(point);
             }
 
-            var danger = PathValidator.DangerMap(grid, active, run.dangerRadius);
+            var danger = PathValidator.DangerMap(grid, run.dangerRadius);
             var path = PathValidator.FindSafePath(grid, danger);
 
             result.Grid = grid;
@@ -92,17 +88,16 @@ public static class FloorPipeline
         if (objects != null) grid.ObjectCells.AddRange(objects.BlockedCells());
         var result = new GeneratedFloor
         {
-            FloorNumber = floor, NoZombies = noZombies, Template = template, Rules = rules, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsHandMade = true,
+            FloorNumber = floor, Template = template, Rules = rules, Environment = template != null ? template.environment : null, Grid = grid, Attempts = 1, IsHandMade = true,
         };
 
-        var active = new List<SpawnPoint>();
         if (!noZombies)
         {
             var picks = new DirectorResult { DensityCap = grid.Zones.Count * rules.ZoneDensityCapFor(floor, section) };
             for (int i = 0; i < layout.spawns.Count; i++)
             {
                 var spec = layout.spawns[i];
-                var pattern = spec.FindPattern(rules);
+                var pattern = spec.hordePattern;
                 if (pattern == null) continue;
 
                 var point = grid.SpawnPoints[i];
@@ -124,11 +119,9 @@ public static class FloorPipeline
             }
             picks.Budget = picks.Spent;
             result.Director = picks;
-            foreach (var point in grid.SpawnPoints)
-                if (point.InUse) active.Add(point);
         }
 
-        result.DangerCells = PathValidator.DangerMap(grid, active, run.dangerRadius);
+        result.DangerCells = PathValidator.DangerMap(grid, run.dangerRadius);
         result.SafePath = PathValidator.FindSafePath(grid, result.DangerCells);
         return result;
     }

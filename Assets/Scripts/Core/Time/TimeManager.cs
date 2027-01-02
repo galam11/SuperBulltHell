@@ -4,7 +4,6 @@ using UnityEngine;
 /// Owns Time.timeScale. Every frame it asks all <see cref="TimeEffector"/>s for their influence,
 /// takes the strongest one, and blends time between <c>slowTimeScale</c> (nothing pushing)
 /// and <c>fullTimeScale</c> (full push). Anything on Time.deltaTime (zombies, emitters) slows with it.
-/// Also scales the physics step so slowed physics stays smooth.
 /// </summary>
 [DefaultExecutionOrder(100)] // after effectors have measured this frame
 public class TimeManager : MonoBehaviour
@@ -19,14 +18,6 @@ public class TimeManager : MonoBehaviour
     [Tooltip("How fast time scale follows the target. Higher = snappier.")]
     [SerializeField, Min(0f)] float blendSpeed = 12f;
 
-    [Header("Physics")]
-    [Tooltip("Shrink the physics step with time scale so slowed physics stays smooth.")]
-    [SerializeField] bool scalePhysicsStep = true;
-
-    float baseFixedDeltaTime;
-
-    /// <summary>Strongest influence this frame, 0..1.</summary>
-    public float Influence { get; private set; }
     /// <summary>The effector that won this frame (null if none pushes).</summary>
     public TimeEffector Strongest { get; private set; }
 
@@ -38,17 +29,9 @@ public class TimeManager : MonoBehaviour
     public float MovingFactor { get; set; } = 1f;
     public float BlendSpeed => blendSpeed;
 
-    void Awake()
-    {
-        Instance = this;
-        baseFixedDeltaTime = Time.fixedDeltaTime;
-    }
+    void Awake() => Instance = this;
 
-    void OnDisable()
-    {
-        Time.timeScale = 1f;
-        Time.fixedDeltaTime = baseFixedDeltaTime;
-    }
+    void OnDisable() => Time.timeScale = 1f;
 
     void OnDestroy()
     {
@@ -73,7 +56,6 @@ public class TimeManager : MonoBehaviour
                 winner = effectors[i];
             }
         }
-        Influence = strongest;
         Strongest = winner;
 
         float moving = fullTimeScale * MovingFactor;
@@ -82,7 +64,6 @@ public class TimeManager : MonoBehaviour
         float scale = Blend(Time.timeScale, target, blendSpeed, Time.unscaledDeltaTime);
 
         Time.timeScale = Mathf.Max(0.01f, scale);
-        if (scalePhysicsStep) Time.fixedDeltaTime = baseFixedDeltaTime * Time.timeScale;
     }
 
     /// <summary>One step of the time scale following its target (also used by the weapon preview).</summary>

@@ -12,7 +12,7 @@ public enum FloorStartReason { RunStart, Descend, Regenerate }
 /// </summary>
 public class RunManager : MonoBehaviour
 {
-    enum State { Playing, Descending, Dying, Won }
+    enum State { Playing, Descending, Dying, Won, Stopped }
 
     [SerializeField] RunSettings settings;
     [SerializeField] LevelGenerator level;
@@ -26,7 +26,6 @@ public class RunManager : MonoBehaviour
     [SerializeField, Min(0.05f)] float exitRadius = 0.45f;
 
     public int FloorNumber { get; private set; } = 1;
-    /// <summary>Floors in the tower, 0 = endless.</summary>
     public int TotalFloors => level != null ? level.TotalFloors : 0;
     public int BestFloor { get; private set; } = 1;
     public GeneratedFloor Current => level != null ? level.Current : null;
@@ -62,7 +61,7 @@ public class RunManager : MonoBehaviour
     {
         // Tower Builder "Play from here": this Play session starts (and restarts) on that floor.
         int requested = DevStartFloor.Consume();
-        if (requested > 0) startFloor = TotalFloors > 0 ? Mathf.Min(requested, TotalFloors) : requested;
+        if (requested > 0) startFloor = Mathf.Min(requested, TotalFloors);
         StartRun();
     }
 
@@ -90,6 +89,11 @@ public class RunManager : MonoBehaviour
     {
         int seed = unchecked(runSeed + FloorNumber * 7919 + regenerations * 104729);
         var floor = level.Generate(FloorNumber, seed);
+        if (floor == null)
+        {
+            StopPlaying();
+            return;
+        }
         horde.Spawn(floor);
         spawner.Spawn(floor.Grid);
 
@@ -98,8 +102,18 @@ public class RunManager : MonoBehaviour
         FloorStarted?.Invoke(floor, reason);
     }
 
+    /// <summary>The tower is not set up (the LevelGenerator said what is wrong): nothing goes on until Play is started again.</summary>
+    void StopPlaying()
+    {
+        state = State.Stopped;
+        health.Invincible = true;
+        if (shooter != null) shooter.CanShoot = false;
+        horde.Clear();
+    }
+
     void Update()
     {
+        if (state == State.Stopped) return;
         if (state != State.Playing)
         {
             if (Time.unscaledTime < stateUntil) return;

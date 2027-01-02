@@ -26,7 +26,7 @@ public abstract class DefinitionWindow<T> : EditorWindow where T : ScriptableObj
     /// <summary>The asset's prefab in the world (deleted together with it), or null.</summary>
     protected abstract GameObject FindPickup(T asset);
 
-    protected virtual void OnEnable()
+    void OnEnable()
     {
         wantsMouseMove = true;
         Refresh();

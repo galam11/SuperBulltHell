@@ -9,8 +9,6 @@ public class ObjectSpawner : MonoBehaviour
 {
     /// <summary>Objects on objects on objects: stop there, so a prefab that spawns itself can't go on forever.</summary>
     const int MaxStackedRounds = 3;
-    /// <summary>A tower without sections has no last floor: from here on it counts as fully deep.</summary>
-    const int EndlessDeepFloor = 10;
 
     [SerializeField] RunManager run;
 
@@ -63,12 +61,9 @@ public class ObjectSpawner : MonoBehaviour
         }
     }
 
-    /// <summary>0 on the first floor, 1 on the last.</summary>
-    static float Depth(GeneratedFloor floor)
-    {
-        int last = floor.TowerFloorCount > 1 ? floor.TowerFloorCount : EndlessDeepFloor;
-        return Mathf.Clamp01((floor.FloorNumber - 1f) / (last - 1f));
-    }
+    /// <summary>0 on the first floor (also when it is the only one), 1 on the last.</summary>
+    static float Depth(GeneratedFloor floor) =>
+        floor.TowerFloorCount > 1 ? Mathf.Clamp01((floor.FloorNumber - 1f) / (floor.TowerFloorCount - 1f)) : 0f;
 
     GameObject Create(ObjectPlacement placement, GeneratedFloor floor)
     {
@@ -77,7 +72,7 @@ public class ObjectSpawner : MonoBehaviour
 
         if (created.TryGetComponent<Desk>(out var blocker))
         {
-            blocker.Init(floor.Grid, floor.Template.deskHp, floor.Template.deskShove);
+            blocker.Init(floor.Grid, floor.Template);
             floor.Grid.DeskCells.Add(FloorGrid.CellOf(placement.Position)); // rows of zombies open around it
         }
         else if (!created.TryGetComponent<LooseItem>(out var loose))

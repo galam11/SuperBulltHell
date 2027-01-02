@@ -19,9 +19,9 @@ public static class RoomPlacer
     /// <summary>When a stamp finds no spot, another stamp is picked, up to this many times per room.</summary>
     const int StampsPerRoom = 3;
 
-    /// <summary>Place the rooms. Returns how many were placed.</summary>
+    /// <summary>Place the rooms.</summary>
     /// <param name="extraSpawnRooms">Rooms with spawns on top of the template's numbers (deeper floors get more).</param>
-    public static int Place(FloorGrid grid, FloorSettings template, System.Random rng, bool[] reserved, bool[] occupied,
+    public static void Place(FloorGrid grid, FloorSettings template, System.Random rng, bool[] reserved, bool[] occupied,
         int extraSpawnRooms = 0)
     {
         int w = grid.Width, h = grid.Height;
@@ -31,22 +31,16 @@ public static class RoomPlacer
         // The template's own rooms first, so a deep floor full of extra spawns still looks like its area.
         int ownRooms = FloorGenerator.Range(rng, template.roomsMin, Mathf.Max(template.roomsMin, template.roomsMax));
         int roomCount = ownRooms + extraSpawnRooms;
-        int placed = 0;
 
         for (int i = 0; i < roomCount; i++)
         {
             for (int pick = 0; pick < StampsPerRoom; pick++)
             {
                 var stamp = PickStamp(template.roomStamps, rng, mustHaveSpawns: i < template.spawnRoomsMin || i >= ownRooms);
-                if (stamp == null) return placed;
-                if (TryPlace(grid, stamp, rng, firstColumn, lastColumn, reserved, occupied, roomCells))
-                {
-                    placed++;
-                    break;
-                }
+                if (stamp == null) return;
+                if (TryPlace(grid, stamp, rng, firstColumn, lastColumn, reserved, occupied, roomCells)) break;
             }
         }
-        return placed;
     }
 
     static bool TryPlace(FloorGrid grid, RoomStamp stamp, System.Random rng, int firstColumn, int lastColumn,

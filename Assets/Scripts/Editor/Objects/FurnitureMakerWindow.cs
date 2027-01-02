@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Window for new <see cref="Furniture"/>: drop a 3D model or a picture, pick its size in cells, create. The new prefab shows up in the
-/// Furniture brush of room stamps and the Tower Builder.
+/// Furniture brush of room stamps and the Special Floors window.
 /// </summary>
 public class FurnitureMakerWindow : EditorWindow
 {

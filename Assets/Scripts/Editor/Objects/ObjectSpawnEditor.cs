@@ -62,7 +62,7 @@ public class ObjectSpawnEditor : Editor
                 EditorGUILayout.PropertyField(choices.GetArrayElementAtIndex(i), GUIContent.none);
                 if (GUILayout.Button("X", GUILayout.Width(22f))) choices.DeleteArrayElementAtIndex(i--);
             }
-        DropBar("Drop prefabs, weapons or items here, or click to add an empty line", choices, Add);
+        DropBar("Drop prefabs, weapons or items here, or click to add an empty line", choices);
 
         float total = group.TotalPercent;
         if (total > 100f) EditorGUILayout.HelpBox($"The chances add up to {total:0}%: they are scaled down to 100%.", MessageType.Warning);
@@ -79,10 +79,10 @@ public class ObjectSpawnEditor : Editor
         EditorGUILayout.LabelField($"Halfway down: {rule.ScatteredPercent(0.5f):0}% land anywhere instead of beside it", EditorStyles.miniLabel);
     }
 
-    static void DropBar(string text, SerializedProperty list, System.Action<SerializedProperty, GameObject> add)
+    static void DropBar(string text, SerializedProperty choices)
     {
         var area = GUILayoutUtility.GetRect(0f, 24f, GUILayout.ExpandWidth(true));
-        if (GUI.Button(area, text)) add(list, null);
+        if (GUI.Button(area, text)) Add(choices, null);
         var e = Event.current;
         if (e.type is not (EventType.DragUpdated or EventType.DragPerform) || !area.Contains(e.mousePosition)) return;
         DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
@@ -90,8 +90,8 @@ public class ObjectSpawnEditor : Editor
         {
             DragAndDrop.AcceptDrag();
             foreach (var dropped in DragAndDrop.objectReferences)
-                if (dropped is GameObject prefab && PrefabUtility.IsPartOfPrefabAsset(prefab)) add(list, prefab);
-                else if (PickupPrefabs.ForAsset(dropped) is { } pickup) add(list, pickup);
+                if (dropped is GameObject prefab && PrefabUtility.IsPartOfPrefabAsset(prefab)) Add(choices, prefab);
+                else if (PickupPrefabs.ForAsset(dropped) is { } pickup) Add(choices, pickup);
         }
         e.Use();
     }

@@ -7,14 +7,11 @@ public static class DebugView
     public static bool Visible { get; private set; }
     public static event Action<bool> Changed;
 
-    public static void Set(bool visible)
+    public static void Toggle()
     {
-        if (Visible == visible) return;
-        Visible = visible;
-        Changed?.Invoke(visible);
+        Visible = !Visible;
+        Changed?.Invoke(Visible);
     }
-
-    public static void Toggle() => Set(!Visible);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()

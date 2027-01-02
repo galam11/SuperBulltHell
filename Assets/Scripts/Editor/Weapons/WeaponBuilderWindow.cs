@@ -5,7 +5,7 @@ using UnityEngine;
 public class WeaponBuilderWindow : DefinitionWindow<WeaponDefinition>
 {
     [MenuItem("SuperBulltHell/Weapon Builder")]
-    public static void Open() => GetWindow<WeaponBuilderWindow>("Weapon Builder").minSize = new Vector2(640f, 520f);
+    static void Open() => GetWindow<WeaponBuilderWindow>("Weapon Builder").minSize = new Vector2(640f, 520f);
 
     protected override string Noun => "weapon";
     protected override string Subtitle(WeaponDefinition weapon) => $"{weapon.ammo} ammo";

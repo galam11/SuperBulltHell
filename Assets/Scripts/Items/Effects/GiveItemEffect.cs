@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 /// <summary>Gives another item, as if it was picked up. A pocket item only comes when the pocket is empty.</summary>
 [Serializable]

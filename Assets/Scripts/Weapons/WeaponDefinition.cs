@@ -18,7 +18,7 @@ public class WeaponDefinition : ScriptableObject
 {
     // No [Header]s: WeaponDefinitionEditor draws the groups.
 
-    [Tooltip("2D picture of the weapon, side view, barrel pointing right.")]
+    [Tooltip("2D picture of the weapon, seen from above, barrel pointing right.")]
     public Sprite picture;
     public Color pictureTint = Color.white;
     [Tooltip("Length of the weapon in the world, in cells (the player is about 0.45 wide).")]

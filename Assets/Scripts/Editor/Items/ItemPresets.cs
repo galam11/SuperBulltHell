@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>The first items of the game, also starting points for new ones in the Item Builder.</summary>
 public static class ItemPresets
 {
-    public const string ItemDir = "Assets/Settings/Items";
+    const string ItemDir = "Assets/Settings/Items";
     const string PictureDir = "Assets/Art/Items";
 
     public class Preset
@@ -15,8 +15,6 @@ public static class ItemPresets
         /// <summary>Also the name of its picture.</summary>
         public string Name;
         public Action<ItemDefinition> Fill;
-        /// <summary>Strong and lasts the whole run: offered on safe floors, not found lying around.</summary>
-        public bool IsUpgrade;
     }
 
     public static readonly List<Preset> All = new()
@@ -57,8 +55,8 @@ public static class ItemPresets
             Stat(i, PlayerStat.MoveSpeed, 25f);
         } },
 
-        // Upgrades: they stay the whole run and work better together. Stronger than what lies on the floor.
-        new Preset { Name = "Steady Hand", IsUpgrade = true, Fill = i =>
+        // Upgrades, offered on safe floors: they stay the whole run and work better together. Stronger than what lies on the floor.
+        new Preset { Name = "Steady Hand", Fill = i =>
         {
             i.story = "Your pulse waits for the shot.";
             i.rules.Add(new ItemRule
@@ -68,13 +66,13 @@ public static class ItemPresets
                 effects = { Percent(PlayerStat.ShotTimePush, -100f) },
             });
         } },
-        new Preset { Name = "Zero Pulse", IsUpgrade = true, Fill = i =>
+        new Preset { Name = "Zero Pulse", Fill = i =>
         {
             i.story = "The world almost stops. So does your heart.";
             Stat(i, PlayerStat.TimeWhenStill, -85f);
             i.effects.Add(new StatEffect { stat = PlayerStat.MaxHp, unit = StatUnit.Flat, amount = -1f });
         } },
-        new Preset { Name = "Adrenaline", IsUpgrade = true, Fill = i =>
+        new Preset { Name = "Adrenaline", Fill = i =>
         {
             i.story = "Pain arrives late. Your legs don't.";
             i.rules.Add(new ItemRule
@@ -84,7 +82,7 @@ public static class ItemPresets
                 lasts = new() { lifetime = ItemLifetime.Seconds, seconds = 4f },
             });
         } },
-        new Preset { Name = "No Looking Back", IsUpgrade = true, Fill = i =>
+        new Preset { Name = "No Looking Back", Fill = i =>
         {
             i.story = "Every clean floor, a little faster.";
             i.rules.Add(new ItemRule
@@ -96,17 +94,17 @@ public static class ItemPresets
                 maxStacks = 5,
             });
         } },
-        new Preset { Name = "Thick Skin", IsUpgrade = true, Fill = i =>
+        new Preset { Name = "Thick Skin", Fill = i =>
         {
             i.story = "Something under it is getting harder.";
             i.rules.Add(new ItemRule { when = PlayerEvent.FloorStarted, effects = { new ArmorEffect() } });
         } },
-        new Preset { Name = "Shockwave", IsUpgrade = true, Fill = i =>
+        new Preset { Name = "Shockwave", Fill = i =>
         {
             i.story = "They feel it too.";
             i.rules.Add(new ItemRule { when = PlayerEvent.ArmorBroke, effects = { new ZombiesAroundEffect { radius = 6f } } });
         } },
-        new Preset { Name = "Camera Feed", IsUpgrade = true, Fill = i =>
+        new Preset { Name = "Camera Feed", Fill = i =>
         {
             i.story = "The security cameras still work. Nobody else is watching.";
             i.maxCopies = 3;

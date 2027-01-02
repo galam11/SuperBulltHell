@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>One part of the tower: <see cref="floorCount"/> floors from one procedural template.</summary>
 [Serializable]
@@ -11,7 +10,6 @@ public class TowerSection
     public string name = "Section";
     [Tooltip("Procedural template for this section's random floors. It also decides how they look.")]
     public FloorSettings template;
-    [FormerlySerializedAs("count")]
     [Min(1)] public int floorCount = 5;
     [Tooltip("Added to the tower's density cap per zone on these floors: more (or fewer) patterns fit. May be negative.")]
     public int extraDensity;
@@ -52,7 +50,7 @@ public class TowerAsset : ScriptableObject
         }
     }
 
-    public bool IsLastFloor(int floor) => TotalFloors > 0 && floor >= TotalFloors;
+    public bool IsLastFloor(int floor) => floor >= TotalFloors;
 
     /// <summary>First floor number (1-based) of the section at <paramref name="index"/>.</summary>
     public int FirstFloorOf(int index)
@@ -80,7 +78,7 @@ public class TowerAsset : ScriptableObject
         return index >= 0 ? sections[index] : null;
     }
 
-    /// <summary>The template floor <paramref name="floor"/> is built from: the special floor's own, else its section's.</summary>
+    /// <summary>The template floor <paramref name="floor"/> is built from: the special floor's own, else its section's. Null = it can't be built.</summary>
     public FloorSettings TemplateFor(int floor)
     {
         var special = SpecialAt(floor);

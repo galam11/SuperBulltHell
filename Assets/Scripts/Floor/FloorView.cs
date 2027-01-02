@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>
 /// Shows the static layout of the current floor (<see cref="FloorBuilder"/>): tiles, walls, glass, entrance, stairwell, the dark outside
@@ -10,10 +9,8 @@ public class FloorView : MonoBehaviour
 {
     [SerializeField] LevelGenerator level;
     [Tooltip("Look used when a floor's template / section has none, and for any slot a look leaves empty.")]
-    [FormerlySerializedAs("prefabs")]
     [SerializeField] EnvironmentPrefabs defaultPrefabs;
     [Tooltip("How far the outside band reaches past the floor, in world units.")]
-    [FormerlySerializedAs("outsideBand")]
     [SerializeField, Min(1f)] float outsideBandWidth = 40f;
 
     Transform root;
@@ -28,7 +25,7 @@ public class FloorView : MonoBehaviour
         if (level != null) level.Generated -= Build;
     }
 
-    public void Clear()
+    void Clear()
     {
         Desk.All.Clear();
         if (root != null) Destroy(root.gameObject);
@@ -40,7 +37,6 @@ public class FloorView : MonoBehaviour
         Clear();
         root = new GameObject("Layout").transform;
         root.SetParent(transform, false);
-        var template = floor.Template != null ? floor.Template : level.FallbackFloorSettings;
-        new FloorBuilder(floor, defaultPrefabs, root).BuildLayout(template, outsideBandWidth);
+        new FloorBuilder(floor, defaultPrefabs, root).BuildLayout(floor.Template, outsideBandWidth);
     }
 }

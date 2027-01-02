@@ -39,7 +39,7 @@ public static class PartListGUI
     }
 
     /// <summary>Add a new part of this class to the list at <paramref name="listPath"/>.</summary>
-    public static void Add(UnityEngine.Object target, string listPath, Type type)
+    static void Add(UnityEngine.Object target, string listPath, Type type)
     {
         var so = new SerializedObject(target);
         var list = so.FindProperty(listPath);

@@ -84,7 +84,7 @@ public class FloorLayoutPainter
     static GUIStyle labelStyle, roomLabelStyle;
 
     /// <summary>Cell size that fits the layout into <paramref name="area"/>.</summary>
-    public static float CellSize(Rect area, FloorLayout layout) =>
+    static float CellSize(Rect area, FloorLayout layout) =>
         Mathf.Max(6f, Mathf.Floor(Mathf.Min(area.width / layout.width, area.height / layout.height)));
 
     /// <summary>Draw (and, if <paramref name="editable"/>, paint) the layout. Returns true if it changed.</summary>
@@ -173,10 +173,10 @@ public class FloorLayoutPainter
             var s = layout.spawns[i];
             var r = SpawnRect(s, CellRect);
             EditorGUI.DrawRect(Shrink(r, 0.06f), SpawnColor(s.kind));
-            if (s.HasPattern)
+            if (s.hordePattern != null)
             {
                 Outline(r, new Color(0.9f, 0.1f, 0.1f), 2f);
-                GUI.Label(r, Initials(s.PatternName), labelStyle);
+                GUI.Label(r, Initials(s.hordePattern.name), labelStyle);
             }
             if (i == SelectedSpawn) Outline(r, Color.white, 2f);
             if (s.partnerIndex >= 0 && s.partnerIndex < layout.spawns.Count)
@@ -194,7 +194,7 @@ public class FloorLayoutPainter
     {
         if (surface.picture != null)
         {
-            SurfacePalette.DrawPicture(r, surface.picture, surface.tint);
+            SpriteGUI.Draw(r, surface.picture, surface.picture.textureRect, surface.tint);
             return;
         }
         var tile = surface.look == null ? null : alt && surface.look.tileAlt != null ? surface.look.tileAlt : surface.look.tile;
@@ -283,7 +283,6 @@ public class FloorLayoutPainter
 
     static string Initials(string pattern)
     {
-        if (string.IsNullOrEmpty(pattern)) return "";
         var parts = pattern.Split(' ');
         return parts.Length > 1 ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[^1][0])}"
             : pattern.Length > 1 ? pattern.Substring(0, 2) : pattern;
@@ -310,9 +309,8 @@ public class FloorLayoutPainter
         var e = Event.current;
         if (e.button != 0 || (e.type != EventType.MouseDown && e.type != EventType.MouseDrag)) return false;
 
-        int x = Mathf.FloorToInt((e.mousePosition.x - origin.x) / size);
-        int y = layout.height - 1 - Mathf.FloorToInt((e.mousePosition.y - origin.y) / size);
-        if (!layout.InGrid(x, y)) return false;
+        var cell = MouseCell(layout, origin, size);
+        if (!layout.InGrid(cell.x, cell.y)) return false;
         e.Use();
 
         // Point tools act on click only; area tools also on drag.
@@ -320,7 +318,6 @@ public class FloorLayoutPainter
             or LayoutBrush.Door or LayoutBrush.Elevator or LayoutBrush.Window or LayoutBrush.Vent;
         if (pointTool && e.type == EventType.MouseDrag) return false;
 
-        var cell = new Vector2Int(x, y);
         if (Brush == LayoutBrush.Select)
         {
             SelectedSpawn = layout.SpawnAt(cell);
@@ -333,7 +330,7 @@ public class FloorLayoutPainter
     {
         int x = cell.x, y = cell.y;
         bool border = !StampMode && layout.IsBorder(x, y);
-        bool corner = (x == 0 || x == layout.width - 1) && (y == 0 || y == layout.height - 1);
+        bool corner = IsCorner(layout, cell);
         bool special = !StampMode && (cell == layout.entrance || cell == layout.exit);
         bool wallRowCell = StampMode && WallRow && y == 0;
         if (wallRowCell && Brush is LayoutBrush.Floor or LayoutBrush.Wall or LayoutBrush.Glass or LayoutBrush.Desk

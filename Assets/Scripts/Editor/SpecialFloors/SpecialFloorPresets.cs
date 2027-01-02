@@ -6,8 +6,8 @@ using UnityEngine;
 /// <summary>The example special floors: starting points for new ones. After that, edit the assets themselves.</summary>
 public static class SpecialFloorPresets
 {
-    public const string FloorDir = "Assets/Settings/Special Floors";
-    public const string BossPath = PickupPrefabs.BaseDir + "/Boss.prefab";
+    const string FloorDir = "Assets/Settings/Special Floors";
+    const string BossPath = PickupPrefabs.BaseDir + "/Boss.prefab";
     const string WeaponDir = "Assets/Prefabs/Weapons";
 
     public static readonly (string name, Action<SpecialFloor> fill)[] All =

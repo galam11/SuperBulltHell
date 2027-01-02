@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23565ae9475e3467ca7486aa48fdc922, type: 3}
   m_Name: RunSettings
   m_EditorClassIdentifier: Assembly-CSharp::RunSettings
-  safeFloorEvery: 5
-  safeFloor: {fileID: 11400000, guid: adba14fef06d846e3bdb29364f454a3d, type: 2}
   dangerRadius: 1.6
   maxGenerateAttempts: 25
   descendDelay: 0.9

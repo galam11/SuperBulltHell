@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 public enum FloorAnchor
@@ -25,7 +24,7 @@ public class FloorSpot
         _ => Middle(grid),
     });
 
-    public static Vector2Int Middle(FloorGrid grid) => new(grid.Width / 2, grid.Height / 2);
+    static Vector2Int Middle(FloorGrid grid) => new(grid.Width / 2, grid.Height / 2);
 
     /// <summary>The closest open cell without a desk that is not kept clear for something else.</summary>
     public static Vector2Int NearestFree(FloorGrid grid, Vector2Int wanted)
