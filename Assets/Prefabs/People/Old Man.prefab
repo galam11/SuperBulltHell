@@ -19,7 +19,7 @@ PrefabInstance:
     - target: {fileID: 4593890310000089814, guid: 30416990fc6da4ee39d6af96e9f31d81, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -6930313658784038411, guid: b3423f84e8d494df681126b0a7396cac, type: 3}
+      objectReference: {fileID: 21300000, guid: 9640244f6c4754ad284320e8219dcdb4, type: 3}
     - target: {fileID: 4593890310000089814, guid: 30416990fc6da4ee39d6af96e9f31d81, type: 3}
       propertyPath: m_WasSpriteAssigned
       value: 1

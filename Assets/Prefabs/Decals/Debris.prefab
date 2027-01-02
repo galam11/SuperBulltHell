@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1344749007443118269}
   - component: {fileID: 1405639796728778171}
+  - component: {fileID: 1343513503131285386}
   m_Layer: 0
   m_Name: Debris
   m_TagString: Untagged
@@ -27,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.078125, y: 0.0546875, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -81,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: eb22f2295c1b64e8a98d982f05949356, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dfb7a58d3906749e28fe9eedf4aaa1f4, type: 3}
   m_Color: {r: 0.58, g: 0.4, b: 0.23, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -91,3 +92,24 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1343513503131285386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3700429511508040964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18242ea21ff8a4eaaaddb82dd7b6c99c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomLook
+  parts:
+  - {fileID: 1405639796728778171}
+  pictures:
+  - {fileID: 21300000, guid: dfb7a58d3906749e28fe9eedf4aaa1f4, type: 3}
+  - {fileID: 21300000, guid: ca1649664ff04490ea306b23681ef12a, type: 3}
+  - {fileID: 21300000, guid: c81dd1be91f414687967cdf10ec40218, type: 3}
+  - {fileID: 21300000, guid: adbd85a9e50f44de095b766d5b97565c, type: 3}
+  scale: {x: 1, y: 1}
+  mirror: 1

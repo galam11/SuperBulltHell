@@ -49,17 +49,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2659400134017299267, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
-      propertyPath: m_Color.b
-      value: 0.24313726
-      objectReference: {fileID: 0}
-    - target: {fileID: 2659400134017299267, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
-      propertyPath: m_Color.g
-      value: 0.23137255
-      objectReference: {fileID: 0}
-    - target: {fileID: 2659400134017299267, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
-      propertyPath: m_Color.r
-      value: 0.22745098
-      objectReference: {fileID: 0}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 9f4cb689c8d574c3daa30e19e5ffe2bf, type: 3}
     - target: {fileID: 6805321626772727141, guid: c299c2070a7d04ad892cb44c0d2d89a7, type: 3}
       propertyPath: m_Name
       value: Parking Garage Tile

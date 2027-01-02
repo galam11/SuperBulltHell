@@ -1,0 +1,884 @@
+fileFormatVersion: 2
+guid: 300f54b7d443143c9a277b6c5e2bd854
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8519857237219767933
+    second: Boss_Stage1_Control_05_0
+  - first:
+      213: -2030690075335308022
+    second: Boss_Stage1_Control_05_1
+  - first:
+      213: -1247624423247917929
+    second: Boss_Stage1_Control_05_2
+  - first:
+      213: 498257357590454057
+    second: Boss_Stage1_Control_05_3
+  - first:
+      213: 7086301953948139716
+    second: Boss_Stage1_Control_05_4
+  - first:
+      213: 1348864966769961586
+    second: Boss_Stage1_Control_05_5
+  - first:
+      213: -655017689254111384
+    second: Boss_Stage1_Control_05_6
+  - first:
+      213: 6539701571614967067
+    second: Boss_Stage1_Control_05_7
+  - first:
+      213: -6780734609722623344
+    second: Boss_Stage1_Control_05_8
+  - first:
+      213: -8058348363666773383
+    second: Boss_Stage1_Control_05_9
+  - first:
+      213: 5176595422005501482
+    second: Boss_Stage1_Control_05_10
+  - first:
+      213: 8505032686629075871
+    second: Boss_Stage1_Control_05_11
+  - first:
+      213: 1058625386432299471
+    second: Boss_Stage1_Control_05_12
+  - first:
+      213: 875126614953541395
+    second: Boss_Stage1_Control_05_13
+  - first:
+      213: -2722383003333098193
+    second: Boss_Stage1_Control_05_14
+  - first:
+      213: -1838409707155711763
+    second: Boss_Stage1_Control_05_15
+  - first:
+      213: 6758808433740235820
+    second: Boss_Stage1_Control_05_16
+  - first:
+      213: 7791955659969297830
+    second: Boss_Stage1_Control_05_17
+  - first:
+      213: 8223614626725377976
+    second: Boss_Stage1_Control_05_18
+  - first:
+      213: -6690774215638753612
+    second: Boss_Stage1_Control_05_19
+  - first:
+      213: -8940845160104956168
+    second: Boss_Stage1_Control_05_20
+  - first:
+      213: 322776592666306784
+    second: Boss_Stage1_Control_05_21
+  - first:
+      213: -4416456620099418334
+    second: Boss_Stage1_Control_05_22
+  - first:
+      213: 2830758665840094684
+    second: Boss_Stage1_Control_05_23
+  - first:
+      213: 4406623312591735443
+    second: Boss_Stage1_Control_05_24
+  - first:
+      213: -9172204270587676842
+    second: Boss_Stage1_Control_05_25
+  - first:
+      213: 5760425246064379617
+    second: Boss_Stage1_Control_05_26
+  - first:
+      213: -8639335088547697739
+    second: Boss_Stage1_Control_05_27
+  - first:
+      213: 551971212106750638
+    second: Boss_Stage1_Control_05_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 284.4
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_0
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 7
+        width: 410
+        height: 498
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d767681640d9c3670800000000000000
+      internalID: 8519857237219767933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_1
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 463
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0d4ab2b22a81d3e0800000000000000
+      internalID: -2030690075335308022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_2
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 463
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79cc43f723c8faee0800000000000000
+      internalID: -1247624423247917929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_3
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 463
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92f57e54d6a2ae600800000000000000
+      internalID: 498257357590454057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_4
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 423
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c04c30151a975260800000000000000
+      internalID: 7086301953948139716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_5
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 423
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27aea4a6a8128b210800000000000000
+      internalID: 1348864966769961586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_6
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 423
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 867596ec1e8e8e6f0800000000000000
+      internalID: -655017689254111384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_7
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 423
+        width: 17
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b158c293eefa1ca50800000000000000
+      internalID: 6539701571614967067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_8
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 383
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09a394f5ccdf5e1a0800000000000000
+      internalID: -6780734609722623344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_9
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 383
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97aaa43bbdefa2090800000000000000
+      internalID: -8058348363666773383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_10
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 383
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2e1d8a0c16f6d740800000000000000
+      internalID: 5176595422005501482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_11
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 383
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9bbc99ba22f70670800000000000000
+      internalID: 8505032686629075871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_12
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 343
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc1028c1e2ef0be00800000000000000
+      internalID: 1058625386432299471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_13
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 343
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31fbbc90503152c00800000000000000
+      internalID: 875126614953541395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_14
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 343
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2505cf0517283ad0800000000000000
+      internalID: -2722383003333098193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_15
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 151
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de89a559c18ac76e0800000000000000
+      internalID: -1838409707155711763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_16
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 151
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c244006f57c1ccd50800000000000000
+      internalID: 6758808433740235820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_17
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 151
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ad7012a366922c60800000000000000
+      internalID: 7791955659969297830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_18
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 111
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b73ca3bee5202270800000000000000
+      internalID: 8223614626725377976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_19
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 111
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4be5284dc489523a0800000000000000
+      internalID: -6690774215638753612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_20
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 111
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fe6c2092bcbbe380800000000000000
+      internalID: -8940845160104956168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_21
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 111
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e8afa3d99bba7400800000000000000
+      internalID: 322776592666306784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_22
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 71
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2274d097a1895b2c0800000000000000
+      internalID: -4416456620099418334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_23
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 71
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdde1423200e84720800000000000000
+      internalID: 2830758665840094684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_24
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 71
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39a4cf53e88772d30800000000000000
+      internalID: 4406623312591735443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_25
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 71
+        width: 17
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 657fc44ffc8c5b080800000000000000
+      internalID: -9172204270587676842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_26
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 31
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e60cd2cd3421ff40800000000000000
+      internalID: 5760425246064379617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_27
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 31
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bbeb87928aea1880800000000000000
+      internalID: -8639335088547697739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Stage1_Control_05_28
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 31
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eaa5dd794eef8a700800000000000000
+      internalID: 551971212106750638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Boss_Stage1_Control_05_0: 8519857237219767933
+      Boss_Stage1_Control_05_1: -2030690075335308022
+      Boss_Stage1_Control_05_10: 5176595422005501482
+      Boss_Stage1_Control_05_11: 8505032686629075871
+      Boss_Stage1_Control_05_12: 1058625386432299471
+      Boss_Stage1_Control_05_13: 875126614953541395
+      Boss_Stage1_Control_05_14: -2722383003333098193
+      Boss_Stage1_Control_05_15: -1838409707155711763
+      Boss_Stage1_Control_05_16: 6758808433740235820
+      Boss_Stage1_Control_05_17: 7791955659969297830
+      Boss_Stage1_Control_05_18: 8223614626725377976
+      Boss_Stage1_Control_05_19: -6690774215638753612
+      Boss_Stage1_Control_05_2: -1247624423247917929
+      Boss_Stage1_Control_05_20: -8940845160104956168
+      Boss_Stage1_Control_05_21: 322776592666306784
+      Boss_Stage1_Control_05_22: -4416456620099418334
+      Boss_Stage1_Control_05_23: 2830758665840094684
+      Boss_Stage1_Control_05_24: 4406623312591735443
+      Boss_Stage1_Control_05_25: -9172204270587676842
+      Boss_Stage1_Control_05_26: 5760425246064379617
+      Boss_Stage1_Control_05_27: -8639335088547697739
+      Boss_Stage1_Control_05_28: 551971212106750638
+      Boss_Stage1_Control_05_3: 498257357590454057
+      Boss_Stage1_Control_05_4: 7086301953948139716
+      Boss_Stage1_Control_05_5: 1348864966769961586
+      Boss_Stage1_Control_05_6: -655017689254111384
+      Boss_Stage1_Control_05_7: 6539701571614967067
+      Boss_Stage1_Control_05_8: -6780734609722623344
+      Boss_Stage1_Control_05_9: -8058348363666773383
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -9,17 +9,9 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 4522779361979599521, guid: bb8ea6ede8ec240e7a564e40a5f883aa, type: 3}
-      propertyPath: m_Color.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4522779361979599521, guid: bb8ea6ede8ec240e7a564e40a5f883aa, type: 3}
-      propertyPath: m_Color.g
-      value: 0.89411765
-      objectReference: {fileID: 0}
-    - target: {fileID: 4522779361979599521, guid: bb8ea6ede8ec240e7a564e40a5f883aa, type: 3}
-      propertyPath: m_Color.r
-      value: 0.7490196
-      objectReference: {fileID: 0}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 7c4993301eb134e7cae3021beed0ae28, type: 3}
     - target: {fileID: 7506319790608331262, guid: bb8ea6ede8ec240e7a564e40a5f883aa, type: 3}
       propertyPath: m_Name
       value: Gym Window

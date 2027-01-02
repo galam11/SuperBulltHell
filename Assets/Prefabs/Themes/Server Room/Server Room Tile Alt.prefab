@@ -13,17 +13,9 @@ PrefabInstance:
       value: Server Room Tile Alt
       objectReference: {fileID: 0}
     - target: {fileID: 6629421000607347859, guid: 69ca67090c6d348ccb5338b907360cb3, type: 3}
-      propertyPath: m_Color.b
-      value: 0.16
-      objectReference: {fileID: 0}
-    - target: {fileID: 6629421000607347859, guid: 69ca67090c6d348ccb5338b907360cb3, type: 3}
-      propertyPath: m_Color.g
-      value: 0.14
-      objectReference: {fileID: 0}
-    - target: {fileID: 6629421000607347859, guid: 69ca67090c6d348ccb5338b907360cb3, type: 3}
-      propertyPath: m_Color.r
-      value: 0.09
-      objectReference: {fileID: 0}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 8706470f108ab45d590f2d26f39c0a2d, type: 3}
     - target: {fileID: 9219311874379581403, guid: 69ca67090c6d348ccb5338b907360cb3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

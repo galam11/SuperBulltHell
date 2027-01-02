@@ -15,8 +15,8 @@ MonoBehaviour:
   picture: {fileID: 21300000, guid: 791c2cfacf71a44b8ac20d6a0382734d, type: 3}
   pictureTint: {r: 1, g: 1, b: 1, a: 1}
   length: 1.4
-  gripPoint: {x: 0.23, y: 0.38}
-  muzzlePoint: {x: 1, y: 0.6}
+  gripPoint: {x: 0.23, y: 0.5}
+  muzzlePoint: {x: 1, y: 0.5}
   ammo: 3
   fireMode: 0
   shotsPerTrigger: 1

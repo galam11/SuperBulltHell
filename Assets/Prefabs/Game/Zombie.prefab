@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1818907476662452900}
   - component: {fileID: 7692329392783056137}
   - component: {fileID: 5873748371461621299}
+  - component: {fileID: 9058880006792652293}
   m_Layer: 0
   m_Name: Zombie
   m_TagString: Untagged
@@ -29,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.17578125, y: 0.11718751, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -83,8 +84,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: ba098d14bc55f4f50a51d2f1bc74ccfe, type: 3}
-  m_Color: {r: 0.47, g: 0.78, b: 0.32, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 7df30497eb962444dbf026ecfdcc15c9, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -120,3 +121,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce13b487795c84ad59b002e51b91bdae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Zombie
+--- !u!114 &9058880006792652293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5348545020352030160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18242ea21ff8a4eaaaddb82dd7b6c99c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomLook
+  parts:
+  - {fileID: 1818907476662452900}
+  pictures:
+  - {fileID: 21300000, guid: 7df30497eb962444dbf026ecfdcc15c9, type: 3}
+  - {fileID: 21300000, guid: 7f109bab1499a4b02ada8babcfb5ed0c, type: 3}
+  - {fileID: 21300000, guid: 67400c0bdff0547618e57ff902419db6, type: 3}
+  - {fileID: 21300000, guid: 1b167d319c7b64021bab03f831d65417, type: 3}
+  scale: {x: 1, y: 1}
+  mirror: 0
