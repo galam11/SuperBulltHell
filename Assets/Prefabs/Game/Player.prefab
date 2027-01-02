@@ -615,7 +615,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VisionCone
   darknessRenderer: {fileID: 6387247473295922420}
-  coneAngle: 60
+  coneAngle: 50
   coneLength: 90
   sideFade: 8
   endFade: 4
