@@ -94,6 +94,9 @@ public class TowerBuilderWindow : EditorWindow
             EditorPrefs.SetString(TowerPrefKey, AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(tower)));
     }
 
+    /// <summary>What the first section of a new tower is built from.</summary>
+    static FloorSettings OfficeTemplate => AssetDatabase.LoadAssetAtPath<FloorSettings>("Assets/Settings/Game/FloorSettings.asset");
+
     static T FindFirst<T>() where T : Object
     {
         foreach (var guid in AssetDatabase.FindAssets($"t:{typeof(T).Name}"))
@@ -184,8 +187,7 @@ public class TowerBuilderWindow : EditorWindow
             "Assets/Settings/Game");
         if (string.IsNullOrEmpty(path)) return;
         var asset = CreateInstance<TowerAsset>();
-        var template = FindFirst<FloorSettings>();
-        asset.sections.Add(new TowerSection { name = "Offices", template = template, floorCount = 5 });
+        asset.sections.Add(new TowerSection { name = "Offices", template = OfficeTemplate, floorCount = 5 });
         asset.rules.patterns = AssetDatabase.FindAssets("t:PatternDefinition")
             .Select(guid => AssetDatabase.LoadAssetAtPath<PatternDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
         AssetDatabase.CreateAsset(asset, path);
@@ -235,7 +237,7 @@ public class TowerBuilderWindow : EditorWindow
             var element = property.GetArrayElementAtIndex(i);
             element.FindPropertyRelative("name").stringValue = $"Section {i + 1}";
             element.FindPropertyRelative("floorCount").intValue = 5;
-            if (i == 0) element.FindPropertyRelative("template").objectReferenceValue = FindFirst<FloorSettings>();
+            if (i == 0) element.FindPropertyRelative("template").objectReferenceValue = OfficeTemplate;
         };
         list.drawElementCallback = (rect, index, active, focused) =>
         {
@@ -259,7 +261,7 @@ public class TowerBuilderWindow : EditorWindow
             if (GUI.Button(new Rect(row2.x + 50, row2.y, 22, line), "-")) countProp.intValue = Mathf.Max(1, countProp.intValue - 1);
             countProp.intValue = Mathf.Max(1, EditorGUI.IntField(new Rect(row2.x + 74, row2.y, 40, line), countProp.intValue));
             if (GUI.Button(new Rect(row2.x + 116, row2.y, 22, line), "+")) countProp.intValue++;
-            if (template == null) range += "  (no template: fallback)";
+            if (template == null) range += "  (no template)";
             EditorGUI.LabelField(new Rect(row2.x + 144, row2.y, row2.width - 144, line), range,
                 template == null ? EditorStyles.boldLabel : EditorStyles.miniLabel);
 
@@ -356,7 +358,9 @@ public class TowerBuilderWindow : EditorWindow
 
         if (tower.TemplateFor(floor) == null)
         {
-            EditorGUILayout.HelpBox("This floor has no template.", MessageType.Warning);
+            EditorGUILayout.HelpBox(section != null
+                ? $"The section '{section.name}' has no template, so this floor can't be built. Pick one in the Structure panel."
+                : "This floor is past the end of the tower.", MessageType.Warning);
             return;
         }
         if (special == null || !special.HasLayout) DrawSeed(floor);
@@ -407,7 +411,7 @@ public class TowerBuilderWindow : EditorWindow
     void UpdatePreview(int floor)
     {
         var template = tower.TemplateFor(floor);
-        preview = TowerPipeline.Generate(tower, floor, SeedOf(floor), template, runSettings);
+        preview = TowerPipeline.Generate(tower, floor, SeedOf(floor), runSettings);
         previewLayout = FloorLayout.FromGenerated(preview, template);
     }
 

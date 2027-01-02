@@ -37,7 +37,6 @@ public class FloorView : MonoBehaviour
         Clear();
         root = new GameObject("Layout").transform;
         root.SetParent(transform, false);
-        var template = floor.Template != null ? floor.Template : level.FallbackFloorSettings;
-        new FloorBuilder(floor, defaultPrefabs, root).BuildLayout(template, outsideBandWidth);
+        new FloorBuilder(floor, defaultPrefabs, root).BuildLayout(floor.Template, outsideBandWidth);
     }
 }

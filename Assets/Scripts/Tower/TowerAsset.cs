@@ -50,7 +50,7 @@ public class TowerAsset : ScriptableObject
         }
     }
 
-    public bool IsLastFloor(int floor) => TotalFloors > 0 && floor >= TotalFloors;
+    public bool IsLastFloor(int floor) => floor >= TotalFloors;
 
     /// <summary>First floor number (1-based) of the section at <paramref name="index"/>.</summary>
     public int FirstFloorOf(int index)
@@ -78,7 +78,7 @@ public class TowerAsset : ScriptableObject
         return index >= 0 ? sections[index] : null;
     }
 
-    /// <summary>The template floor <paramref name="floor"/> is built from: the special floor's own, else its section's.</summary>
+    /// <summary>The template floor <paramref name="floor"/> is built from: the special floor's own, else its section's. Null = it can't be built.</summary>
     public FloorSettings TemplateFor(int floor)
     {
         var special = SpecialAt(floor);

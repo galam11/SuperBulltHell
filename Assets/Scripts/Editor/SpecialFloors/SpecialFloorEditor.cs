@@ -62,6 +62,11 @@ public class SpecialFloorEditor : Editor
             EditorUtility.DisplayDialog("Play this floor", "Open the Game scene first (SuperBulltHell > Open Game Scene).", "OK");
             return;
         }
+        if (Floor.template == null)
+        {
+            EditorUtility.DisplayDialog("Play this floor", "Pick a template first: it gives the size and the rooms.", "OK");
+            return;
+        }
         FloorObjectsStage.Save();
         AssetDatabase.SaveAssets();
         DevStartFloor.Request(Floor);
@@ -155,7 +160,7 @@ public class SpecialFloorEditor : Editor
             + (Floor.objects != null ? AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(Floor.objects)).ToString() : "");
         if (preview != null && (state == previewState || Event.current.type != EventType.Layout)) return;
         previewState = state;
-        preview = TowerPipeline.Generate(Floor, PreviewFloorNumber, previewSeed, Floor.template, Run, Rules);
+        preview = TowerPipeline.Generate(Floor, PreviewFloorNumber, previewSeed, Run, Rules);
     }
 
     static RunSettings Run => AssetDatabase.LoadAssetAtPath<RunSettings>("Assets/Settings/Game/RunSettings.asset");

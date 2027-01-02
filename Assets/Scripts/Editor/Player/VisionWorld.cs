@@ -36,9 +36,9 @@ public class VisionWorld
         horde.Walkers.Clear();
         var run = Find<RunSettings>();
         var settings = Find<HordeSettings>();
-        if (tower == null || run == null || settings == null || tower.sections.Count == 0) return;
+        if (tower == null || run == null || settings == null || tower.TemplateFor(floorNumber) == null) return;
 
-        var floor = TowerPipeline.Generate(tower, floorNumber, seed, tower.sections[0].template, run);
+        var floor = TowerPipeline.Generate(tower, floorNumber, seed, run);
         grid = floor.Grid;
         eye = FloorGrid.Center(floor.SafePath != null ? floor.SafePath[floor.SafePath.Count / 2] : grid.Entrance);
         zombieSpeed = floor.Rules.SpeedMultiplierFor(floorNumber);
@@ -108,7 +108,11 @@ public class VisionWorld
     /// <summary>Draw in the game's order: floor, darkness, zombies, then walls and doors, which stay bright.</summary>
     public void Draw(Rect area, VisionCone vision, float zombiesSeenOutside, float gameSeconds)
     {
-        if (grid == null) return;
+        if (grid == null)
+        {
+            EditorGUI.HelpBox(area, "This floor can't be built. Check in SuperBulltHell > Tower Builder that its section has a template.", MessageType.Info);
+            return;
+        }
         float scale = area.width / grid.Width;
         sight.Trace(grid, eye);
         Rect Cell(float x, float y, float width = 1f, float height = 1f) => new(area.x + x * scale, area.yMax - (y + height) * scale, width * scale, height * scale);

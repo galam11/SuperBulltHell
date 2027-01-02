@@ -9,7 +9,6 @@ public class FloorPreview : MonoBehaviour
 {
     [Tooltip("Tower to preview. Empty = the tower of the LevelGenerator above this object.")]
     [SerializeField] TowerAsset tower;
-    [SerializeField] FloorSettings fallbackFloorSettings;
     [SerializeField] RunSettings runSettings;
 
     [SerializeField] bool showPreview = true;
@@ -37,9 +36,10 @@ public class FloorPreview : MonoBehaviour
             var level = GetComponentInParent<LevelGenerator>();
             if (level != null) shown = level.Tower;
         }
-        if (shown == null || fallbackFloorSettings == null || runSettings == null) return;
+        if (shown == null || runSettings == null) return;
+        if (previewFloor > shown.TotalFloors || shown.TemplateFor(previewFloor) == null) return;
         // Regenerated on every repaint (cheap), so edits to the settings assets show up immediately.
-        var preview = TowerPipeline.Generate(shown, previewFloor, previewSeed, fallbackFloorSettings, runSettings);
+        var preview = TowerPipeline.Generate(shown, previewFloor, previewSeed, runSettings);
         FloorDebugGizmos.Draw(preview.Grid, preview.DangerCells, preview.SafePath, preview.Director);
     }
 }
