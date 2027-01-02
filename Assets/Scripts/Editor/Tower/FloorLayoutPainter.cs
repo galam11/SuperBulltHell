@@ -194,7 +194,7 @@ public class FloorLayoutPainter
     {
         if (surface.picture != null)
         {
-            SurfacePalette.DrawPicture(r, surface.picture, surface.tint);
+            SpriteGUI.Draw(r, surface.picture, surface.picture.textureRect, surface.tint);
             return;
         }
         var tile = surface.look == null ? null : alt && surface.look.tileAlt != null ? surface.look.tileAlt : surface.look.tile;

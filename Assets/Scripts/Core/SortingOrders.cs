@@ -1,4 +1,4 @@
-/// <summary>Sorting orders shared by all visuals, back to front (used when prefabs are created).</summary>
+/// <summary>Sorting orders of the sprites, back to front. The prefabs hold these numbers; use the same ones for a new prefab.</summary>
 public static class SortingOrders
 {
     public const int Floor = 0;

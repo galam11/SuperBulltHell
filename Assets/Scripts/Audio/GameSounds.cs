@@ -45,7 +45,7 @@ public class GameSounds : MonoBehaviour
     {
         if (run == null || player == null)
         {
-            Debug.LogWarning("GameSounds is not connected to the scene. Use SuperBulltHell > Set Up Sound.", this);
+            Debug.LogWarning("GameSounds needs the Run and the Player of the scene. Drag them in on its Sound object, under Set In The Scene.", this);
             enabled = false;
             return;
         }

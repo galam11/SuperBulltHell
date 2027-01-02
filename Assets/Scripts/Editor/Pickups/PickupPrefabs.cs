@@ -27,7 +27,7 @@ public static class PickupPrefabs
         var basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(basePath);
         if (basePrefab == null)
         {
-            Debug.LogError($"{basePath} is missing. Run SuperBulltHell > Set Up Weapons and Set Up Items.");
+            Debug.LogError($"{basePath} is missing. Restore it from Git.");
             return null;
         }
         if (!AssetDatabase.IsValidFolder(folder))

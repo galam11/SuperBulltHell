@@ -52,11 +52,8 @@ public class SurfacePalette
         if (GUI.Button(area, new GUIContent("", picture.name), GUIStyle.none)) surface.picture = picked ? null : picture;
         if (Event.current.type != EventType.Repaint) return;
         if (picked) EditorGUI.DrawRect(area, new Color(0.3f, 0.6f, 1f));
-        DrawPicture(new Rect(area.x + 2f, area.y + 2f, area.width - 4f, area.height - 4f), picture, surface.tint);
+        SpriteGUI.Draw(new Rect(area.x + 2f, area.y + 2f, area.width - 4f, area.height - 4f), picture, picture.textureRect, surface.tint);
     }
-
-    /// <summary>A sprite filling an area.</summary>
-    public static void DrawPicture(Rect area, Sprite picture, Color tint) => SpriteGUI.Draw(area, picture, picture.textureRect, tint);
 
     static void FindAll()
     {
