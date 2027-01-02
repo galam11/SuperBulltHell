@@ -23,9 +23,8 @@ under their subject, with the reason.
   furniture may only be in the way.
 - **A pattern is one asset** (Gal): movement and director numbers sit together in `PatternDefinition`; a tower's
   `rules.patterns` is only the list of patterns in that tower, with a table that edits the assets' numbers (so a
-  pattern's cost is the same in every tower). Templates and hand-made floors point to the asset, so renaming is safe
-  (`SpawnSpec.oldPatternName` still reads floors saved by name). No `[Header]` on the numbers: it would be drawn
-  inside the table rows.
+  pattern's cost is the same in every tower). Templates and hand-made floors point to the asset, so renaming is safe.
+  No `[Header]` on the numbers: it would be drawn inside the table rows.
 - **No code hook for special patterns**: layers + "Partner Spawn" cover Crossfire. A ring fired from a wall keeps only
   the half facing the room (Burst from a door is 4-5 zombies, was 6).
 - **Rows never appear out of the wall** (Gal): all zombies of a row leave the spawn point together, spread into a
@@ -146,4 +145,5 @@ under their subject, with the reason.
 
 ## The guide
 
-- **The guide is split** (Gal, 2027-01-02): `AGENTS.md` is loaded in every session, so it holds only what every session needs; the rest is read when needed.
+- **The guide is split** (Gal, 2027-01-02): `AGENTS.md` is loaded in every session, so it holds only what every
+  session needs; the rest is read when needed.

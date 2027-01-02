@@ -26,23 +26,22 @@ The systems and where they live. One job per component; systems talk through eve
 
 - **Time (core mechanic):** `TimeManager` owns `Time.timeScale`. Each frame it reads every enabled `TimeEffector`
   (influence 0..1) and runs time at the **strongest** one, blending between slow (no push) and full (push = 1);
-  effects never stack. It also scales `Time.fixedDeltaTime`. Effectors only measure: `PlayerSpeedEffector` (reads the
-  player's `ISpeedSource`), `TimePulseEffector` (fading burst, pulsed by `PlayerShooter` on each shot),
-  `ZombieProximityEffector` and `MouseMoveEffector` (optional, turn on or off in the Player prefab). Add a new time
-  source by subclassing `TimeEffector`.
+  effects never stack. Effectors only measure: `PlayerSpeedEffector` (reads `PlayerMovement`), `TimePulseEffector`
+  (fading burst, pulsed by `PlayerShooter` on each shot), `ZombieProximityEffector` and `MouseMoveEffector` (optional,
+  turn on or off in the Player prefab). Add a new time source by subclassing `TimeEffector`.
 - Value in use: the Game scene's `Systems > TimeManager` has Slow Time Scale 0.2 (code default 0.1).
 - **Scaled vs unscaled time:** the player (`PlayerMovement`, `PlayerHitbox` invulnerability) runs on unscaled time.
   Everything that should slow down (bullets, emitters, enemies) must use `Time.deltaTime`. Systems treat
   `timeScale == 0` as paused.
-- **Speed source:** `PlayerMovement` implements `ISpeedSource` (`Speed`, `NormalizedSpeed`, `IsMoving`, `SpeedChanged`
-  event). Access via `PlayerMovement.Instance`.
 - **Player numbers**: `PlayerSettings` (values without items) -> `PlayerStats` (plus active `StatEffect`s; flat first,
   then percents) -> read by `PlayerMovement`, `PlayerHitbox`, `PlayerHealth`, `PickupCollector`; it also sets
   `TimeManager.StillFactor / MovingFactor`. New number: add to `PlayerStat` (never renumber) and
   `PlayerStats.BaseValue`. The cone's numbers without items stay on `VisionCone` (`VisionCone.BaseValue`), so they are
   tuned next to the sample world.
-- **PlayerSpawner**: teleports the player to the entrance, frames the camera. **PlayerHealth**: HP over
-  `PlayerHitbox`, raises `Died`.
+- **PlayerSpawner**: teleports the player to the entrance, frames the camera. **PlayerHealth**: loses HP on
+  `PlayerHitbox.Hit`, raises `Died`.
+- **CameraRig** (`Scripts/Game/`, on the Main Camera): follows the player and stops at the edges of the floor, or
+  shows the whole floor (`FixedFit`). Runs on unscaled time.
 - **Vision**: `VisionCone` (on the player) feeds `VisionCone.shader` (darkness and blur, child `Vision Darkness`) and
   sets `Zombie.SetVisibility` (`SightReach` = how far a wall lets the eye see in 720 directions, for both) with the
   same shape in C#: change both together. Editor: `VisionConeSetup`, `VisionConeEditor` + `VisionWorld` (a sample
@@ -70,12 +69,17 @@ The systems and where they live. One job per component; systems talk through eve
 - **HordeManager**: instantiates/clears `HordeEmitter` prefabs for a generated floor; depth speed + linger fire-rate
   multipliers; the head start (`GiveHeadStart`: steps emitters and zombies before the player arrives, keeps the
   entrance free; not on special floors).
+- **ZombieSeparation**: pushes zombies apart; the distance comes from `HordeSettings` (body size + gap).
 
 ## Floors and rooms
 
-- **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (walls, entrance/exit, zones, spawns;
-  `RoomPlacer` stamps the template's `RoomStamp`s) -> `KnapsackDirector` (patterns under budget + per-zone density
-  cap) -> `PathValidator` (BFS safe path), orchestrated by `FloorPipeline.Generate`.
+- **PCG pipeline (plain C#, no scene side effects)**: `FloorGenerator` (outer walls, entrance/exit, zones;
+  `RoomPlacer` stamps the template's `RoomStamp`s, which bring the walls, desks and spawns) -> `KnapsackDirector`
+  (`Choose` picks patterns under budget and total density, `Place` gives them spawn points under the per-zone cap and
+  counts the cost of what was really placed) -> `PathValidator` (`DangerMap` = cells near the spawn points in use,
+  then the BFS safe path), orchestrated by `FloorPipeline.Generate`. `GeneratedFloor.Director` empty = no zombies.
+- **Floor data**: `FloorGrid` (cells as `CellType`, `Zone`s, `SpawnPoint`s with their `SpawnKind` and `WallSide`);
+  `SpawnSpec` (`Scripts/Tower/`) = a spawn point on a hand-made floor and its pattern.
 - **Tower (`Assets/Scripts/Tower/`)**: `TowerAsset` (sections + `SpecialFloorSlot` by number), `FloorLayout` (a whole
   floor as data; `FromGenerated` bakes a pipeline result, `ToGrid` rebuilds it), `TowerPipeline.Generate` (hand-made
   special floor -> `FloorPipeline.FromLayout`; section template -> `FloorPipeline.Generate`; tower without sections ->
@@ -100,8 +104,9 @@ The systems and where they live. One job per component; systems talk through eve
   `BesideRule`), `ObjectPlacer` (plain C#: rolls what, where, seeded), `ObjectSpawner` (creates them a frame after
   `FloorStarted`; items on items up to 3 deep), `LooseItem` (rides a desk, flies, slides), `LooseItemPusher` (zombies,
   player, `PlayerShot.Moved`), `RandomLook` (random picture / size per copy). `Desk.Hit` tells riders about hits;
-  `Desk` can have its own hit points, shove and debris color. Editor (`Scripts/Editor/Objects/`): `ObjectSpawnEditor`,
-  `SpawnChanceDrawer`, `ObjectSpawnSetup`, `BloodSetup`, `ModelPictureMaker` (3D model -> sprite, side or top view).
+  `Desk` can have its own hit points, shove and debris color; without them `Desk.Init` takes hit points and shove from
+  the floor template. Editor (`Scripts/Editor/Objects/`): `ObjectSpawnEditor`, `SpawnChanceDrawer`,
+  `ObjectSpawnSetup`, `BloodSetup`, `ModelPictureMaker` (3D model -> sprite, side or top view).
 
 ## Special floors
 
