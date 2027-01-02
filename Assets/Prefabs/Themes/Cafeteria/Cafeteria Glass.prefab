@@ -53,21 +53,9 @@ PrefabInstance:
       value: Cafeteria Glass
       objectReference: {fileID: 0}
     - target: {fileID: 8712148142100671684, guid: 0537edab6208741f48bb3b73bdd1a5d5, type: 3}
-      propertyPath: m_Color.a
-      value: 0.41960785
-      objectReference: {fileID: 0}
-    - target: {fileID: 8712148142100671684, guid: 0537edab6208741f48bb3b73bdd1a5d5, type: 3}
-      propertyPath: m_Color.b
-      value: 0.627451
-      objectReference: {fileID: 0}
-    - target: {fileID: 8712148142100671684, guid: 0537edab6208741f48bb3b73bdd1a5d5, type: 3}
-      propertyPath: m_Color.g
-      value: 0.8784314
-      objectReference: {fileID: 0}
-    - target: {fileID: 8712148142100671684, guid: 0537edab6208741f48bb3b73bdd1a5d5, type: 3}
-      propertyPath: m_Color.r
-      value: 1
-      objectReference: {fileID: 0}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: d0442a0f79985455db47554893f74143, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

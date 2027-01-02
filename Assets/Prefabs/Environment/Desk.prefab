@@ -27,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.3515625, y: 0.3515625, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7285847610473398867}
@@ -81,8 +81,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: eb22f2295c1b64e8a98d982f05949356, type: 3}
-  m_Color: {r: 0.58, g: 0.4, b: 0.23, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 9366ce6ba76724553b8ce562604e71d3, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 7285847610473398867}
   - component: {fileID: 480655818162958109}
   - component: {fileID: 3124841999179447311}
+  - component: {fileID: 1471130215205942016}
   m_Layer: 0
   m_Name: Desk
   m_TagString: Untagged
@@ -141,7 +142,8 @@ MonoBehaviour:
   size: {x: 0.9, y: 0.9}
   ownHitPoints: 0
   ownShove: 0
-  debrisColor: {r: 0, g: 0, b: 0, a: 0}
+  fixedInPlace: 0
+  debrisColor: {r: 0.65882355, g: 0.45882353, b: 0.24705882, a: 1}
 --- !u!114 &3124841999179447311
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -247,3 +249,23 @@ MonoBehaviour:
       percent: 8
     - prefab: {fileID: 6440555740185787144, guid: d175f09031ef9498fb2ddca827fef50c, type: 3}
       percent: 6
+--- !u!114 &1471130215205942016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8951441425901952007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18242ea21ff8a4eaaaddb82dd7b6c99c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomLook
+  parts:
+  - {fileID: 6842666856533784922}
+  pictures:
+  - {fileID: 21300000, guid: 9366ce6ba76724553b8ce562604e71d3, type: 3}
+  - {fileID: 21300000, guid: 385e2b07613cb41fbbb776837a6bd840, type: 3}
+  - {fileID: 21300000, guid: 103b7488893da45c4b56052a477314ba, type: 3}
+  scale: {x: 1, y: 1}
+  mirror: 0

@@ -47,9 +47,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b671aff8a1d3c47a6a1e61e227266e37, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponPickup
-  weapon: {fileID: 0}
   art: {fileID: 7526996372986891607}
   highlight: {fileID: 4467898296556366363}
+  weapon: {fileID: 0}
 --- !u!114 &4614254486018822375
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -100,7 +100,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.42968753, y: 0.42968753, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4730698427477467614}
@@ -154,7 +154,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: dfd2f7b5f63144da4a7bac455869be1f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: db366d09b52de448bbe5775d6f0eba68, type: 3}
   m_Color: {r: 1, g: 0.85, b: 0.3, a: 0.35}
   m_FlipX: 0
   m_FlipY: 0

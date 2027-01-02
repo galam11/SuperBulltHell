@@ -13,17 +13,9 @@ PrefabInstance:
       value: Cafeteria Tile Alt
       objectReference: {fileID: 0}
     - target: {fileID: 6629421000607347859, guid: 69ca67090c6d348ccb5338b907360cb3, type: 3}
-      propertyPath: m_Color.b
-      value: 0.24313726
-      objectReference: {fileID: 0}
-    - target: {fileID: 6629421000607347859, guid: 69ca67090c6d348ccb5338b907360cb3, type: 3}
-      propertyPath: m_Color.g
-      value: 0.29411766
-      objectReference: {fileID: 0}
-    - target: {fileID: 6629421000607347859, guid: 69ca67090c6d348ccb5338b907360cb3, type: 3}
-      propertyPath: m_Color.r
-      value: 0.33333334
-      objectReference: {fileID: 0}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: b481d0d6b44624bbcae2215a30354ae6, type: 3}
     - target: {fileID: 9219311874379581403, guid: 69ca67090c6d348ccb5338b907360cb3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Boss
   radius: 0.9
   body: {fileID: 8797433460640031618}
-  hitColor: {r: 1, g: 1, b: 1, a: 1}
+  hitColor: {r: 1, g: 0.8, b: 0.35, a: 1}
   hitFlashSeconds: 0.08
 --- !u!1 &6984413785214605933
 GameObject:
@@ -76,7 +76,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.703125, y: 0.703125, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8024903366255168087}
@@ -130,8 +130,8 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: dfd2f7b5f63144da4a7bac455869be1f, type: 3}
-  m_Color: {r: 0.55, g: 0.12, b: 0.3, a: 1}
+  m_Sprite: {fileID: 21300000, guid: bd51685d8277e4a0abff83147562ff8e, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

@@ -47,7 +47,7 @@ Ziv and Tomer. None of it is in the game yet beyond the existing roof / safe flo
 
 ## Where we are (status)
 
-_Last updated: 2027-01-01 (Ziv)._
+_Last updated: 2027-01-02 (Gal + Claude)._
 
 Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, hand-made special
 floors; a tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
@@ -148,8 +148,8 @@ Done:
 - **Cafeteria** (floors 6-10): `CafeteriaFloorSettings`, 8 stamps in `Rooms/Cafeteria`, look `Cafeteria`. Models from KayKit Restaurant and
   Furniture Bits. 40 seeds per floor: always a safe path and zombies. Seen in Play, not played by hand.
 - **Gym** (floors 11-15) and **Parking Garage** (21-25): `GymFloorSettings`, `ParkingGarageFloorSettings`, 10 stamps each in `Rooms/Gym` and
-  `Rooms/Parking Garage`, a look each. Cars take 2x4 cells, trucks 2x5; one Car prefab picks a random picture. Models: VNB-Leo gym set
-  (CC BY 4.0, **credit required**) and Kenney Car Kit. 30 seeds per floor over all 25 floors: always a safe path and zombies.
+  `Rooms/Parking Garage`, a look each. Cars take 2x4 cells, trucks 2x5; one Car prefab picks a random picture. Their first pictures came from the VNB-Leo gym set
+  and Kenney Car Kit, since replaced. 30 seeds per floor over all 25 floors: always a safe path and zombies.
   Density climbs 5, 12 (floor 5), 15 (10), 16 (15), 22 (20), 22 (25). ServerRoom has `extraBudget` -16 to keep that climb smooth.
   Both seen in Play, not played by hand.
 - **Fuller Parking Garage** (`feat/remove-tower-look`, 2026-12-26): long rows of parked cars side by side (`Long Car Row`, `Car Aisle`, `Long Wall Row`,
@@ -176,12 +176,20 @@ Done:
 - **Sound** (`feat/sound`, 2027-01-01): Ziv's music and effects ("Frozen Bullets"), only for what already happens in the game. Every floor template and special floor has a `music` track;
   each track has a frozen twin that fades in after 3 seconds without walking or moving the mouse (`frozenAfterSeconds`) and leaves at once on either. Short pieces for run start, stairs, death and win. All effects, volumes and distances are in `SoundSettings.asset`. Played and approved by Ziv.
   Ready but not in the project, because nothing in the game uses them yet: reload, shell drop, alarm, barricade, survivor knock, clue found, menu and pause sounds, and the music for the menu and four more levels.
-- **Asset library** (`Assets/ThirdParty/`): CC0 low poly packs (models, top-down sprites, effects, impact sounds), sorted by
-  kind; see `CREDITS.md` there for contents and sources. Used so far: Kenney furniture (office items) and splats (blood).
+- **Dead Descent art** (`feat/dead-descent-art`, 2027-01-02): 716 pictures from a teammate, in `Assets/Art`, and **every old picture the game showed is replaced**, in the prefabs, without code: cop, zombies,
+  boss, people, tiles, walls, glass, doors, elevators, windows, vents, desks, blood, papers, shots, crosshair, item glow, burnt cars, next to the furniture, objects, items and weapons. Each look has its area's pictures
+  (the default look = Office). Zombies, office desks, zombie stains, debris and blood pick one of several pictures with `RandomLook`. Pictures are at scale 1 (Pixels Per Unit holds the size) and white; only debris, shots, crosshair, glow and highlight keep a tint.
+  Still plain shapes on purpose: `Outside` (dark band), `Vision Darkness`, the debug marks. `Zombie*_Facing_Up.png` are turned copies, because `Bullet` expects a picture that points up; they can go once it can take one that faces right.
+  Weapons are seen from above, so their hand and muzzle points moved to the middle line, and the held weapon is drawn under the cop.
+  `Docs/Art Handoff/HANDOFF.md` explains every picture (frames, speeds, what goes where) and its open decisions; `art_manifest.csv` has the sizes.
+- **Old art deleted** (Gal, 2027-01-02): the whole `Assets/ThirdParty` (Kenney, KayKit, Quaternius, VNB-Leo, Skywolf packs: models, sprites, impact sounds) and the old pictures nothing used. They stay in the git history
+  (last commit with them: `1a2c4bf`). The four plain shapes in `Assets/Art/Sprites` stay: `Square` and `Circle` are used in the game, all four by `PrefabDefaults`.
+  The menus Set Up People, Set Up Object Spawns, blood and weapon setup built their pictures from those packs: they still find what exists, but can't draw a deleted prefab again. The Texture brush now offers only `Assets/Art/Floor Textures`.
 
 Known problem: item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
 
 Not verified yet:
+- Dead Descent art: sizes and colors checked by script in every prefab; floors 1, 3, 8, 13, 18 and 23, Subject Zero and Safe Zone started in Play and looked at in captures, one shot fired by script. Not played by hand.
 - Sample world of the vision cone: drawn and run on all 25 floors by script; aiming and moving by mouse were not tried.
 - Walls blocking the cone and the blur: seen in captures from Play (floors 8 and 17) and in the sample world, not played by hand; small bright papers leave a faint grain in the blur.
 - Zombies fading out after they were seen: measured by script in Play (2.0 game seconds), not played by hand.
@@ -246,9 +254,12 @@ Claim an item by writing your name next to it (and your branch) before you start
 the same thing.
 
 Agreed / likely next:
+- **Dead Descent art, what is left** (needs code or new assets): the cop turns with the aim (he always faces right now); walking, hit and death frames; open doors while zombies come out; zombies of each area; menus, HUD and icons.
+  Without code, as new looks or furniture: `Roof_Wall` for the Roof (it wears the Gym look, so purple walls), `SafeArea_*` and `Lab_*` for Safe Zone and Subject Zero (they wear Office), server racks and garage pillars (painted as walls now).
+- **Decide about AI art** (Gal): the Dead Descent pictures were drawn by code that Claude wrote, and the design decision below says no AI art. Check what the course allows and asks to declare.
 - **Play floors 6-25 by hand.** Density is flat inside the garage (~40). The budget reaches its cap (80) at floor 25, and
   there is no safe floor in the tower, so 3 HP must last 25 floors.
-- Add the VNB-Leo credit to the game's credits screen or the submission document (CC BY 4.0).
+- VNB-Leo credit (CC BY 4.0, "Low Poly Gym Set", https://vnbp.itch.io/low-poly-gym-set): its models and pictures are gone from the project, but the new gym pictures may be drawn after them. Ask the teammate who drew them; if so, keep the credit.
 0. **The whole tower is too easy, late floors too** (Gal played it 2026-12-26; the head start is the first answer, play again before adding more). Earlier (measured 2026-12-24): an autopilot that never dodges cleared floors 1-6 in both runs and died on 7. Gal agrees.
    **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per floor),
    checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower. The
@@ -266,9 +277,7 @@ Agreed / likely next:
    **Special floors, next** (Gal: "continue later"): the real roof (look, introduction to the world), the real boss, then all of them in the tower.
    Ideas for parts: things that move, a boss that walks, music and camera per floor, several rooms with doors that open.
 3. Tower Builder follow-ups: resize a hand-made floor; preview a template from its own inspector.
-4. Real art: replace the placeholder shapes inside the prefabs (`Assets/Prefabs/Environment`, `SpawnPoints`,
-   `Decals`) using `Assets/ThirdParty`. Its FBX models need rendering to top-down sprites first; its sprites are ready.
-   Still missing: server racks, elevator. The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
+4. The debug overlay colors are still hard-coded in `FloorDebugOverlay` (debug only).
 5. **Assignment 8 - Storytelling** (whole team, due Sunday 2026-12-20, 12:00): the story document is drafted. Still to do:
    pick the game's name (working title: Zombie Tower Descent), put story elements in the prototype, record a
    prototype video and add its link to the document, submit.
@@ -306,7 +315,7 @@ Later (from the design doc):
 - **The camera always shows the same amount of world** (Gal): it follows the player and shows part of the floor, so big floors do not look tiny.
   `CameraRig` on the Main Camera: `Follow Size` 8 = 16 cells high; mode `FixedFit` still shows a whole floor. Bullets and zombies are removed outside the
   **floor**, not outside the camera (`BulletPool`), so the horde goes on where nobody looks.
-- **Art**: only Unity's built-in 2D shapes (`Assets/Art/Sprites`) for now. The look of everything lives in prefabs
+- **Art**: the Dead Descent pictures (`Assets/Art`). The look of everything lives in prefabs
   (`Assets/Prefabs/`): swap sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.
 - **Music belongs to the floor template too**, for the same reason; a special floor may have its own. Floors that share a track keep it playing across the stairs.
 - **All sounds are 2D**: `SoundPlayer` works out side and distance from the player, so the listener sits on the Sound prefab and the camera needs none.
@@ -317,7 +326,7 @@ Later (from the design doc):
 - **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
   `AddComponent` + sprite setup). Code only `Instantiate`s prefabs and positions/scales/tints them. Empty grouping
   parents (`Layout`, `Decals`, ...) are the only code-made objects; `BulletPool` keeps a last-resort fallback.
-- **Art is found, never made by AI** (Gal): use packs already in `Assets/ThirdParty`, or free ones from itch.io, Kenney and the like, after Gal
+- **Art is found, never made by AI** (Gal): use free packs from itch.io, Kenney and the like, after Gal
   approves the download. `ModelPictureMaker` may turn an existing 3D model into a top-down picture.
 - **Extra spawn rooms come after the template's own rooms**, at most `TowerRules.maxExtraSpawnRooms`, so a deep floor still looks like its area.
 - **Room stamps, not Wave Function Collapse**: WFC at cell level gives "similar-looking" noise, cannot
@@ -453,7 +462,7 @@ Style:
 3. Edit-mode preview: select `Level > Floor Preview (edit mode)`; its component menu has next/previous seed
    and next/previous floor. The Scene view shows the generated floor, picks and path without playing.
 4. To rebuild: **SuperBulltHell > Build Game Scene** (scene) and **SuperBulltHell > Rebuild Prefabs**
-   (Player, Zombie, PlayerShot from the settings). Settings assets are created only if missing.
+   (Player, Zombie, PlayerShot from the settings; **do not run Rebuild Prefabs now**: `PrefabDefaults` still holds the old shapes, so it would undo their new art). Settings assets are created only if missing.
    **SuperBulltHell > Create Missing Environment Prefabs** recreates only deleted environment prefabs.
 5. Design the tower: **SuperBulltHell > Tower Builder** (or double-click `Tower.asset`). "Use in scene" assigns
    it to the open scene's LevelGenerator; "Play from here" starts Play on the selected floor.
@@ -465,7 +474,7 @@ Style:
   `run-loop`, `hud-debug` -> `demo`; then `feat/modular-architecture`, `feat/time-effectors` -> `main`;
   `feat/tower-builder` (+ `feat/remove-prototype`), `feat/env-prefabs`, `feat/naming-pass`,
   `feat/floor-themes`, `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns` -> `main`;
-  `feat/items` + `claude/tower-areas-7b1973`, merged into `feat/items`; then `feat/special-floor-picker`, `feat/floor-editing` -> `main` (2026-12-24).
+  `feat/items` + `claude/tower-areas-7b1973`, merged into `feat/items`; then `feat/special-floor-picker`, `feat/floor-editing` -> `main` (2026-12-24). `feat/dead-descent-art` -> `main` (2027-01-02).
   (`demo/...` branch names clash with the `demo` branch, hence `feat/`.)
 - The Unity Editor pauses Play mode when it is not the focused app, and simulated mouse clicks do not reach
   the Input System; use the autopilot (P) for unattended play tests.
@@ -570,8 +579,9 @@ Style:
 - **Statics**: `HordeEmitter.Opened`, `Boss.Appeared/WasShot/Died` (events), `CurrentFloor.Grid` (grid for zombies, collision, shots), `DebugView.Visible`, `HordeEmitter.FireRateMultiplier/ZombieSpeedMultiplier`, `DecalLayer.Instance`, `TimeEffector.Active`.
 
 ### Folders
-`Assets/ThirdParty/`: downloaded assets, `<kind>/<Author> - <Pack>`, CC0 (one CC BY pack: VNB-Leo), each with its license; list new packs in `CREDITS.md`.
+`Assets/ThirdParty/`: does not exist now; a new downloaded pack goes there as `<kind>/<Author> - <Pack>` with its license, listed in a `CREDITS.md`.
 `Assets/Audio/`: the team's own music and effects.
+`Assets/Art/`: pictures the game uses, by kind (`Characters`, `People`, `Furniture`, `Floor Textures`, `Floor Marks`, `Walls`, `Openings`, `Blood`, `Effects`, `UI`...). Animation frames are separate files `_01`, `_02`.
 `Assets/Scripts/`: `Audio/`, `Core/` (time, sprite helpers), `Tower/`, `Bullets/`, `Player/`, `Floor/`, `Horde/`, `Objects/`, `SpecialFloors/`, `Pickups/`, `Items/`, `Weapons/`, `Director/`, `Game/`, `UI/`, `Settings/`, `Debug/`, `Editor/`.
 
 ## Unity CLI

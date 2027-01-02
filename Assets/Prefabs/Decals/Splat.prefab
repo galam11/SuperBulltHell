@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5145358224393644478}
   - component: {fileID: 7079843492362828755}
+  - component: {fileID: 2623209598867844398}
   m_Layer: 0
   m_Name: Splat
   m_TagString: Untagged
@@ -27,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.1640625, y: 0.11718751, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -81,8 +82,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: dfd2f7b5f63144da4a7bac455869be1f, type: 3}
-  m_Color: {r: 0.2, g: 0.35, b: 0.12, a: 0.8}
+  m_Sprite: {fileID: 21300000, guid: 1c1cca4280ba2484da985c9a9e5ab33f, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -91,3 +92,24 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &2623209598867844398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3777443616425229165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18242ea21ff8a4eaaaddb82dd7b6c99c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomLook
+  parts:
+  - {fileID: 7079843492362828755}
+  pictures:
+  - {fileID: 21300000, guid: 1c1cca4280ba2484da985c9a9e5ab33f, type: 3}
+  - {fileID: 21300000, guid: 722ad5927f90046e7b94132eaa53e03a, type: 3}
+  - {fileID: 21300000, guid: 24267d4d0f5c7486792b2366f43a4214, type: 3}
+  - {fileID: 21300000, guid: 2f08de7d9b15247fca47bba0bb6d5092, type: 3}
+  scale: {x: 1, y: 1}
+  mirror: 1
