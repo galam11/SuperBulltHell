@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// A procedural floor template: size, zones and the room stamps it is built from (walls, desks and spawns). The Tower Builder uses one per section;
-/// with no tower, the LevelGenerator's own FloorSettings is used for every floor.
+/// A procedural floor template: size, zones and the room stamps it is built from (walls, desks and spawns). Every section of a
+/// tower has one; a special floor may have its own.
 /// </summary>
 [CreateAssetMenu(menuName = "SuperBulltHell/Settings/Floor", fileName = "FloorSettings")]
 public class FloorSettings : ScriptableObject

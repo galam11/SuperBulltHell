@@ -376,11 +376,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   acceleration: 60
-  ignoreTimeScale: 1
-  moveActionOverride: {fileID: 0}
   speedSmoothing: 20
   movingThreshold: 0.05
-  changeEpsilon: 0.001
 --- !u!114 &2931957912427278659
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -434,7 +431,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSpeedEffector
   weight: 1
-  speedSource: {fileID: 0}
   response:
     serializedVersion: 2
     m_Curve:
@@ -472,8 +468,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimePulseEffector
   weight: 1
-  defaultStrength: 0.6
-  defaultDuration: 0.5
   falloff:
     serializedVersion: 2
     m_Curve:
