@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>
 /// Keeps the player's body circle out of walls, glass and desks by pushing it out after it moves.
@@ -8,22 +7,9 @@ using UnityEngine.Serialization;
 [DefaultExecutionOrder(50)]
 public class PlayerGridCollider : MonoBehaviour
 {
-    [Tooltip("Optional. If set, the wallCollisionRadius comes from Wall Collision Radius.")]
-    [SerializeField] PlayerSettings settings;
-    [FormerlySerializedAs("radius")]
+    [Tooltip("Collision radius against walls, glass and desks.")]
     [SerializeField, Min(0.05f)] float wallCollisionRadius = 0.22f;
     [SerializeField, Range(1, 4)] int iterations = 2;
-
-    public float Radius
-    {
-        get => wallCollisionRadius;
-        set => wallCollisionRadius = Mathf.Max(0.05f, value);
-    }
-
-    void Awake()
-    {
-        if (settings != null) wallCollisionRadius = settings.wallCollisionRadius;
-    }
 
     void Update()
     {

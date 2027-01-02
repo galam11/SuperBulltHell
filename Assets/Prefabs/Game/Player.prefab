@@ -419,7 +419,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fcf789edec1944e6285b145ae5828d6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerGridCollider
-  settings: {fileID: 11400000, guid: 1807476a9a5c8475a96e379e743bd1ed, type: 2}
   wallCollisionRadius: 0.22
   iterations: 2
 --- !u!114 &2725380317857667406
@@ -527,7 +526,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 483abd094cda74795a520186bc1bfe5b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooter
-  settings: {fileID: 11400000, guid: 1807476a9a5c8475a96e379e743bd1ed, type: 2}
+  startingWeapon: {fileID: 11400000, guid: d8f49c7c1b96449e784eec3292163b55, type: 2}
   weaponView: {fileID: 5871085405741964772}
   shotPrefab: {fileID: 4555612885624427167, guid: 3aa425303a93043db944f0998aab366a, type: 3}
   thrownPrefab: {fileID: 4682028049882884548, guid: 956a6c355e18d430a9e5b3962932a4e0, type: 3}
@@ -559,7 +558,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c162bd7805324aef84a5f47c829e434, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
-  settings: {fileID: 11400000, guid: 1807476a9a5c8475a96e379e743bd1ed, type: 2}
+  maxHp: 3
+  maxArmor: 3
+  safeSecondsAfterHit: 1.5
+  hitboxRadius: 0.08
+  zombiesOutsideVision: 0
+  moveSpeed: 6
+  pickupReach: 1.1
 --- !u!114 &8948959899299132481
 MonoBehaviour:
   m_ObjectHideFlags: 0

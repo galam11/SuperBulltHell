@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-/// <summary>Armor plates: each takes one hit instead of HP. The most a player can wear is in <see cref="PlayerSettings"/>.</summary>
+/// <summary>Armor plates: each takes one hit instead of HP. The most a player can wear is in <see cref="PlayerStats"/>.</summary>
 [Serializable]
 public class ArmorEffect : ItemEffect
 {
