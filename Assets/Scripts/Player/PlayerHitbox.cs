@@ -15,17 +15,15 @@ public class PlayerHitbox : MonoBehaviour
     [SerializeField] SpriteRenderer blinkRenderer;
     [SerializeField, Min(1f)] float blinkRate = 12f;
 
-    public int HitCount { get; private set; }
-    public bool IsInvulnerable => Time.unscaledTime < invulnerableUntil;
-    public float Radius => Stats.Get(PlayerStat.HitboxRadius);
-
-    /// <summary>Raised on every hit that lands. Argument is total hit count.</summary>
-    public event Action<int> Hit;
+    /// <summary>Raised on every hit that lands.</summary>
+    public event Action Hit;
 
     PlayerStats stats;
     float invulnerableUntil;
 
     PlayerStats Stats => stats != null ? stats : stats = GetComponent<PlayerStats>();
+    bool IsInvulnerable => Time.unscaledTime < invulnerableUntil;
+    float Radius => Stats.Get(PlayerStat.HitboxRadius);
 
     void Awake()
     {
@@ -52,10 +50,8 @@ public class PlayerHitbox : MonoBehaviour
     {
         if (IsInvulnerable) return false;
 
-        HitCount++;
         invulnerableUntil = Time.unscaledTime + Stats.Get(PlayerStat.SafeSecondsAfterHit);
-        Debug.Log($"Player hit ({HitCount})", this);
-        Hit?.Invoke(HitCount);
+        Hit?.Invoke();
         return true;
     }
 

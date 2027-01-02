@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Time pushes forward as zombies get close to the player: standing still next to a horde is not safe.
 /// Influence = 1 at <c>innerRadius</c> or closer, 0 at <c>outerRadius</c> or farther (closest zombie wins).
-/// Off by default in the scene; turn it on to try it.
+/// Turn the component on or off on the Player prefab.
 /// </summary>
 public class ZombieProximityEffector : TimeEffector
 {
