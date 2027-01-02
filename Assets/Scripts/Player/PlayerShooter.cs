@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// The player's hand: aims with the mouse (or right stick) and fires the equipped <see cref="WeaponDefinition"/> with
 /// left click (or right trigger). The last shot throws the weapon away; the player is then unarmed until
-/// <see cref="WeaponPicker"/> finds a new one.
+/// <see cref="PickupCollector"/> picks up a new one.
 /// </summary>
 [RequireComponent(typeof(PlayerStats))]
 public class PlayerShooter : MonoBehaviour
