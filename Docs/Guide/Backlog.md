@@ -39,16 +39,16 @@ safe floor, basic sound and the build. After submission: permanent meta-progress
   as walls now).
 - **Decide about AI art** (Gal): the Dead Descent pictures were drawn by code that Claude wrote, and
   `Docs/Guide/Decisions.md` says no AI art. Check what the course allows and asks to declare.
-- **Play floors 6-25 by hand.** Density is flat inside the garage (~40). The budget reaches its cap (80) at floor 25.
+- **Play floors 6-25 by hand.** Density numbers are in `Docs/Guide/Status.md`. The budget reaches its cap (80) at
+  floor 25.
 - VNB-Leo credit (CC BY 4.0, "Low Poly Gym Set", https://vnbp.itch.io/low-poly-gym-set): its models and pictures are
   gone from the project, but the new gym pictures may be drawn after them. Ask the teammate who drew them; if so, keep
   the credit.
 0. **The whole tower is too easy, late floors too** (Gal played it 2026-12-26; the head start is the first answer,
    play again before adding more). Earlier (measured 2026-12-24): an autopilot that never dodges cleared floors 1-6 in
    both runs and died on 7. Gal agrees.
-   - **Play the deep floors by hand.** Density now climbs all the way (5 on floor 1 to ~18 on floor 10, 60 seeds per
-     floor), checked only on autopilot. If it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the
-     tower.
+   - Density now climbs through the whole tower, but nobody has felt it in play (see "Play floors 6-25 by hand"). If
+     it is too hard, lower `spawnRoomsPerFloor` or `zoneDensityPerFloor` in the tower.
    - **Weaker, abstract weapons** (Gal, idea, shape not decided; ask before starting): things the player finds around
      the office (office supplies, a printer that spits pages) as weak weapons, maybe only pushing zombies without
      killing them. Real guns stay the rare, really strong finds. Needs: a push effect next to killing in

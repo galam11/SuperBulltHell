@@ -9,6 +9,8 @@ under their subject, with the reason.
 - **No graze / focus meter**: the slow-when-still mechanic already covers it; upgrades can make time slower/stop more
   instead.
 - **Health**: 3 HP per run; safe floors restore HP; death restarts from the roof.
+- **The player's numbers are on the Player prefab** (Gal, 2027-01-02), not in a settings asset: there is one player,
+  so an asset only added one more place to look.
 - **Zombies outside the vision cone start fully hidden, and upgrades reveal them** (Gal): first dimly, in the end all
   of them. So seeing is something the player earns in a run. Walls block the cone, and what is outside is too blurred
   to make out furniture (Gal). The circle stays, so a zombie that touches the player was always visible first.
@@ -36,9 +38,8 @@ under their subject, with the reason.
   ticks for every pattern (Gal). A pattern picked before it was disallowed keeps playing on the hand-made floor, with
   a warning.
 - **Difficulty and patterns belong to the tower, not to the game** (Gal): one tower can be hard from floor 1 and
-  another easy. `RunSettings` keeps only what every tower shares (path validation, transition times, safe floors of a
-  tower without sections). Density is set per tower + per section, not per floor; a single different floor is a
-  special floor.
+  another easy. `RunSettings` keeps only what every tower shares (path validation, transition times). Density is set
+  per tower + per section, not per floor; a single different floor is a special floor.
 - **Deeper floors get more rooms with doors** (Gal): on top of the template's `spawnRoomsMin`, set per tower. Without
   more places to come out of, a higher budget and density cap change nothing.
 - **The director is plain C#**, not a scene object, so it can be tested and reused (`KnapsackDirector`).
@@ -71,11 +72,11 @@ under their subject, with the reason.
   later.
 - **Tower**: special floors belong to the **floor number**, not the section (changing counts keeps them in place;
   those past the end are kept and shown as "past the end"). Random floors re-roll every run. A hand-made floor is
-  fixed entirely (layout + patterns, no director); a missing safe path is only a warning (boss arenas). With a tower,
-  safe floors are special floors in it; `RunSettings.safeFloorEvery` + `safeFloor` are only for a tower without
-  sections (the endless demo). The game always needs a tower: it holds the patterns.
-- **`LevelGenerator.fallbackFloorSettings` is kept** (renamed from `floorSettings`, under a "Fallback" header) as a
-  safety net: a tower without sections, and sections with an empty template. With a full tower it is unused.
+  fixed entirely (layout + patterns, no director); a missing safe path is only a warning (boss arenas). Safe floors
+  are special floors too, put into the tower in the Tower Builder.
+- **No endless tower and no fallback template** (Gal, 2027-01-02): a game always needs a tower, because it holds the
+  floors and the patterns. A missing tower or floor template stops with one clear error instead of quietly building
+  another floor.
 
 ## Special floors
 
@@ -105,7 +106,8 @@ under their subject, with the reason.
 - **Picking up is a key press (E)** (Gal), never automatic. With a weapon in hand they swap: the old one stays in that
   place with its ammo.
 - **Ammo belongs to the weapon** (Gal): no refill between floors; what is left goes down with you. Empty = thrown
-  away. The thrown weapon is only an effect, it hits nobody. A new run starts with `PlayerSettings.startingWeapon`.
+  away. The thrown weapon is only an effect, it hits nobody. A new run starts with the starting weapon of
+  `PlayerShooter`.
 - **A weapon is one more thing an object can spawn** (Gal), set on the object (`ObjectSpawn`, group "Weapons"), not on
   the weapon. Now: 1-2 per floor on desks, 1 on the open floor. It rides and flies off a desk like other small items,
   but is heavier. `ObjectPlacer` rolls groups with weapons last, so they lie where the player can get to; 3 cells or
@@ -119,7 +121,9 @@ under their subject, with the reason.
 ## Art and sound
 
 - **Art**: the Dead Descent pictures (`Assets/Art`). The look of everything lives in prefabs (`Assets/Prefabs/`): swap
-  sprites / add textures there. `PrefabDefaults` only seeds prefabs the editor creates.
+  sprites / add textures there.
+- **Only the plain shapes the game uses stay** (Gal, 2027-01-02): `Square` and `Circle`. Capsule and Triangle served
+  only the rebuild menus.
 - **Everything in the game is a prefab**: no object is assembled from code at runtime (no `new GameObject` +
   `AddComponent` + sprite setup). Code only `Instantiate`s prefabs and positions/scales/tints them. Empty grouping
   parents (`Layout`, `Decals`, ...) are the only code-made objects; `BulletPool` keeps a last-resort fallback.
@@ -142,6 +146,10 @@ under their subject, with the reason.
 - **The Tower Builder only chooses, Special Floors edits** (Gal): a floor is random or one of the special floors;
   locked floors are gone, a hand-made special floor does the same and can be used on several floors and towers.
 - **Play from here** restarts on that floor after death/win for the whole Play session (testing a boss room).
+- **Looks, sound and feel are tuned by a person in the Inspector** (Gal, 2027-01-02; the rule is in `AGENTS.md`): a
+  person sees and hears things an agent can't check yet.
+- **No setup or rebuild menus** (Gal, 2027-01-02): they built the first scene, prefabs and assets. Those exist now and
+  are edited directly; a lost one is restored from Git.
 
 ## The guide
 

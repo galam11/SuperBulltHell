@@ -5,8 +5,8 @@ What works now, what is known to be wrong, and what nobody has checked yet. Why 
 
 _Last updated: 2027-01-02 (Gal + Claude)._
 
-Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, hand-made special floors; a
-tower without sections = endless descent) and every floor object built from **prefabs** (all merged 2026-12-14).
+Branch `main` has a playable demo of the core loop, the **Tower Builder** (designed tower, hand-made special floors)
+and every floor object built from **prefabs** (all merged 2026-12-14).
 
 ## What works
 
@@ -32,8 +32,8 @@ tower without sections = endless descent) and every floor object built from **pr
     the start; off by default.
   - **Items can change every number of the cone** (angle, length, circle, softness, darkness, blur, sight through
     walls, zombie memory): Stat effect in the Item Builder. Only the color is not a stat.
-  - How well zombies outside are seen is a player stat that starts at 0 (`PlayerSettings`, Vision); the upgrade
-    **Camera Feed** adds 35 out of 100, up to 3 times. It is in the `UpgradePool`.
+  - How well zombies outside are seen is a player stat that starts at 0 (`PlayerStats` on the Player prefab); the
+    upgrade **Camera Feed** adds 35 out of 100, up to 3 times. It is in the `UpgradePool`.
 - **Screen edge glow** (2026-12-26): the frame of the screen turns blue while time is slow and red when a zombie is
   within 2 cells; stronger = more. Colors, strength, thickness and fade are on
   `Assets/Prefabs/UI/Screen Edge Glow.prefab`; untick `ScreenEdgeGlow` to turn it off.
@@ -65,6 +65,9 @@ tower without sections = endless descent) and every floor object built from **pr
   `extraBudget`). Edit in the Tower Builder side panel ("Structure" and "Difficulty & patterns" tabs) or in the tower
   Inspector; both show the **Density per floor** graph (bars = density really placed, line = the most that fits,
   colors = sections).
+- **Measured** (2027-01-02): 500 generated tower floors (20 seeds each) all have a safe path. Average density per
+  floor, 40 seeds each: floors 2-5: 6, 8, 10, 12; Cafeteria 6-10: 11.2, 12.7, 14.7, 15.9, 16.8; Gym 11-15: 22.6 to
+  25.6; Server Room 16-20: 30.9 to 34.5; Garage 21-25: 39.1 to 42.7.
 
 ### Floors, rooms and objects
 
@@ -86,9 +89,8 @@ tower without sections = endless descent) and every floor object built from **pr
   - **Room brush** (Special Floors window): pick a stamp + flips + rotation (R turns 90 degrees), click to place;
     under the map is a list of the floor's rooms with Remove.
   - Examples: `Assets/Settings/Rooms/Offices` (spawn rooms: Elevator Lobby, Office Door, Window Bay),
-    `Rooms/Server Room` (Freight Elevator, Service Door), used by `OfficeFloorSettings`, `ServerRoomFloorSettings`
-    (Server Room look) and the tower's `FloorSettings` (4-9 spawns per floor over 100 seeds). `SafeFloorSettings` has
-    no rooms (open floor).
+    `Rooms/Server Room` (Freight Elevator, Service Door), used by `FloorSettings` (the tower's Offices; 4-9 spawns per
+    floor over 100 seeds) and `ServerRoomFloorSettings`. `SafeFloorSettings` has no rooms (open floor).
   - New stamp: Create > SuperBulltHell > Room Stamp.
 - Templates also have: allowed patterns, budget multiplier and bonus.
 - **Floor looks** (`feat/floor-themes`): each floor can have its own prefab set (`EnvironmentPrefabs`). Pick it on the
@@ -100,7 +102,7 @@ tower without sections = endless descent) and every floor object built from **pr
   prefabs in. First content: 11 office items (`Assets/Prefabs/Objects`), blood on floor / walls / desks
   (`Objects/Blood`), rare. Small items (`LooseItem`) fly off desks that are hit and get pushed by zombies, the player
   and shots; chairs, boxes and big plants block like desks. New item: any prefab; add `LooseItem` (moves) or `Desk`
-  (blocks), or neither (stays put). Menu SuperBulltHell > Set Up Object Spawns creates missing items and groups.
+  (blocks), or neither (stays put).
 - **Furniture of any size** (`claude/tower-areas-7b1973`): `Furniture` on a prefab = one piece of N x M cells, painted
   with the Furniture brush (palette, R turns, Flip) in room stamps and on special floors. With a `Desk` it blocks
   (`fixedInPlace` = never moves or breaks); without one it lies flat (lines, mats). New piece: SuperBulltHell >
@@ -115,17 +117,16 @@ tower without sections = endless descent) and every floor object built from **pr
   random floor you see as a new special floor and opens it in the Special Floors window. Last floor -> ESCAPED -> new
   run. `Assets/Settings/Game/Tower.asset` (Offices, Cafeteria, Gym, ServerRoom, Parking Garage, 5 floors each = 25;
   floor 1 is the special floor Roof) is wired into Game.unity.
-- **Cafeteria** (floors 6-10): `CafeteriaFloorSettings`, 8 stamps in `Rooms/Cafeteria`, look `Cafeteria`. 40 seeds per
-  floor: always a safe path and zombies. Seen in Play, not played by hand.
+- **Cafeteria** (floors 6-10): `CafeteriaFloorSettings`, 8 stamps in `Rooms/Cafeteria`, look `Cafeteria`. Seen in
+  Play, not played by hand.
 - **Gym** (floors 11-15) and **Parking Garage** (21-25): `GymFloorSettings`, `ParkingGarageFloorSettings`, 10 stamps
   in `Rooms/Gym`, 19 in `Rooms/Parking Garage`, a look each. Cars take 2x4 cells, trucks 2x5; one Car prefab picks a
-  random picture. Their first pictures came from the VNB-Leo gym set and Kenney Car Kit, since replaced. 30 seeds per
-  floor over all 25 floors: always a safe path and zombies. Both seen in Play, not played by hand.
+  random picture. Their first pictures came from the VNB-Leo gym set and Kenney Car Kit, since replaced. Both seen in
+  Play, not played by hand.
 - **Fuller Parking Garage** (`feat/remove-tower-look`, 2026-12-26): long rows of parked cars side by side
   (`Long Car Row`, `Car Aisle`, `Long Wall Row`, `Burned Car Row`), five more rooms (Car Crash, Drain Lane, Fire Truck
   Bay, Burned Row, Tractor Corner), new vehicles (burned car, race car, fire truck, tractor, more pictures for Car and
-  Truck) and 13 patterns. The tower's `maxBudget` went from 60 to 80, so the budget keeps growing to floor 25.
-  Density, 40 seeds per floor: about 40-41 on floors 21-25, above the server room (32-34); always a safe path. Seen in
+  Truck) and 13 patterns. The tower's `maxBudget` went from 60 to 80, so the budget keeps growing to floor 25. Seen in
   Play captures, not played by hand.
 
 ### Special floors
@@ -144,7 +145,7 @@ tower without sections = endless descent) and every floor object built from **pr
     items, weapons, furniture, objects, blood); click to place, then move / turn / scale with Unity's own tools. Any
     prefab can be dragged in.
   - **People** (`Npc`, 10 in `Assets/Prefabs/People`) say their lines when the player comes close; write the lines in
-    the Inspector. Menu Set Up People creates missing ones.
+    the Inspector.
   - Examples, all first drafts: Roof (first lesson), Safe Zone, Subject Zero (boss). **Only the Roof is placed in the
     tower (floor 1)**: today no floor is safe and the last one has no boss. The areas Gal wanted first are ready now.
 
@@ -187,8 +188,7 @@ tower without sections = endless descent) and every floor object built from **pr
   speeds, what goes where) and its open decisions; `art_manifest.csv` has the sizes.
 - **Old art deleted** (Gal, 2027-01-02): the whole `Assets/ThirdParty` (Kenney, KayKit, Quaternius, VNB-Leo, Skywolf
   packs: models, sprites, impact sounds) and the old pictures nothing used. They stay in the git history (last commit
-  with them: `1a2c4bf`). The four plain shapes in `Assets/Art/Sprites` stay: `Square` and `Circle` are used in the
-  game, all four by `PrefabDefaults`. The Texture brush now offers only `Assets/Art/Floor Textures`.
+  with them: `1a2c4bf`). The Texture brush now offers only `Assets/Art/Floor Textures`.
 - **Sound** (`feat/sound`, 2027-01-01): Ziv's music and effects ("Frozen Bullets"), only for what already happens in
   the game. Every floor template and special floor has a `music` track; each track has a frozen twin that fades in
   after 3 seconds without walking or moving the mouse (`frozenAfterSeconds`) and leaves at once on either. Short
@@ -199,8 +199,7 @@ tower without sections = endless descent) and every floor object built from **pr
 
 ### Cleanups and history
 
-- **Naming pass**: unclear names renamed (settings fields, `GeneratedFloor`, `ArtSettings` -> `PrefabDefaults`,
-  `LevelGenerator.fallbackFloorSettings`, ...); a few old serialized names are still read via `FormerlySerializedAs`.
+- **Naming pass**: unclear names renamed (settings fields, `GeneratedFloor`, ...).
 - **Cleanup**: removed the first prototype (SampleScene, `BulletEmitter`, `EnemySpawner`, `Prefabs/Enemies`,
   `Prefabs/Bullet.prefab`) and the unused URP scene template. Every remaining script and asset is in use.
 - Branches merged so far: `feat/floor-grid`, `horde-patterns`, `knapsack-director`, `path-validator`, `obstacles`,
@@ -209,17 +208,15 @@ tower without sections = endless descent) and every floor object built from **pr
   `feat/room-stamps`, `feat/room-weights-per-floor`, `feat/pattern-definitions`, `feat/weapons` + `feat/object-spawns`
   -> `main`; `feat/items` + `claude/tower-areas-7b1973`, merged into `feat/items`; then `feat/special-floor-picker`,
   `feat/floor-editing` -> `main` (2026-12-24). `feat/dead-descent-art` -> `main` (2027-01-02).
-- **Code cleanup** (2027-01-02, `feat/code-cleanup`): dead code, duplicates and old names removed. Checked after the
-  merge: 500 tower floors (25 floors x 20 seeds) and 15 special floor runs are identical to before; Play on floors 1,
-  5, 8, 13, 23, Safe Zone and Subject Zero without console errors or warnings; shooting, being hit and breaking a desk
-  work. Not played by hand.
+- **Code cleanup** (2027-01-02, `feat/code-cleanup`): dead code, duplicates and old names removed, then the setup
+  menus, the player settings asset and the endless tower (see `Docs/Guide/Decisions.md`). Checked after the first
+  merge, before those three: 500 tower floors (25 floors x 20 seeds) and 15 special floor runs were identical to
+  before; Play on floors 1, 5, 8, 13, 23, Safe Zone and Subject Zero without console errors or warnings; shooting,
+  being hit and breaking a desk work. Not played by hand.
 
 ## Known problems
 
 - Item pictures in the HUD (`ItemsView`, OnGUI) look paler than in the world. Goes away with a real UI.
-- The menus **Set Up People**, **Set Up Object Spawns** (also makes the blood) and **Set Up Weapons** take their
-  pictures from packs in `Assets/ThirdParty` that were deleted. They keep what exists, but can't make a missing
-  person, object, blood stain or weapon picture again.
 - If no layout has a safe path after `maxGenerateAttempts`, the fallback floor has no rooms, so no zombies.
 - Problems of the difficulty and the director are in `Docs/Guide/Backlog.md`.
 
